@@ -1,0 +1,202 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Tema de Tacho (PLAN.md §7).
+ * Crema/albero de fondo, naranja atardecer sobre el Guadalquivir como color
+ * principal y azul azulejo de Triana como acento. Verde = voy, ámbar = quizá
+ * o pendiente, rojo solo para caídas y alertas.
+ * Ningún componente usa colores fijos: todo sale de estos tokens.
+ */
+:root {
+  --radius: 1rem;
+
+  --background: oklch(0.977 0.015 85);
+  --foreground: oklch(0.26 0.03 50);
+
+  --card: oklch(0.995 0.006 85);
+  --card-foreground: oklch(0.26 0.03 50);
+  --popover: oklch(0.995 0.006 85);
+  --popover-foreground: oklch(0.26 0.03 50);
+
+  /* Naranja atardecer (contraste AA con texto blanco). */
+  --primary: oklch(0.56 0.155 40);
+  --primary-foreground: oklch(0.99 0.005 85);
+
+  --secondary: oklch(0.94 0.03 80);
+  --secondary-foreground: oklch(0.3 0.04 50);
+
+  --muted: oklch(0.945 0.02 80);
+  --muted-foreground: oklch(0.47 0.03 55);
+
+  /* Azul azulejo de Triana. */
+  --accent: oklch(0.93 0.035 250);
+  --accent-foreground: oklch(0.36 0.11 255);
+  --azulejo: oklch(0.47 0.13 255);
+  --azulejo-foreground: oklch(0.98 0.01 250);
+
+  /* Estados de asistencia. */
+  --going: oklch(0.52 0.13 150);
+  --going-foreground: oklch(0.99 0.01 150);
+  --maybe: oklch(0.8 0.15 80);
+  --maybe-foreground: oklch(0.3 0.06 60);
+  --destructive: oklch(0.55 0.21 27);
+  --destructive-foreground: oklch(0.99 0.01 27);
+
+  --border: oklch(0.89 0.025 75);
+  --input: oklch(0.89 0.025 75);
+  --ring: oklch(0.56 0.155 40);
+
+  --chart-1: oklch(0.56 0.155 40);
+  --chart-2: oklch(0.47 0.13 255);
+  --chart-3: oklch(0.52 0.13 150);
+  --chart-4: oklch(0.8 0.15 80);
+  --chart-5: oklch(0.55 0.21 27);
+
+  --sidebar: oklch(0.96 0.02 82);
+  --sidebar-foreground: oklch(0.26 0.03 50);
+  --sidebar-primary: oklch(0.56 0.155 40);
+  --sidebar-primary-foreground: oklch(0.99 0.005 85);
+  --sidebar-accent: oklch(0.92 0.035 78);
+  --sidebar-accent-foreground: oklch(0.26 0.03 50);
+  --sidebar-border: oklch(0.89 0.025 75);
+  --sidebar-ring: oklch(0.56 0.155 40);
+}
+
+.dark {
+  --background: oklch(0.21 0.012 55);
+  --foreground: oklch(0.95 0.012 80);
+
+  --card: oklch(0.255 0.014 55);
+  --card-foreground: oklch(0.95 0.012 80);
+  --popover: oklch(0.255 0.014 55);
+  --popover-foreground: oklch(0.95 0.012 80);
+
+  --primary: oklch(0.72 0.15 48);
+  --primary-foreground: oklch(0.2 0.03 45);
+
+  --secondary: oklch(0.31 0.02 60);
+  --secondary-foreground: oklch(0.95 0.012 80);
+
+  --muted: oklch(0.29 0.015 60);
+  --muted-foreground: oklch(0.74 0.02 70);
+
+  --accent: oklch(0.32 0.06 255);
+  --accent-foreground: oklch(0.9 0.04 250);
+  --azulejo: oklch(0.68 0.12 252);
+  --azulejo-foreground: oklch(0.18 0.04 255);
+
+  --going: oklch(0.7 0.14 150);
+  --going-foreground: oklch(0.18 0.04 150);
+  --maybe: oklch(0.82 0.14 82);
+  --maybe-foreground: oklch(0.22 0.05 60);
+  --destructive: oklch(0.66 0.19 25);
+  --destructive-foreground: oklch(0.18 0.04 25);
+
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.72 0.15 48);
+
+  --chart-1: oklch(0.72 0.15 48);
+  --chart-2: oklch(0.68 0.12 252);
+  --chart-3: oklch(0.7 0.14 150);
+  --chart-4: oklch(0.82 0.14 82);
+  --chart-5: oklch(0.66 0.19 25);
+
+  --sidebar: oklch(0.235 0.013 55);
+  --sidebar-foreground: oklch(0.95 0.012 80);
+  --sidebar-primary: oklch(0.72 0.15 48);
+  --sidebar-primary-foreground: oklch(0.2 0.03 45);
+  --sidebar-accent: oklch(0.3 0.018 60);
+  --sidebar-accent-foreground: oklch(0.95 0.012 80);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.72 0.15 48);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-azulejo: var(--azulejo);
+  --color-azulejo-foreground: var(--azulejo-foreground);
+  --color-going: var(--going);
+  --color-going-foreground: var(--going-foreground);
+  --color-maybe: var(--maybe);
+  --color-maybe-foreground: var(--maybe-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --radius-3xl: calc(var(--radius) + 10px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+}
+
+/*
+ * Motivo de azulejo sutil (cabeceras, bienvenida, estados vacíos).
+ * Se pinta con el token --azulejo a baja opacidad para que funcione en claro y oscuro.
+ */
+@utility bg-tiles {
+  --tile: 28px;
+  --tile-color: color-mix(in oklch, var(--azulejo) 8%, transparent);
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--tile-color) 0 18%, transparent 19%),
+    radial-gradient(circle at 0 0, var(--tile-color) 0 22%, transparent 23%),
+    radial-gradient(circle at 100% 0, var(--tile-color) 0 22%, transparent 23%),
+    radial-gradient(circle at 0 100%, var(--tile-color) 0 22%, transparent 23%),
+    radial-gradient(circle at 100% 100%, var(--tile-color) 0 22%, transparent 23%);
+  background-size: var(--tile) var(--tile);
+}
+
+/* Márgenes seguros para el notch y la barra de gestos (PWA instalada). */
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
