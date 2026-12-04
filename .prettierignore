@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+.next
+public
+src/lib/supabase/types.ts
+supabase/.temp
+playwright-report
+test-results
+PLAN.md
+CLAUDE.md
+AGENTS.md
+supabase/config.jsonc
