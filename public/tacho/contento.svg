@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Tacho contento">
+  <title>Tacho contento</title>
+  <path d="M46 202 C46 152 70 128 100 128 C130 128 154 152 154 202 Z" fill="#d9662f"/>
+  <path d="M100 128 C86 128 74 132 66 140 C78 136 90 135 100 135 C110 135 122 136 134 140 C126 132 114 128 100 128 Z" fill="#b9522a"/>
+  <path d="M78 126 L122 126 L100 152 Z" fill="#2c5da8"/>
+  <circle cx="92" cy="132" r="2.2" fill="#ffffff"/>
+  <circle cx="108" cy="132" r="2.2" fill="#ffffff"/>
+  <circle cx="100" cy="142" r="2.2" fill="#ffffff"/>
+  <circle cx="55" cy="88" r="9" fill="#e5a97f"/>
+  <circle cx="145" cy="88" r="9" fill="#e5a97f"/>
+  <circle cx="100" cy="84" r="46" fill="#f4c7a1"/>
+  <g fill="#3a2a22">
+    <circle cx="68" cy="56" r="15"/>
+    <circle cx="84" cy="44" r="17"/>
+    <circle cx="103" cy="40" r="18"/>
+    <circle cx="122" cy="45" r="17"/>
+    <circle cx="137" cy="58" r="14"/>
+    <circle cx="58" cy="70" r="10"/>
+    <circle cx="143" cy="71" r="9"/>
+    <path d="M56 78 C54 50 76 36 100 36 C124 36 146 50 144 78 C136 64 120 58 100 58 C80 58 64 64 56 78 Z"/>
+  </g>
+  <circle cx="73" cy="101" r="7" fill="#f29a8a" opacity="0.6"/>
+  <circle cx="127" cy="101" r="7" fill="#f29a8a" opacity="0.6"/>
+    <path d="M77 89 Q84 79 91 89" fill="none" stroke="#2b1e19" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M109 89 Q116 79 123 89" fill="none" stroke="#2b1e19" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M83 102 Q100 124 117 102 Z" fill="#8e2b25"/>
+    <path d="M91 112 Q100 107 109 112 Q100 119 91 112 Z" fill="#e86f6a"/><circle cx="52" cy="184" r="9" fill="#f4c7a1"/><circle cx="148" cy="184" r="9" fill="#f4c7a1"/>
+</svg>
