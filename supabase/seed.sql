@@ -1,0 +1,1 @@
+-- Datos de prueba para `supabase db reset`. En H0 todavía no hay tablas.
