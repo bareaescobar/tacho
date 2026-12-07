@@ -12,6 +12,10 @@ describe("<Tacho />", () => {
     expect(existsSync(path.join(process.cwd(), "public", "tacho", `${pose}.svg`))).toBe(true);
   });
 
+  it("existe la cara para tamaños pequeños", () => {
+    expect(existsSync(path.join(process.cwd(), "public", "tacho", "cara.svg"))).toBe(true);
+  });
+
   it("pinta la pose pedida con texto alternativo", () => {
     render(<Tacho pose="celebra" size="md" />);
     const img = screen.getByRole("img", { name: "Tacho celebrando con confeti" });

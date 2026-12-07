@@ -38,3 +38,25 @@ export function Tacho({
     />
   );
 }
+
+/** Solo la cara de Tacho, para tamaños pequeños (barra lateral, avatares). */
+export function TachoFace({
+  size = "sm",
+  className,
+  decorative = false,
+}: Pick<TachoProps, "size" | "className" | "decorative">) {
+  const px = TACHO_SIZES[size];
+  return (
+    <Image
+      src="/tacho/cara.svg"
+      alt={decorative ? "" : "Cara de Tacho"}
+      aria-hidden={decorative || undefined}
+      width={px}
+      height={px}
+      unoptimized
+      draggable={false}
+      className={cn("shrink-0 select-none", className)}
+      style={{ width: px, height: px }}
+    />
+  );
+}

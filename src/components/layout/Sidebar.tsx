@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Tacho } from "@/components/tacho/Tacho";
+import { TachoFace } from "@/components/tacho/Tacho";
 import { Button } from "@/components/ui/button";
 import { APP_NAME, APP_TAGLINE } from "@/config/app";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,7 @@ export function Sidebar() {
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground md:flex">
       <Link href="/" className="flex items-center gap-3 border-b bg-tiles px-5 py-5">
-        <Tacho pose="contento" size="sm" decorative />
+        <TachoFace size="sm" decorative />
         <div className="flex flex-col">
           <span className="text-xl font-extrabold tracking-tight">{APP_NAME}</span>
           <span className="text-xs text-muted-foreground">{APP_TAGLINE}</span>
