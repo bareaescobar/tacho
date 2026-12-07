@@ -36,7 +36,8 @@ export type PlanEventView = {
   createdAt: string;
 };
 
-const LIVE_STATUSES: PlanStatus[] = ["draft", "proposed", "confirmed", "ongoing"];
+// Los cancelados se siguen mostrando (con su etiqueta) para que nadie se presente.
+const LIVE_STATUSES: PlanStatus[] = ["draft", "proposed", "confirmed", "ongoing", "cancelled"];
 
 /** Inicio: planes vivos en los que participo, de hoy en adelante (o sin fecha). */
 export async function getHomePlans(now: Date = new Date()): Promise<{
@@ -93,7 +94,7 @@ export async function getHomePlans(now: Date = new Date()): Promise<{
 
   return {
     upcoming: summaries,
-    pending: summaries.filter((s) => s.myRsvp === "pending"),
+    pending: summaries.filter((s) => s.myRsvp === "pending" && s.plan.status !== "cancelled"),
   };
 }
 

@@ -86,7 +86,7 @@ export function RsvpPanel({
               disabled={pending}
               onClick={() => choose(value)}
               className={cn(
-                "flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl whitespace-nowrap border-2 bg-card px-3 text-base font-bold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-wait",
+                "flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 bg-card px-3 text-base font-bold whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-wait",
                 selected ? active : "border-border hover:bg-secondary",
               )}
             >

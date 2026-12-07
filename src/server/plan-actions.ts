@@ -117,3 +117,91 @@ export async function respondToPlan(
   revalidatePath("/");
   return { ok: true, event: data ?? null };
 }
+
+export type UpdatePlanState = CreatePlanState;
+
+/** Editar título y fecha (solo organizadores; lo valida la RPC). */
+export async function updatePlan(
+  _prev: UpdatePlanState,
+  formData: FormData,
+): Promise<UpdatePlanState> {
+  const planId = String(formData.get("planId") ?? "");
+  const parsed = createPlanSchema.safeParse({
+    title: formData.get("title") ?? "",
+    when: formData.get("when") || undefined,
+    date: formData.get("date") || undefined,
+    time: formData.get("time") || undefined,
+  });
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const field = issue.path[0];
+    return {
+      status: "error",
+      message: issue.message,
+      field: field === "title" || field === "date" ? field : undefined,
+    };
+  }
+  const v = parsed.data;
+  let startsAt: string | null = null;
+  let allDay = false;
+  if (v.when !== "undecided") {
+    const resolved = resolveWhen({ shortcut: v.when, date: v.date, time: v.time });
+    if (!resolved)
+      return { status: "error", message: "Esa fecha u hora no es válida.", field: "time" };
+    startsAt = resolved.startsAt;
+    allDay = resolved.allDay;
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_plan", {
+    p_plan_id: planId,
+    p_title: v.title,
+    p_starts_at: startsAt ?? undefined,
+    p_all_day: allDay,
+  });
+  if (error) {
+    console.error("[plans] update_plan:", error);
+    return { status: "error", message: "No hemos podido guardar los cambios. Inténtalo otra vez." };
+  }
+  revalidatePath(`/plan/${planId}`);
+  revalidatePath("/");
+  redirect(`/plan/${planId}`);
+}
+
+export type PlanActionResult = { ok: true } | { ok: false; message: string };
+
+/** Cancelar o reactivar un plan. */
+export async function setPlanCancelled(
+  planId: string,
+  cancelled: boolean,
+): Promise<PlanActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_plan_cancelled", {
+    p_plan_id: planId,
+    p_cancelled: cancelled,
+  });
+  if (error) {
+    console.error("[plans] set_plan_cancelled:", error);
+    return { ok: false, message: "No hemos podido cambiar el plan. Inténtalo otra vez." };
+  }
+  revalidatePath(`/plan/${planId}`);
+  revalidatePath("/");
+  return { ok: true };
+}
+
+/** Eliminar un plan para todos (solo quien lo creó). */
+export async function deletePlan(planId: string): Promise<PlanActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_plan", { p_plan_id: planId });
+  if (error) {
+    console.error("[plans] delete_plan:", error);
+    return {
+      ok: false,
+      message: error.message?.includes("not_creator")
+        ? "Solo quien creó el plan puede eliminarlo."
+        : "No hemos podido eliminar el plan. Inténtalo otra vez.",
+    };
+  }
+  revalidatePath("/");
+  redirect("/?eliminado=1");
+}

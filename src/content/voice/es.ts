@@ -330,6 +330,26 @@ export const voice = {
       "No tienes acceso a este plan. Pide a quien organiza que te invite.",
     ],
   },
+  planCancelledBanner: {
+    arte: [
+      "Ojú… este plan se ha cancelado. ¡Ya montaremos otro!",
+      "Plan cancelado, quillo. Otra vez será, que hay más días que longanizas.",
+      "Se ha suspendido el plan. Qué pena, con lo bien que pintaba.",
+    ],
+    normal: [
+      "Este plan se ha cancelado.",
+      "Plan cancelado. ¡Ya habrá otro!",
+      "Este plan ya no sigue adelante.",
+    ],
+  },
+  planDeleted: {
+    arte: [
+      "Plan eliminado. Borrón y cuenta nueva.",
+      "Hecho, plan borrado. ¿Montamos otro?",
+      "Fuera, eliminado. A por el siguiente.",
+    ],
+    normal: ["Plan eliminado.", "Hecho, el plan se ha eliminado.", "Plan borrado."],
+  },
 } as const satisfies Record<string, VoiceLine>;
 
 export type VoiceKey = keyof typeof voice;

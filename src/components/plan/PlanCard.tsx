@@ -24,6 +24,7 @@ export function PlanCard({
       className={cn(
         "group flex items-center gap-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
         highlight && "border-maybe/60",
+        plan.status === "cancelled" && "opacity-70",
       )}
     >
       <span
@@ -34,8 +35,17 @@ export function PlanCard({
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
-          <h3 className="truncate text-base font-bold">{plan.title}</h3>
-          {myRsvp === "pending" ? <Badge variant="maybe">Responde</Badge> : null}
+          <h3
+            className={cn(
+              "truncate text-base font-bold",
+              plan.status === "cancelled" && "line-through",
+            )}
+          >
+            {plan.title}
+          </h3>
+          {myRsvp === "pending" && plan.status !== "cancelled" ? (
+            <Badge variant="maybe">Responde</Badge>
+          ) : null}
         </div>
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <CalendarDays className="size-4 shrink-0" aria-hidden />

@@ -4,13 +4,16 @@ import Link from "next/link";
 
 import { Attendance } from "@/components/plan/Attendance";
 import { PlanHistory } from "@/components/plan/PlanHistory";
+import { PlanOrganizerActions } from "@/components/plan/PlanOrganizerActions";
 import { PlanStatusBadge } from "@/components/plan/PlanStatusBadge";
 import { RsvpPanel } from "@/components/plan/RsvpPanel";
 import { TachoSays } from "@/components/tacho/TachoSays";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatPlanDate } from "@/lib/dates";
+import { planPermissions } from "@/lib/plans/manage";
 import { acceptsResponses, attendanceSummary, type PlanStatus } from "@/lib/plans/status";
+import { getSession } from "@/server/auth";
 import { getPlanDetail } from "@/server/plans";
 import { sayLine } from "@/server/voice";
 
@@ -43,17 +46,30 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   }
 
   const { plan, participants, me, events } = detail;
-  const [created, going, maybe, notGoing] = await Promise.all([
+  const [created, going, maybe, notGoing, cancelledLine, { user }] = await Promise.all([
     sayLine("planCreated"),
     sayLine("rsvpGoing"),
     sayLine("rsvpMaybe"),
     sayLine("rsvpNotGoing"),
+    sayLine("planCancelledBanner"),
+    getSession(),
   ]);
-  const open = acceptsResponses(plan.status as PlanStatus);
+  const status = plan.status as PlanStatus;
+  const open = acceptsResponses(status);
+  const permissions = planPermissions(me?.role ?? null, plan.created_by === user?.id, status);
 
   return (
     <div className="flex flex-col gap-6 pt-4 md:pt-8">
-      {nuevo ? (
+      {status === "cancelled" ? (
+        <TachoSays
+          pose="triste"
+          size="md"
+          layout="inline"
+          className="rounded-3xl border border-destructive/40 bg-card p-4"
+        >
+          {cancelledLine}
+        </TachoSays>
+      ) : nuevo ? (
         <TachoSays pose="celebra" size="md" layout="inline" className="rounded-3xl bg-tiles p-4">
           {created}
         </TachoSays>
@@ -111,6 +127,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
 
         <aside className="flex flex-col gap-6" aria-label="Más del plan">
           <PlanHistory events={events} />
+          <PlanOrganizerActions planId={plan.id} title={plan.title} permissions={permissions} />
         </aside>
       </div>
     </div>

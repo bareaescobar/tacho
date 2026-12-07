@@ -32,7 +32,8 @@ export const getSession = cache(async (): Promise<Session> => {
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
-  if (error) console.error("[auth] getClaims:", error);
+  // Sin sesión no es un error: solo registramos fallos reales.
+  if (error && error.name !== "AuthSessionMissingError") console.error("[auth] getClaims:", error);
   const claims = data?.claims;
   if (!claims?.sub) return { user: null, profile: null };
 

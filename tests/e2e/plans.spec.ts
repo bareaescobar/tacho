@@ -85,6 +85,52 @@ test.describe("planes", () => {
     }
   });
 
+  test("organizador: editar, cancelar, reactivar y eliminar", async ({ page }) => {
+    const title = `Pádel e2e ${uid()}`;
+    await page.goto("/nuevo?modo=rapido");
+    await page.getByLabel("Qué").fill(title);
+    await page.getByRole("button", { name: "Aún no sé" }).click();
+    await page.getByRole("button", { name: "Crear plan" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    const planUrl = page.url().replace(/\?.*$/, "");
+
+    // Editar: nuevo título y fecha → confirmado y queda en el historial.
+    await page.getByRole("link", { name: "Editar plan" }).click();
+    await expect(page).toHaveURL(/\/editar$/);
+    await page.getByLabel("Título").fill(`${title} editado`);
+    await page.getByRole("button", { name: "Mañana", exact: true }).click();
+    await page.getByLabel(/Hora/).fill("19:30");
+    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page).toHaveURL(planUrl);
+    await expect(page.getByRole("heading", { level: 1, name: `${title} editado` })).toBeVisible();
+    await expect(page.locator("header").getByText("Mañana · 19:30")).toBeVisible();
+    await expect(page.locator("header").getByText("Confirmado")).toBeVisible();
+    await page.getByText("Historial").click();
+    await expect(page.getByText(/ha fijado la fecha: Mañana · 19:30/)).toBeVisible();
+
+    // Cancelar (con confirmación) y reactivar.
+    await page.getByRole("button", { name: "Cancelar plan" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Cancelar plan" }).click();
+    await expect(page.locator("header").getByText("Cancelado")).toBeVisible();
+    await expect(page.locator('img[data-pose="triste"]')).toBeVisible();
+    await expect(page.getByRole("group", { name: "¿Vas?" })).toHaveCount(0);
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: new RegExp(`${title} editado`) })).toContainText(
+      "Cancelado",
+    );
+    await page.goto(planUrl);
+    await page.getByRole("button", { name: "Reactivar plan" }).click();
+    await expect(page.locator("header").getByText("Confirmado")).toBeVisible();
+
+    // Eliminar (con confirmación).
+    await page.getByRole("button", { name: "Eliminar plan" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar" }).click();
+    await expect(page).toHaveURL(/\/\?eliminado=1$/);
+    await expect(page.getByRole("link", { name: new RegExp(`${title} editado`) })).toHaveCount(0);
+    await page.goto(planUrl);
+    await expect(page.getByRole("link", { name: "Ir al inicio" })).toBeVisible();
+  });
+
   test("el título es obligatorio", async ({ page }) => {
     await page.goto("/nuevo?modo=rapido");
     await page.getByRole("button", { name: "Crear plan" }).click();

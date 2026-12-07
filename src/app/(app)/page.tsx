@@ -9,11 +9,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getHomePlans } from "@/server/plans";
 import { sayLine } from "@/server/voice";
 
-export default async function HomePage() {
-  const [{ upcoming, pending }, emptyText, noPending] = await Promise.all([
+export default async function HomePage({ searchParams }: PageProps<"/">) {
+  const { eliminado } = await searchParams;
+  const [{ upcoming, pending }, emptyText, noPending, deletedLine] = await Promise.all([
     getHomePlans(),
     sayLine("emptyHome"),
     sayLine("emptyPending"),
+    sayLine("planDeleted"),
   ]);
 
   return (
@@ -31,6 +33,11 @@ export default async function HomePage() {
           ) : null
         }
       />
+      {eliminado ? (
+        <p role="status" className="mb-4 rounded-2xl border bg-card px-4 py-3 text-sm font-medium">
+          {deletedLine}
+        </p>
+      ) : null}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
         <section aria-labelledby="proximos" className="order-2 flex flex-col gap-3 md:order-1">
           <h2 id="proximos" className="text-lg font-bold">
