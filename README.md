@@ -15,6 +15,14 @@ pnpm dev
 
 Sin las variables de Supabase la app arranca igual (el proxy no refresca sesión).
 
+## Login (Supabase Auth)
+
+- Enlace mágico por correo, Google y sesión anónima para invitados (se usa a partir de H4).
+- En el panel de Supabase → Authentication → URL Configuration: Site URL con la URL de producción y
+  `…/auth/callback` (producción y `http://localhost:3000`) en Redirect URLs.
+- Para los e2e con sesión, define en `.env.local` `E2E_EMAIL` y `E2E_PASSWORD` de un usuario de
+  pruebas confirmado; si faltan, los tests con sesión se saltan.
+
 ## Comandos
 
 | Comando                                             | Qué hace                                                           |

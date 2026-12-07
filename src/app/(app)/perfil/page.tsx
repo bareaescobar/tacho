@@ -1,18 +1,72 @@
 import type { Metadata } from "next";
-import { Heart } from "lucide-react";
+import { Heart, LogOut } from "lucide-react";
 
+import { GuestUpgrade } from "@/components/auth/GuestUpgrade";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ProfileForm } from "@/components/profile/ProfileForm";
 import { SaleroSelector, ThemeSelector } from "@/components/profile/PreferencesPanel";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_CREDITS } from "@/config/app";
+import { requireOnboardedProfile } from "@/server/auth";
+import { signOut } from "@/server/auth-actions";
+import { sayLine } from "@/server/voice";
 
 export const metadata: Metadata = { title: "Perfil" };
 
-export default function ProfilePage() {
+export default async function ProfilePage({ searchParams }: PageProps<"/perfil">) {
+  const { user, profile } = await requireOnboardedProfile();
+  const params = await searchParams;
+  const [savedLine, guestLine, sentLine, errorLine] = await Promise.all([
+    sayLine("profileSaved"),
+    sayLine("guestUpgrade"),
+    sayLine("magicLinkSent"),
+    sayLine("loginError"),
+  ]);
+
   return (
     <>
       <PageHeader title="Perfil" />
       <div className="grid max-w-2xl gap-4">
+        {typeof params.error === "string" ? (
+          <p
+            role="alert"
+            className="rounded-2xl border border-destructive/40 bg-card px-4 py-3 text-sm font-medium text-destructive"
+          >
+            {errorLine}
+          </p>
+        ) : null}
+
+        {user.isAnonymous ? (
+          <Card className="border-primary/40">
+            <CardHeader>
+              <CardTitle>Crea tu cuenta</CardTitle>
+              <CardDescription>{guestLine}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <GuestUpgrade sentLine={sentLine} />
+            </CardContent>
+          </Card>
+        ) : null}
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Tus datos</CardTitle>
+            {user.email ? <CardDescription>{user.email}</CardDescription> : null}
+          </CardHeader>
+          <CardContent>
+            <ProfileForm
+              mode="edit"
+              savedLine={savedLine}
+              defaults={{
+                displayName: profile.display_name,
+                phone: profile.phone,
+                avatarUrl: profile.avatar_url,
+              }}
+            />
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle>Apariencia</CardTitle>
@@ -35,6 +89,13 @@ export default function ProfilePage() {
             <SaleroSelector />
           </CardContent>
         </Card>
+
+        <form action={signOut}>
+          <Button type="submit" variant="outline" size="lg" className="w-full">
+            <LogOut aria-hidden />
+            Cerrar sesión
+          </Button>
+        </form>
 
         <p className="flex items-center justify-center gap-1.5 py-6 text-sm text-muted-foreground">
           Hecho con cariño por {APP_CREDITS.madeBy}

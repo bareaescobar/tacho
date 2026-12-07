@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { UserAvatar } from "@/components/profile/UserAvatar";
 import { TachoFace } from "@/components/tacho/Tacho";
 import { Button } from "@/components/ui/button";
 import { APP_NAME, APP_TAGLINE } from "@/config/app";
@@ -10,8 +11,10 @@ import { cn } from "@/lib/utils";
 
 import { NAV_ITEMS, NEW_PLAN_ITEM, isActive } from "./nav";
 
+export type SidebarAccount = { name: string; avatarUrl: string | null; isGuest: boolean };
+
 /** Barra lateral para tablet y PC (≥ 768 px). */
-export function Sidebar() {
+export function Sidebar({ account }: { account: SidebarAccount }) {
   const pathname = usePathname();
   const NewIcon = NEW_PLAN_ITEM.icon;
 
@@ -63,6 +66,19 @@ export function Sidebar() {
           );
         })}
       </nav>
+
+      <Link
+        href="/perfil"
+        className="mt-auto flex min-h-16 items-center gap-3 border-t px-5 py-3 transition-colors hover:bg-sidebar-accent/60"
+      >
+        <UserAvatar name={account.name} src={account.avatarUrl} size="sm" />
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate text-sm font-semibold">{account.name}</span>
+          <span className="text-xs text-muted-foreground">
+            {account.isGuest ? "Invitado" : "Ver perfil"}
+          </span>
+        </div>
+      </Link>
     </aside>
   );
 }
