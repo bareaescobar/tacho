@@ -42,11 +42,8 @@ export const getSession = cache(async (): Promise<Session> => {
     isAnonymous: claims.is_anonymous === true,
   };
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
+  // RPC: el teléfono no se puede leer por la tabla (privacidad, ver migración de planes).
+  const { data: profile, error: profileError } = await supabase.rpc("get_my_profile").maybeSingle();
   if (profileError) console.error("[auth] No se pudo leer el perfil:", profileError);
 
   return { user, profile: profile ?? null };

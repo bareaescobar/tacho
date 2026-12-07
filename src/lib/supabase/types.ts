@@ -14,6 +14,182 @@ export type Database = {
   }
   public: {
     Tables: {
+      plan_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          plan_id: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          plan_id: string
+          type: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          plan_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_events_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_participants: {
+        Row: {
+          created_at: string
+          guest_name: string | null
+          guest_phone: string | null
+          id: string
+          invite_token: string
+          is_substitute: boolean
+          plan_id: string
+          responded_at: string | null
+          role: string
+          rsvp: string
+          rsvp_note: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          guest_name?: string | null
+          guest_phone?: string | null
+          id?: string
+          invite_token?: string
+          is_substitute?: boolean
+          plan_id: string
+          responded_at?: string | null
+          role?: string
+          rsvp?: string
+          rsvp_note?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          guest_name?: string | null
+          guest_phone?: string | null
+          id?: string
+          invite_token?: string
+          is_substitute?: boolean
+          plan_id?: string
+          responded_at?: string | null
+          role?: string
+          rsvp?: string
+          rsvp_note?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_participants_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plans: {
+        Row: {
+          all_day: boolean
+          cover_photo_path: string | null
+          created_at: string
+          created_by: string | null
+          crew_id: string | null
+          description: string | null
+          emoji: string | null
+          ends_at: string | null
+          id: string
+          max_participants: number | null
+          share_token: string
+          starts_at: string | null
+          status: string
+          template_key: string
+          title: string
+          updated_at: string
+          whatsapp_group_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          all_day?: boolean
+          cover_photo_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          crew_id?: string | null
+          description?: string | null
+          emoji?: string | null
+          ends_at?: string | null
+          id?: string
+          max_participants?: number | null
+          share_token?: string
+          starts_at?: string | null
+          status?: string
+          template_key?: string
+          title: string
+          updated_at?: string
+          whatsapp_group_url?: string | null
+        }
+        Update: {
+          all_day?: boolean
+          cover_photo_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          crew_id?: string | null
+          description?: string | null
+          emoji?: string | null
+          ends_at?: string | null
+          id?: string
+          max_participants?: number | null
+          share_token?: string
+          starts_at?: string | null
+          status?: string
+          template_key?: string
+          title?: string
+          updated_at?: string
+          whatsapp_group_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -53,7 +229,45 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_plan: {
+        Args: {
+          p_all_day?: boolean
+          p_emoji?: string
+          p_guest_names?: string[]
+          p_member_ids?: string[]
+          p_starts_at?: string
+          p_template_key?: string
+          p_title: string
+        }
+        Returns: string
+      }
+      get_my_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string
+          id: string
+          is_anonymous: boolean
+          onboarded_at: string | null
+          phone: string | null
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      is_plan_member: { Args: { p_plan_id: string }; Returns: boolean }
+      is_plan_organizer: { Args: { p_plan_id: string }; Returns: boolean }
+      random_token: { Args: Record<PropertyKey, never>; Returns: string }
+      respond_to_plan: {
+        Args: { p_note?: string; p_plan_id: string; p_rsvp: string }
+        Returns: string
+      }
+      shares_plan_with: { Args: { p_user_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
