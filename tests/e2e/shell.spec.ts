@@ -34,10 +34,15 @@ test.describe("AppShell", () => {
     await skipWelcome(page, baseURL);
   });
 
-  test("Inicio vacío con Tacho durmiendo", async ({ page }) => {
+  test("Inicio: próximos planes o Tacho durmiendo si no hay", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator('img[data-pose="duerme"]')).toBeVisible();
-    await expect(page.getByRole("status").first()).not.toBeEmpty();
+    await expect(page.getByRole("heading", { name: "Próximos planes" })).toBeVisible();
+    const cards = page.locator('a[href^="/plan/"]');
+    if ((await cards.count()) === 0) {
+      await expect(page.locator('img[data-pose="duerme"]')).toBeVisible();
+    } else {
+      await expect(cards.first()).toBeVisible();
+    }
   });
 
   test("navegación adaptada al dispositivo", async ({ page }, testInfo) => {
