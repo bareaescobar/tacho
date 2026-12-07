@@ -75,7 +75,7 @@ export function RsvpPanel({
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label="¿Vas?" className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+      <div role="group" aria-label="¿Vas?" className="grid grid-cols-2 gap-2 2xl:grid-cols-4">
         {OPTIONS.map(({ value, icon: Icon, active }) => {
           const selected = optimistic.rsvp === value;
           return (

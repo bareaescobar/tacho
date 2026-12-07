@@ -28,6 +28,9 @@ export type PlanSummary = {
   participants: { rsvp: Rsvp }[];
 };
 
+export type PlaceView = Tables<"plan_places">;
+export type KeyInfoView = Tables<"plan_key_info">;
+
 export type PlanEventView = {
   id: string;
   type: string;
@@ -104,6 +107,8 @@ export async function getPlanDetail(planId: string): Promise<{
   participants: ParticipantView[];
   me: ParticipantView | null;
   events: PlanEventView[];
+  places: PlaceView[];
+  keyInfo: KeyInfoView[];
 } | null> {
   const { user } = await getSession();
   if (!user) return null;
@@ -121,22 +126,35 @@ export async function getPlanDetail(planId: string): Promise<{
   }
   if (!plan) return null;
 
-  const [{ data: parts, error: partsError }, { data: events, error: eventsError }] =
-    await Promise.all([
-      supabase
-        .from("plan_participants")
-        .select(
-          "id, user_id, guest_name, role, rsvp, rsvp_note, responded_at, created_at, profile:profiles(display_name, avatar_url)",
-        )
-        .eq("plan_id", planId)
-        .order("created_at"),
-      supabase
-        .from("plan_events")
-        .select("id, type, payload, created_at, actor:profiles(display_name)")
-        .eq("plan_id", planId)
-        .order("created_at", { ascending: false })
-        .limit(50),
-    ]);
+  const [
+    { data: parts, error: partsError },
+    { data: events, error: eventsError },
+    { data: places, error: placesError },
+    { data: keyInfo, error: keyInfoError },
+  ] = await Promise.all([
+    supabase
+      .from("plan_participants")
+      .select(
+        "id, user_id, guest_name, role, rsvp, rsvp_note, responded_at, created_at, profile:profiles(display_name, avatar_url)",
+      )
+      .eq("plan_id", planId)
+      .order("created_at"),
+    supabase
+      .from("plan_events")
+      .select("id, type, payload, created_at, actor:profiles(display_name)")
+      .eq("plan_id", planId)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    supabase
+      .from("plan_places")
+      .select("*")
+      .eq("plan_id", planId)
+      .order("is_official", { ascending: false })
+      .order("sort_order"),
+    supabase.from("plan_key_info").select("*").eq("plan_id", planId).order("sort_order"),
+  ]);
+  if (placesError) console.error("[plans] Lugares:", placesError);
+  if (keyInfoError) console.error("[plans] Info clave:", keyInfoError);
   if (partsError) console.error("[plans] Participantes:", partsError);
   if (eventsError) console.error("[plans] Historial:", eventsError);
 
@@ -154,6 +172,8 @@ export async function getPlanDetail(planId: string): Promise<{
 
   return {
     plan,
+    places: places ?? [],
+    keyInfo: keyInfo ?? [],
     participants,
     me: participants.find((p) => p.isMe) ?? null,
     events: (events ?? []).map((e) => ({

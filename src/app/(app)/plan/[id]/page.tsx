@@ -2,7 +2,11 @@ import { CalendarDays } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CopyButton } from "@/components/CopyButton";
 import { Attendance } from "@/components/plan/Attendance";
+import { KeyInfoSection } from "@/components/plan/KeyInfoSection";
+import { OfficialPlaceCard } from "@/components/plan/OfficialPlaceCard";
+import { OtherPlaces } from "@/components/plan/OtherPlaces";
 import { PlanHistory } from "@/components/plan/PlanHistory";
 import { PlanOrganizerActions } from "@/components/plan/PlanOrganizerActions";
 import { PlanStatusBadge } from "@/components/plan/PlanStatusBadge";
@@ -10,8 +14,10 @@ import { RsvpPanel } from "@/components/plan/RsvpPanel";
 import { TachoSays } from "@/components/tacho/TachoSays";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatPlanDate } from "@/lib/dates";
+import { formatPlanDate, recentChangeLabel } from "@/lib/dates";
 import { planPermissions } from "@/lib/plans/manage";
+import { planSummaryText } from "@/lib/plans/summary";
+import { getTemplate } from "@/lib/plans/templates";
 import { acceptsResponses, attendanceSummary, type PlanStatus } from "@/lib/plans/status";
 import { getSession } from "@/server/auth";
 import { getPlanDetail } from "@/server/plans";
@@ -45,7 +51,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
     );
   }
 
-  const { plan, participants, me, events } = detail;
+  const { plan, participants, me, events, places, keyInfo } = detail;
   const [created, going, maybe, notGoing, cancelledLine, { user }] = await Promise.all([
     sayLine("planCreated"),
     sayLine("rsvpGoing"),
@@ -57,6 +63,26 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   const status = plan.status as PlanStatus;
   const open = acceptsResponses(status);
   const permissions = planPermissions(me?.role ?? null, plan.created_by === user?.id, status);
+  const isOrganizer = !!me && me.role !== "guest";
+  const official = places.find((p) => p.is_official) ?? null;
+  const otherPlaces = places.filter((p) => !p.is_official);
+  const summary = planSummaryText({
+    title: plan.title,
+    emoji: plan.emoji,
+    startsAt: plan.starts_at,
+    allDay: plan.all_day,
+    place: official
+      ? {
+          name: official.name,
+          address: official.address,
+          lat: official.lat,
+          lng: official.lng,
+          mapsUrl: official.maps_url,
+          notes: official.notes,
+        }
+      : null,
+    keyInfo,
+  });
 
   return (
     <div className="flex flex-col gap-6 pt-4 md:pt-8">
@@ -93,11 +119,44 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               {formatPlanDate(plan.starts_at, { allDay: plan.all_day })}
             </span>
           </div>
+          <CopyButton
+            variant="ghost"
+            size="sm"
+            className="-ml-2 w-fit"
+            text={summary}
+            label="Copiar resumen del plan"
+            copiedLabel="Resumen copiado"
+          />
         </div>
       </header>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
+            <OfficialPlaceCard
+              planId={plan.id}
+              place={official}
+              changedLabel={recentChangeLabel(plan.place_changed_at)}
+              canAdd={!!me && open}
+              isOrganizer={isOrganizer}
+            />
+            <OtherPlaces
+              planId={plan.id}
+              places={otherPlaces}
+              myUserId={user?.id ?? ""}
+              isOrganizer={isOrganizer && open}
+              canAdd={!!me && open}
+              hasOfficial={!!official}
+            />
+          </div>
+
+          <KeyInfoSection
+            planId={plan.id}
+            items={keyInfo}
+            canEdit={isOrganizer && open}
+            suggestions={getTemplate(plan.template_key).keyInfo ?? []}
+          />
+
           {me && open ? (
             <Card>
               <CardHeader>
