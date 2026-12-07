@@ -1,0 +1,42 @@
+import { RSVP_GROUP_LABEL, type Rsvp } from "./status";
+
+export type EventTone = "neutral" | "good" | "alert";
+
+const RSVP_PHRASE: Record<Rsvp, string> = {
+  going: "va",
+  partial: "va un rato",
+  maybe: "quizá va",
+  not_going: "no va",
+  pending: "no ha respondido",
+};
+
+/** Texto neutro de una línea del historial del plan. */
+export function describeEvent(
+  type: string,
+  actorName: string | null,
+  payload: Record<string, unknown>,
+): { text: string; tone: EventTone } {
+  const who = actorName?.trim() || "Alguien";
+  const to =
+    typeof payload.to === "string" && payload.to in RSVP_GROUP_LABEL ? (payload.to as Rsvp) : null;
+  const note = typeof payload.note === "string" && payload.note ? ` («${payload.note}»)` : "";
+
+  switch (type) {
+    case "plan_created":
+      return { text: `${who} ha creado el plan`, tone: "neutral" };
+    case "participant_dropped":
+      return { text: `${who} se ha caído del plan${note}`, tone: "alert" };
+    case "rsvp_changed":
+      if (!to) return { text: `${who} ha cambiado su respuesta`, tone: "neutral" };
+      return {
+        text: `${who} ${RSVP_PHRASE[to]}${note}`,
+        tone: to === "going" || to === "partial" ? "good" : "neutral",
+      };
+    case "participant_joined":
+      return { text: `${who} se ha unido al plan`, tone: "good" };
+    case "plan_cancelled":
+      return { text: `${who} ha cancelado el plan`, tone: "alert" };
+    default:
+      return { text: `${who} ha actualizado el plan`, tone: "neutral" };
+  }
+}
