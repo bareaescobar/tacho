@@ -57,6 +57,58 @@ export type Database = {
           },
         ]
       }
+      plan_key_info: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          icon: string
+          id: string
+          is_link: boolean
+          label: string
+          plan_id: string
+          sort_order: number
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          icon?: string
+          id?: string
+          is_link?: boolean
+          label: string
+          plan_id: string
+          sort_order?: number
+          value: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          icon?: string
+          id?: string
+          is_link?: boolean
+          label?: string
+          plan_id?: string
+          sort_order?: number
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_key_info_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_key_info_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plan_participants: {
         Row: {
           created_at: string
@@ -121,6 +173,70 @@ export type Database = {
           },
         ]
       }
+      plan_places: {
+        Row: {
+          address: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_official: boolean
+          kind: string
+          lat: number | null
+          lng: number | null
+          maps_url: string | null
+          name: string
+          notes: string | null
+          plan_id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_official?: boolean
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          maps_url?: string | null
+          name: string
+          notes?: string | null
+          plan_id: string
+          sort_order?: number
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_official?: boolean
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          maps_url?: string | null
+          name?: string
+          notes?: string | null
+          plan_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_places_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_places_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plans: {
         Row: {
           all_day: boolean
@@ -133,6 +249,7 @@ export type Database = {
           ends_at: string | null
           id: string
           max_participants: number | null
+          place_changed_at: string | null
           share_token: string
           starts_at: string | null
           status: string
@@ -153,6 +270,7 @@ export type Database = {
           ends_at?: string | null
           id?: string
           max_participants?: number | null
+          place_changed_at?: string | null
           share_token?: string
           starts_at?: string | null
           status?: string
@@ -172,6 +290,7 @@ export type Database = {
           ends_at?: string | null
           id?: string
           max_participants?: number | null
+          place_changed_at?: string | null
           share_token?: string
           starts_at?: string | null
           status?: string
@@ -229,6 +348,34 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _set_official_place: {
+        Args: { p_actor: string; p_place_id: string }
+        Returns: undefined
+      }
+      add_key_info: {
+        Args: {
+          p_icon?: string
+          p_is_link?: boolean
+          p_label: string
+          p_plan_id: string
+          p_value: string
+        }
+        Returns: string
+      }
+      add_place: {
+        Args: {
+          p_address?: string
+          p_kind?: string
+          p_lat?: number
+          p_lng?: number
+          p_make_official?: boolean
+          p_maps_url?: string
+          p_name: string
+          p_notes?: string
+          p_plan_id: string
+        }
+        Returns: string
+      }
       create_plan: {
         Args: {
           p_all_day?: boolean
@@ -241,6 +388,8 @@ export type Database = {
         }
         Returns: string
       }
+      delete_key_info: { Args: { p_id: string }; Returns: undefined }
+      delete_place: { Args: { p_place_id: string }; Returns: undefined }
       delete_plan: { Args: { p_plan_id: string }; Returns: undefined }
       get_my_profile: {
         Args: Record<PropertyKey, never>
@@ -268,6 +417,7 @@ export type Database = {
         Args: { p_note?: string; p_plan_id: string; p_rsvp: string }
         Returns: string
       }
+      set_official_place: { Args: { p_place_id: string }; Returns: undefined }
       set_plan_cancelled: {
         Args: { p_cancelled: boolean; p_plan_id: string }
         Returns: undefined
