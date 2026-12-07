@@ -215,6 +215,121 @@ export const voice = {
       "Con una cuenta guardas tus planes en todos tus dispositivos.",
     ],
   },
+  // ---- H2 · Crear plan con Tacho (asistente) ----
+  wizardWhat: {
+    arte: [
+      "¿Qué nos liamos, quillo?",
+      "¿Qué te apetece montar hoy?",
+      "Venga, ¿qué plan tienes en la cabeza?",
+    ],
+    normal: [
+      "¿Qué plan quieres organizar?",
+      "¿Qué te apetece hacer?",
+      "Cuéntame, ¿qué plan montamos?",
+    ],
+  },
+  wizardTitle: {
+    arte: [
+      "¿Y cómo lo llamamos?",
+      "Ponle nombre, que luego hay que encontrarlo.",
+      "¿Qué título le ponemos?",
+    ],
+    normal: ["¿Cómo se llama el plan?", "Ponle un título al plan.", "¿Qué título le ponemos?"],
+  },
+  wizardWhen: {
+    arte: [
+      "¿Cuándo? Que luego nadie se acuerda.",
+      "¿Pa' cuándo lo dejamos?",
+      "¿Qué día nos viene bien?",
+    ],
+    normal: ["¿Cuándo es?", "¿Qué día?", "¿Para cuándo lo dejamos?"],
+  },
+  wizardTime: {
+    arte: [
+      "¿Y a qué hora quedamos?",
+      "¿A qué hora? Y puntuales, ¿eh?",
+      "¿Hora? Si no lo sabes aún, no pasa ná.",
+    ],
+    normal: [
+      "¿A qué hora?",
+      "¿Qué hora te viene bien?",
+      "¿Hora? Si aún no la sabes, puedes dejarla para luego.",
+    ],
+  },
+  wizardWho: {
+    arte: ["¿Quién se viene?", "¿A quién liamos?", "¿Con quién vas? Cuantos más, mejor."],
+    normal: ["¿Quién viene?", "¿A quién invitas?", "¿Con quién vas?"],
+  },
+  wizardReady: {
+    arte: [
+      "¡Esto pinta de maravilla! ¿Lo creamos?",
+      "¡Qué buena pinta! ¿Le damos?",
+      "Todo listo, artista. ¿Lo montamos?",
+    ],
+    normal: [
+      "Todo listo. ¿Creamos el plan?",
+      "¡Buena pinta! ¿Lo creamos?",
+      "Revisa y crea el plan.",
+    ],
+  },
+
+  // ---- H2 · Ficha del plan y respuestas ----
+  rsvpGoing: {
+    arte: [
+      "¡Olé! Hoy es el mejor día de mi vida.",
+      "¡Eso es! Ya cuento contigo.",
+      "¡Así me gusta, quillo!",
+    ],
+    normal: ["¡Genial! Ya cuento contigo.", "¡Perfecto, apuntado!", "¡Qué bien que vengas!"],
+  },
+  rsvpMaybe: {
+    arte: [
+      "Vale, te dejo en el aire… pero no me la líes.",
+      "Quizá… pues avísame cuando lo sepas.",
+      "Lo apunto como quizá, ¿eh?",
+    ],
+    normal: [
+      "Apuntado como quizá. Avisa cuando lo sepas.",
+      "Vale, quizá. Puedes cambiarlo cuando quieras.",
+      "Te dejo como quizá.",
+    ],
+  },
+  rsvpNotGoing: {
+    arte: [
+      "Ojú, qué pena… otra vez será.",
+      "Vaya por Dios. ¡La próxima no te escapas!",
+      "Te echaremos de menos, quillo.",
+    ],
+    normal: ["Qué pena. ¡Otra vez será!", "Vale, apuntado que no vas.", "Te echaremos de menos."],
+  },
+  planCreated: {
+    arte: [
+      "¡Hoy es el mejor día de mi vida! Plan creado.",
+      "¡Ya está montado! Ahora a liar a la gente.",
+      "¡Plan en marcha, quillo!",
+    ],
+    normal: ["¡Plan creado!", "Listo, plan creado.", "¡Ya está! Ahora invita a tu gente."],
+  },
+  emptyPending: {
+    arte: [
+      "Lo tienes todo respondido. ¡Así da gusto!",
+      "Nada pendiente, crack.",
+      "Al día, como un reloj.",
+    ],
+    normal: ["No tienes nada pendiente.", "Todo respondido.", "Estás al día."],
+  },
+  planNotFound: {
+    arte: [
+      "Ese plan no lo encuentro, quillo. Igual no estás invitado o ya no existe.",
+      "Ojú, este plan se ha esfumado. ¿Seguro que el enlace está bien?",
+      "Aquí no hay plan, quillo. Pide a quien organiza que te invite.",
+    ],
+    normal: [
+      "No encuentro ese plan. Puede que no estés invitado o que ya no exista.",
+      "Este plan no está disponible.",
+      "No tienes acceso a este plan. Pide a quien organiza que te invite.",
+    ],
+  },
 } as const satisfies Record<string, VoiceLine>;
 
 export type VoiceKey = keyof typeof voice;

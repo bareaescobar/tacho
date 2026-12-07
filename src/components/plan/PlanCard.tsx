@@ -1,0 +1,60 @@
+import { CalendarDays, ChevronRight, Users } from "lucide-react";
+import Link from "next/link";
+
+import { Badge } from "@/components/ui/badge";
+import { formatPlanDate } from "@/lib/dates";
+import { attendanceSummary } from "@/lib/plans/status";
+import { cn } from "@/lib/utils";
+import type { PlanSummary } from "@/server/plans";
+
+import { PlanStatusBadge } from "./PlanStatusBadge";
+
+/** Tarjeta de plan para Inicio: emoji, título, fecha y asistencia. */
+export function PlanCard({
+  summary,
+  highlight = false,
+}: {
+  summary: PlanSummary;
+  highlight?: boolean;
+}) {
+  const { plan, myRsvp, participants } = summary;
+  return (
+    <Link
+      href={`/plan/${plan.id}`}
+      className={cn(
+        "group flex items-center gap-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+        highlight && "border-maybe/60",
+      )}
+    >
+      <span
+        className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-2xl"
+        aria-hidden
+      >
+        {plan.emoji ?? "✨"}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-center gap-2">
+          <h3 className="truncate text-base font-bold">{plan.title}</h3>
+          {myRsvp === "pending" ? <Badge variant="maybe">Responde</Badge> : null}
+        </div>
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <CalendarDays className="size-4 shrink-0" aria-hidden />
+          <span className="truncate">
+            {formatPlanDate(plan.starts_at, { allDay: plan.all_day, short: true })}
+          </span>
+        </p>
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <Users className="size-4 shrink-0" aria-hidden />
+          <span className="truncate">{attendanceSummary(participants)}</span>
+        </p>
+      </div>
+      <div className="flex flex-col items-end gap-2">
+        <PlanStatusBadge status={plan.status} />
+        <ChevronRight
+          className="size-5 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      </div>
+    </Link>
+  );
+}

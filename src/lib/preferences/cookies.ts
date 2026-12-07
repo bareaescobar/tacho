@@ -4,3 +4,10 @@ export const SALERO_COOKIE = "tacho_salero";
 
 /** Un año, en segundos. */
 export const PREFERENCE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+/** Último modo usado para crear planes: "wizard" (con Tacho) o "quick". */
+export const CREATE_MODE_COOKIE = "tacho_create_mode";
+export type CreateMode = "wizard" | "quick";
+export function toCreateMode(value: string | undefined): CreateMode {
+  return value === "quick" ? "quick" : "wizard";
+}
