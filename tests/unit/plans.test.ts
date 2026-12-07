@@ -111,3 +111,82 @@ describe("historial", () => {
     });
   });
 });
+
+import {
+  dateChangeEvent,
+  planPermissions,
+  statusAfterDateChange,
+  whenFieldsFromPlan,
+} from "@/lib/plans/manage";
+
+describe("editar plan", () => {
+  const A = "2026-12-12T20:00:00Z";
+  it("evento según el cambio de fecha", () => {
+    expect(dateChangeEvent({ startsAt: null, allDay: false }, { startsAt: A, allDay: false })).toBe(
+      "date_fixed",
+    );
+    expect(
+      dateChangeEvent(
+        { startsAt: A, allDay: false },
+        { startsAt: "2026-12-12T21:00:00Z", allDay: false },
+      ),
+    ).toBe("time_changed");
+    expect(
+      dateChangeEvent(
+        { startsAt: A, allDay: false },
+        { startsAt: "2026-12-12T20:00:00.000Z", allDay: false },
+      ),
+    ).toBeNull();
+    expect(dateChangeEvent({ startsAt: A, allDay: false }, { startsAt: null, allDay: false })).toBe(
+      "time_changed",
+    );
+  });
+  it("estado tras cambiar la fecha", () => {
+    expect(statusAfterDateChange("draft", A)).toBe("confirmed");
+    expect(statusAfterDateChange("confirmed", null)).toBe("draft");
+    expect(statusAfterDateChange("proposed", A)).toBe("proposed");
+  });
+  it("precarga del formulario en hora de Madrid", () => {
+    expect(whenFieldsFromPlan({ starts_at: A, all_day: false })).toEqual({
+      when: "date",
+      date: "2026-12-12",
+      time: "21:00",
+    });
+    expect(whenFieldsFromPlan({ starts_at: "2026-12-11T23:00:00Z", all_day: true })).toEqual({
+      when: "date",
+      date: "2026-12-12",
+      time: "",
+    });
+    expect(whenFieldsFromPlan({ starts_at: null, all_day: false }).when).toBe("undecided");
+  });
+  it("permisos", () => {
+    expect(planPermissions("organizer", true, "confirmed")).toEqual({
+      canEdit: true,
+      canCancel: true,
+      canReactivate: false,
+      canDelete: true,
+    });
+    expect(planPermissions("guest", false, "confirmed")).toEqual({
+      canEdit: false,
+      canCancel: false,
+      canReactivate: false,
+      canDelete: false,
+    });
+    expect(planPermissions("co_organizer", false, "cancelled")).toEqual({
+      canEdit: false,
+      canCancel: false,
+      canReactivate: true,
+      canDelete: false,
+    });
+  });
+  it("historial de cambios de fecha y cancelación", () => {
+    const now = new Date("2026-12-10T17:00:00Z");
+    expect(describeEvent("time_changed", "Ana", { to: A }, now).text).toBe(
+      "Ana ha cambiado la fecha: Sábado 12 dic · 21:00",
+    );
+    expect(describeEvent("date_fixed", "Ana", { to: A }, now).text).toBe(
+      "Ana ha fijado la fecha: Sábado 12 dic · 21:00",
+    );
+    expect(describeEvent("plan_reactivated", "Ana", {}).tone).toBe("good");
+  });
+});

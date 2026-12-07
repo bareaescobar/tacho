@@ -1,3 +1,5 @@
+import { formatPlanDate } from "@/lib/dates";
+
 import { RSVP_GROUP_LABEL, type Rsvp } from "./status";
 
 export type EventTone = "neutral" | "good" | "alert";
@@ -15,6 +17,7 @@ export function describeEvent(
   type: string,
   actorName: string | null,
   payload: Record<string, unknown>,
+  now: Date = new Date(),
 ): { text: string; tone: EventTone } {
   const who = actorName?.trim() || "Alguien";
   const to =
@@ -36,6 +39,27 @@ export function describeEvent(
       return { text: `${who} se ha unido al plan`, tone: "good" };
     case "plan_cancelled":
       return { text: `${who} ha cancelado el plan`, tone: "alert" };
+    case "plan_reactivated":
+      return { text: `${who} ha vuelto a activar el plan`, tone: "good" };
+    case "plan_updated":
+      return {
+        text:
+          typeof payload.to === "string"
+            ? `${who} ha cambiado el título a «${payload.to}»`
+            : `${who} ha editado el plan`,
+        tone: "neutral",
+      };
+    case "date_fixed":
+    case "time_changed": {
+      const toDate = typeof payload.to === "string" ? payload.to : null;
+      const when = formatPlanDate(toDate, { allDay: payload.to_all_day === true, now });
+      return {
+        text: toDate
+          ? `${who} ha ${type === "date_fixed" ? "fijado la fecha" : "cambiado la fecha"}: ${when}`
+          : `${who} ha quitado la fecha`,
+        tone: "alert",
+      };
+    }
     default:
       return { text: `${who} ha actualizado el plan`, tone: "neutral" };
   }
