@@ -142,6 +142,79 @@ export const voice = {
     ],
     normal: ["Cargando…", "Un momento…", "Preparando todo…"],
   },
+  loginIntro: {
+    arte: [
+      "¡Qué alegría verte por aquí! Entra y nos liamos con algún plan.",
+      "Pasa, pasa, que estás en tu casa. ¿Cómo quieres entrar?",
+      "Venga, que sin ti el plan no es lo mismo. ¡Entra!",
+    ],
+    normal: [
+      "Entra para ver y organizar tus planes.",
+      "Hola de nuevo. ¿Cómo quieres entrar?",
+      "Entra y organiza tu próximo plan.",
+    ],
+  },
+
+  magicLinkSent: {
+    arte: [
+      "¡Listo! Te he mandado un enlace al correo. Ábrelo desde este mismo móvil y para dentro.",
+      "Mira tu correo, quillo: ahí tienes tu enlace para entrar. Ábrelo en este dispositivo.",
+      "Enlace enviado. Si no lo ves, échale un ojo al spam, que a veces se esconde.",
+    ],
+    normal: [
+      "Te hemos enviado un enlace al correo. Ábrelo desde este mismo dispositivo.",
+      "Revisa tu correo: ahí tienes el enlace para entrar. Ábrelo en este dispositivo.",
+      "Enlace enviado. Si no lo ves, mira en la carpeta de spam.",
+    ],
+  },
+
+  loginError: {
+    arte: [
+      "Ojú, ese enlace no ha funcionado. Puede que haya caducado. ¿Te mando otro?",
+      "Ay, no he podido dejarte entrar. ¿Lo intentamos otra vez?",
+      "Algo se ha torcido al entrar, quillo. ¿Probamos de nuevo?",
+    ],
+    normal: [
+      "Ese enlace no ha funcionado. Puede que haya caducado. Pide otro.",
+      "No hemos podido iniciar sesión. Inténtalo otra vez.",
+      "Algo ha fallado al entrar. ¿Probamos de nuevo?",
+    ],
+  },
+
+  onboardingHello: {
+    arte: [
+      "¡Bienvenido a la cuadrilla! ¿Cómo te llaman tus amigos?",
+      "Antes de nada: ¿cómo te llamo yo, artista?",
+      "¡Ya estás dentro! Dime tu nombre, que lo vean tus amigos en los planes.",
+    ],
+    normal: [
+      "¡Ya estás dentro! ¿Cómo te llaman tus amigos?",
+      "Para empezar, dinos tu nombre.",
+      "Tu nombre es lo que verán tus amigos en los planes.",
+    ],
+  },
+
+  profileSaved: {
+    arte: [
+      "¡Guardado! Qué bien te queda.",
+      "Hecho, quillo. ¡Perfil al día!",
+      "¡Apañao! Ya está guardado.",
+    ],
+    normal: ["Guardado.", "Perfil actualizado.", "Cambios guardados."],
+  },
+
+  guestUpgrade: {
+    arte: [
+      "Estás como invitado. Crea tu cuenta y no pierdes ni un plan.",
+      "¿Te quedas con nosotros? Crea tu cuenta y guarda tus planes.",
+      "Eres invitado de honor, pero con cuenta guardas todo. ¡Anímate!",
+    ],
+    normal: [
+      "Estás como invitado. Crea tu cuenta para guardar tus planes.",
+      "Crea tu cuenta para no perder tus planes.",
+      "Con una cuenta guardas tus planes en todos tus dispositivos.",
+    ],
+  },
 } as const satisfies Record<string, VoiceLine>;
 
 export type VoiceKey = keyof typeof voice;
