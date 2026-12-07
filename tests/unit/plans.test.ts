@@ -190,3 +190,22 @@ describe("editar plan", () => {
     expect(describeEvent("plan_reactivated", "Ana", {}).tone).toBe("good");
   });
 });
+
+describe("historial de lugares", () => {
+  it("fijar, cambiar y proponer sitio", () => {
+    expect(describeEvent("place_changed", "Ana", { from: null, to: "Bar Paco" })).toEqual({
+      text: "Ana ha fijado el sitio: Bar Paco",
+      tone: "good",
+    });
+    expect(describeEvent("place_changed", "Ana", { from: "Bar Paco", to: "Bar Manolo" })).toEqual({
+      text: "Ana ha cambiado el sitio: ahora es en Bar Manolo",
+      tone: "alert",
+    });
+    expect(describeEvent("place_added", "Luis", { name: "Casa Luis" }).text).toBe(
+      "Luis ha propuesto un sitio: Casa Luis",
+    );
+    expect(describeEvent("key_info_changed", "Ana", { action: "added", label: "Pista" }).text).toBe(
+      "Ana ha añadido a la info clave: Pista",
+    );
+  });
+});

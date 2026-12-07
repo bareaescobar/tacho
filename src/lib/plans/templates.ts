@@ -1,3 +1,5 @@
+import type { KeyInfoSuggestion } from "./key-info";
+
 /**
  * Plantillas de plan (PLAN.md §5). En H2 solo es metadata: los módulos
  * se instalarán de verdad en H7.
@@ -27,7 +29,14 @@ export type PlanTemplate = {
   modules: readonly ModuleKey[];
   /** Atajo de "cuándo" propuesto por defecto. */
   defaultWhen?: "today" | "weekend";
+  /** Sugerencias de info clave (PLAN.md §6.3). */
+  keyInfo?: readonly KeyInfoSuggestion[];
 };
+
+const COMMON_KEY_INFO: readonly KeyInfoSuggestion[] = [
+  { label: "Teléfono reserva", icon: "phone" },
+  { label: "Reservado a nombre de", icon: "user" },
+];
 
 export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
   {
@@ -44,6 +53,7 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
     emoji: "🍽️",
     titleSuggestions: ["Cena", "Comida", "Desayuno", "Brunch"],
     modules: ["expenses"],
+    keyInfo: [{ label: "Mesa", icon: "hash" }, ...COMMON_KEY_INFO],
   },
   {
     key: "bbq",
@@ -51,6 +61,11 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
     emoji: "🔥",
     titleSuggestions: ["Barbacoa", "Cena en casa", "Paella"],
     modules: ["bring_list", "expenses"],
+    keyInfo: [
+      { label: "Timbre", icon: "bell" },
+      { label: "Aparcamiento", icon: "car" },
+      { label: "Wifi", icon: "wifi" },
+    ],
     defaultWhen: "weekend",
   },
   {
@@ -66,6 +81,12 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
     emoji: "🧳",
     titleSuggestions: ["Escapada", "Viaje", "Casa rural", "Playa"],
     modules: ["expenses", "car_rides"],
+    keyInfo: [
+      { label: "Alojamiento", icon: "home" },
+      { label: "Check-in", icon: "clock" },
+      { label: "Código", icon: "key" },
+      { label: "Wifi", icon: "wifi" },
+    ],
     defaultWhen: "weekend",
   },
   {
@@ -74,6 +95,11 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
     emoji: "⚽",
     titleSuggestions: ["Pádel", "Fútbol", "Baloncesto", "Ruta en bici"],
     modules: ["expenses", "raffle"],
+    keyInfo: [
+      { label: "Pista", icon: "hash" },
+      { label: "Club", icon: "pin" },
+      { label: "Reservado por", icon: "user" },
+    ],
   },
   {
     key: "party",
@@ -81,6 +107,10 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
     emoji: "🎉",
     titleSuggestions: ["Fiesta", "Lote", "Feria", "Concierto"],
     modules: ["bring_list", "raffle", "expenses"],
+    keyInfo: [
+      { label: "Timbre", icon: "bell" },
+      { label: "Entradas", icon: "ticket" },
+    ],
     defaultWhen: "weekend",
   },
   {

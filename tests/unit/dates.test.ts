@@ -66,3 +66,19 @@ describe("resolveWhen", () => {
     expect(resolveWhen({ shortcut: "today", time: "25:00" }, NOW)).toBeNull();
   });
 });
+
+import { recentChangeLabel } from "@/lib/dates";
+
+describe("recentChangeLabel", () => {
+  const now = new Date("2026-12-10T17:00:00Z");
+  it("formatos", () => {
+    expect(recentChangeLabel(null, now)).toBeNull();
+    expect(recentChangeLabel("2026-12-10T16:59:40Z", now)).toBe("Cambiado ahora mismo");
+    expect(recentChangeLabel("2026-12-10T16:35:00Z", now)).toBe("Cambiado hace 25 min");
+    expect(recentChangeLabel("2026-12-10T15:00:00Z", now)).toBe("Cambiado hace 2 h");
+    expect(recentChangeLabel("2026-12-09T15:00:00Z", now)).toBe("Cambiado hace 1 día");
+  });
+  it("pasadas 72 h ya no se muestra", () => {
+    expect(recentChangeLabel("2026-12-07T16:00:00Z", now)).toBeNull();
+  });
+});

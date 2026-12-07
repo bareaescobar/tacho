@@ -39,6 +39,27 @@ export function describeEvent(
       return { text: `${who} se ha unido al plan`, tone: "good" };
     case "plan_cancelled":
       return { text: `${who} ha cancelado el plan`, tone: "alert" };
+    case "place_changed":
+      return {
+        text:
+          typeof payload.from === "string" && payload.from
+            ? `${who} ha cambiado el sitio: ahora es en ${String(payload.to ?? "")}`
+            : `${who} ha fijado el sitio: ${String(payload.to ?? "")}`,
+        tone: typeof payload.from === "string" && payload.from ? "alert" : "good",
+      };
+    case "place_added":
+      return {
+        text: `${who} ha propuesto un sitio: ${String(payload.name ?? "")}`,
+        tone: "neutral",
+      };
+    case "key_info_changed":
+      return {
+        text:
+          payload.action === "removed"
+            ? `${who} ha quitado «${String(payload.label ?? "")}» de la info clave`
+            : `${who} ha añadido a la info clave: ${String(payload.label ?? "")}`,
+        tone: "neutral",
+      };
     case "plan_reactivated":
       return { text: `${who} ha vuelto a activar el plan`, tone: "good" };
     case "plan_updated":

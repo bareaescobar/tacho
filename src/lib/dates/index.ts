@@ -94,3 +94,16 @@ export function resolveWhen(input: WhenInput, now: Date = new Date()): ResolvedW
   );
   return { startsAt: new Date(local.getTime()).toISOString(), allDay: !time };
 }
+
+/** "Cambiado hace 2 h" durante las primeras 72 h tras el cambio; después, nada. */
+export function recentChangeLabel(changedAt: string | null, now: Date = new Date()): string | null {
+  if (!changedAt) return null;
+  const minutes = Math.floor((now.getTime() - new Date(changedAt).getTime()) / 60000);
+  if (minutes < 0 || minutes > 72 * 60) return null;
+  if (minutes < 1) return "Cambiado ahora mismo";
+  if (minutes < 60) return `Cambiado hace ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `Cambiado hace ${hours} h`;
+  const days = Math.floor(hours / 24);
+  return `Cambiado hace ${days} ${days === 1 ? "día" : "días"}`;
+}
