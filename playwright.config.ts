@@ -1,4 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
+import { existsSync, readFileSync } from "node:fs";
+
+// Variables de .env.local (Supabase y usuario de pruebas E2E_*).
+if (existsSync(".env.local")) {
+  for (const line of readFileSync(".env.local", "utf8").split("\n")) {
+    const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (match && process.env[match[1]] === undefined) process.env[match[1]] = match[2];
+  }
+}
+
+const AUTH_FILE = "playwright/.auth/user.json";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
@@ -23,11 +34,25 @@ export default defineConfig({
     trace: "off",
   },
   projects: [
-    { name: "iphone-13", use: { ...devices["iPhone 13"], browserName: iPhoneBrowser } },
-    { name: "pixel-7", use: { ...devices["Pixel 7"] } },
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
+    {
+      name: "iphone-13",
+      use: { ...devices["iPhone 13"], browserName: iPhoneBrowser, storageState: AUTH_FILE },
+      dependencies: ["setup"],
+    },
+    {
+      name: "pixel-7",
+      use: { ...devices["Pixel 7"], storageState: AUTH_FILE },
+      dependencies: ["setup"],
+    },
     {
       name: "desktop-1280",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1280, height: 800 },
+        storageState: AUTH_FILE,
+      },
+      dependencies: ["setup"],
     },
   ],
   webServer: process.env.E2E_BASE_URL

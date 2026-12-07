@@ -11,19 +11,21 @@ function isMobile(projectName: string) {
 }
 
 test.describe("bienvenida", () => {
-  test("la primera vez Tacho se presenta y luego entra en Inicio", async ({ page }) => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("la primera vez Tacho se presenta y luego pide entrar", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/bienvenida$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(CATCHPHRASE);
     await expect(page.getByRole("img", { name: "Tacho saludando" })).toBeVisible();
 
     await page.getByRole("button", { name: "Empezar" }).click();
-    await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("heading", { name: "Inicio", level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(/\/entrar/);
+    await expect(page.getByRole("heading", { name: "Entra en Tacho", level: 1 })).toBeVisible();
 
-    // Ya no vuelve a salir.
+    // La bienvenida ya no vuelve a salir.
     await page.goto("/");
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/entrar/);
   });
 });
 
