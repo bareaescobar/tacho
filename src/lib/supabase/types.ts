@@ -241,6 +241,7 @@ export type Database = {
         }
         Returns: string
       }
+      delete_plan: { Args: { p_plan_id: string }; Returns: undefined }
       get_my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -267,7 +268,20 @@ export type Database = {
         Args: { p_note?: string; p_plan_id: string; p_rsvp: string }
         Returns: string
       }
+      set_plan_cancelled: {
+        Args: { p_cancelled: boolean; p_plan_id: string }
+        Returns: undefined
+      }
       shares_plan_with: { Args: { p_user_id: string }; Returns: boolean }
+      update_plan: {
+        Args: {
+          p_all_day?: boolean
+          p_plan_id: string
+          p_starts_at?: string
+          p_title: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
