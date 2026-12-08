@@ -4,6 +4,7 @@ import {
   createPlanSchema,
   decodeGuest,
   encodeGuest,
+  inviteResponseSchema,
   uniqueGuests,
   uniqueNames,
 } from "@/lib/plans/schema";
@@ -237,5 +238,24 @@ describe("historial de lugares", () => {
     expect(describeEvent("key_info_changed", "Ana", { action: "added", label: "Pista" }).text).toBe(
       "Ana ha añadido a la info clave: Pista",
     );
+  });
+});
+
+describe("inviteResponseSchema", () => {
+  const base = { token: "abcdefghijKLMN_-", rsvp: "going" };
+  it("enlace personal: basta con la respuesta", () => {
+    const r = inviteResponseSchema.parse({ ...base, note: " ", who: "", name: "" });
+    expect(r).toEqual({ ...base, note: null, who: null, name: null });
+  });
+  it("soy nuevo: exige nombre", () => {
+    expect(inviteResponseSchema.safeParse({ ...base, who: "new" }).success).toBe(false);
+    expect(inviteResponseSchema.parse({ ...base, who: "new", name: "  Ana   Ruiz " }).name).toBe(
+      "Ana Ruiz",
+    );
+  });
+  it("rechaza respuestas, tokens y personas no válidos", () => {
+    expect(inviteResponseSchema.safeParse({ ...base, rsvp: "pending" }).success).toBe(false);
+    expect(inviteResponseSchema.safeParse({ ...base, token: "x" }).success).toBe(false);
+    expect(inviteResponseSchema.safeParse({ ...base, who: "otro" }).success).toBe(false);
   });
 });

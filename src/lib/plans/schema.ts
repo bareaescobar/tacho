@@ -60,4 +60,30 @@ export const rsvpNoteSchema = z
   .pipe(z.string().max(RSVP_NOTE_MAX, `Máximo ${RSVP_NOTE_MAX} caracteres.`))
   .transform((v) => v || null);
 
+/**
+ * Respuesta desde un enlace de invitación (PLAN.md §6.5).
+ * `who`: id del invitado elegido, "new" (soy nuevo) o vacío (enlace personal).
+ */
+export const inviteResponseSchema = z
+  .object({
+    token: z.string().regex(/^[A-Za-z0-9_-]{10,64}$/),
+    rsvp: z.enum(["going", "partial", "maybe", "not_going"]),
+    note: rsvpNoteSchema,
+    who: z
+      .string()
+      .optional()
+      .transform((v) => v || null)
+      .pipe(z.union([z.literal("new"), z.uuid(), z.null()])),
+    name: z
+      .string()
+      .optional()
+      .transform((v) => (v ?? "").trim().replace(/\s+/g, " "))
+      .pipe(z.string().max(40, "Nombre demasiado largo."))
+      .transform((v) => v || null),
+  })
+  .refine((v) => v.who !== "new" || v.name, {
+    message: "Dinos cómo te llamas.",
+    path: ["name"],
+  });
+
 export { decodeGuest, encodeGuest, uniqueGuests, uniqueNames, type Guest } from "./names";

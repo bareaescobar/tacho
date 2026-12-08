@@ -350,6 +350,43 @@ export const voice = {
     ],
     normal: ["Plan eliminado.", "Hecho, el plan se ha eliminado.", "Plan borrado."],
   },
+  // ---- H4 · Invitaciones y WhatsApp ----
+  inviteHello: {
+    arte: [
+      "¡Hoy es el mejor día de mi vida! Te han invitado a un plan.",
+      "¡Quillo, que te quieren en este plan! ¿Te vienes?",
+      "Mira lo que se está liando… ¿te apuntas?",
+    ],
+    normal: [
+      "Te han invitado a un plan. ¿Te apuntas?",
+      "Tienes una invitación. Dinos si vas.",
+      "Te invitan a este plan. Responde con un toque.",
+    ],
+  },
+  inviteResponded: {
+    arte: [
+      "¡Apuntado! Ya sabes dónde está todo: aquí mismo.",
+      "¡Ole! Respuesta guardada. Guárdate esta página.",
+      "¡Hecho, quillo! Aquí tienes toda la info del plan.",
+    ],
+    normal: [
+      "Respuesta guardada. Aquí tienes toda la info del plan.",
+      "¡Listo! Ya estás en el plan.",
+      "Hecho. Guarda esta página para tenerlo todo a mano.",
+    ],
+  },
+  inviteSendHint: {
+    arte: [
+      "Ahora a liar a la gente: un toque y les llega por WhatsApp.",
+      "¿A quién avisamos? Que no se quede nadie fuera.",
+      "Mándalo por WhatsApp, que eso vuela.",
+    ],
+    normal: [
+      "Envía la invitación por WhatsApp o compártela como quieras.",
+      "Un toque y les llega la invitación por WhatsApp.",
+      "Invita a la gente: cada uno responde con su enlace.",
+    ],
+  },
 } as const satisfies Record<string, VoiceLine>;
 
 export type VoiceKey = keyof typeof voice;

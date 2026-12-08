@@ -39,6 +39,15 @@ export const RSVP_GROUP_LABEL: Record<Rsvp, string> = {
   pending: "Sin responder",
 };
 
+/** Estado de una sola persona. */
+export const RSVP_PERSON_LABEL: Record<Rsvp, string> = {
+  going: "Va",
+  partial: "Va un rato",
+  maybe: "Quizá",
+  not_going: "No va",
+  pending: "Sin responder",
+};
+
 export const RSVP_GROUP_ORDER: readonly Rsvp[] = [
   "going",
   "partial",
