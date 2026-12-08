@@ -68,6 +68,17 @@ test("crear plan → invitar por WhatsApp, vincular el grupo y abrir el enlace p
   await expect(guestPage.getByRole("button", { name: "Voy", exact: true })).toBeVisible();
   const og = guestPage.locator('meta[property="og:title"]');
   await expect(og).toHaveAttribute("content", new RegExp(title));
+
+  // Responder sin cuenta: entra como invitado, se vincula a Lucía y ve la ficha.
+  await guestPage.getByLabel("Nota (opcional)").fill("Llego tarde");
+  await guestPage.getByRole("button", { name: "Voy", exact: true }).click();
+  await expect(guestPage).toHaveURL(/\/plan\/[0-9a-f-]{36}\?respondido=1$/);
+  await expect(guestPage.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await expect(guestPage.getByRole("region", { name: /^Van/ }).getByText("Lucía")).toBeVisible();
+  await expect(guestPage.getByRole("button", { name: "Voy", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await guest.close();
 });
 
