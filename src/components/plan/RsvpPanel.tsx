@@ -34,11 +34,14 @@ export function RsvpPanel({
   rsvp,
   note,
   lines,
+  seatHint,
 }: {
   planId: string;
   rsvp: Rsvp;
   note: string | null;
   lines: Lines;
+  /** Deporte: "Estás de suplente (n.º 1)" o "Está completo…". */
+  seatHint?: string | null;
 }) {
   const [current, setCurrent] = useState<{ rsvp: Rsvp; note: string | null }>({ rsvp, note });
   const [optimistic, setOptimistic] = useOptimistic(current);
@@ -96,6 +99,8 @@ export function RsvpPanel({
           );
         })}
       </div>
+
+      {seatHint ? <p className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{seatHint}</p> : null}
 
       {showNote ? (
         <form

@@ -16,6 +16,8 @@ import type { KnownPerson } from "@/server/plans";
 import { Chip } from "./Chip";
 import { draftWithCrew, WHEN_OPTIONS, type PlanDraft } from "./draft";
 import { HiddenFields } from "./HiddenFields";
+import { CapacityPicker } from "@/components/plan/CapacityPicker";
+
 import { PeoplePicker, type CrewOption } from "./PeoplePicker";
 import { CreateSubmit } from "./SubmitButton";
 import { DateField, TimeField } from "./WhenFields";
@@ -163,6 +165,10 @@ export function CreateWizard({
         ) : null}
 
         {step === "who" ? (
+          <div className="flex flex-col gap-5">
+          {draft.templateKey === "sport" ? (
+            <CapacityPicker value={draft.capacity} onChange={(capacity) => set({ capacity })} />
+          ) : null}
           <PeoplePicker
             known={known}
             crews={crews}
@@ -171,6 +177,7 @@ export function CreateWizard({
             guests={draft.guests}
             onChange={(people) => set(people)}
           />
+          </div>
         ) : null}
 
         {step === "ready" ? (

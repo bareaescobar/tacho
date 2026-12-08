@@ -18,6 +18,7 @@ import {
   uniqueGuests,
 } from "@/lib/plans/schema";
 import { isRsvpAnswer } from "@/lib/plans/status";
+import { MAX_CAPACITY, MIN_CAPACITY, parseCapacity } from "@/lib/sport";
 import { PHOTO_BUCKET } from "@/lib/photos";
 import { getTemplate } from "@/lib/plans/templates";
 import { templateModules } from "@/modules/registry";
@@ -87,6 +88,14 @@ export async function createPlan(
 
   const crewId = String(formData.get("crew") ?? "");
   if (/^[0-9a-f-]{36}$/.test(crewId)) await attachPlanCrew(planId, crewId);
+  const capacity = parseCapacity(formData.get("capacity"));
+  if (capacity) {
+    const { error: capError } = await supabase.rpc("set_plan_capacity", {
+      p_plan_id: planId,
+      p_max: capacity,
+    });
+    if (capError) console.error("[plans] set_plan_capacity:", capError);
+  }
 
   // Módulos que trae la plantilla (PLAN.md §5). Si falla, el plan sigue creado.
   for (const key of templateModules(v.templateKey)) {
@@ -302,6 +311,29 @@ export async function removeParticipant(
   if (error) {
     console.error("[plans] remove_participant:", error);
     return { ok: false, message: "No hemos podido quitarle del plan." };
+  }
+  revalidatePath(`/plan/${planId}`);
+  return { ok: true };
+}
+
+/** Plazas del plan (deporte). `null` = sin límite. */
+export async function setPlanCapacity(
+  planId: string,
+  max: number | null,
+): Promise<PlanActionResult> {
+  const value = max === null ? null : parseCapacity(max);
+  if (max !== null && value === null) {
+    return { ok: false, message: `Pon entre ${MIN_CAPACITY} y ${MAX_CAPACITY} plazas.` };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_plan_capacity", {
+    p_plan_id: planId,
+    // null = sin límite (el tipo generado no lo refleja).
+    p_max: value as number,
+  });
+  if (error) {
+    console.error("[plans] set_plan_capacity:", error);
+    return { ok: false, message: "No hemos podido guardar las plazas. Inténtalo otra vez." };
   }
   revalidatePath(`/plan/${planId}`);
   return { ok: true };

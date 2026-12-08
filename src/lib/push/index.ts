@@ -15,6 +15,7 @@ export const PUSH_EVENT_TYPES = [
   "reminder_24h",
   "reminder_2h",
   "plan_done",
+  "substitute_promoted",
 ] as const;
 export type PushEventType = (typeof PUSH_EVENT_TYPES)[number];
 
@@ -70,6 +71,7 @@ const PREF_FOR: Record<PushEventType, PrefKey> = {
   reminder_24h: "reminders",
   reminder_2h: "reminders",
   plan_done: "after_plan",
+  substitute_promoted: "changes",
 };
 
 export function isPushEvent(value: unknown): value is PushEvent {
@@ -131,6 +133,17 @@ export function planPushes(
           url,
           tag: `${tag}:${event.actor_id}`,
           urgent: true,
+        },
+      );
+      break;
+    case "substitute_promoted":
+      out = to(
+        participants.filter((p) => p.user_id === payload.user_id),
+        {
+          title: `${emoji} ¡Hay hueco! Ya estás dentro`,
+          body: `${plan.title} · ${when}. Pasas de suplente a titular.`,
+          url,
+          tag,
         },
       );
       break;

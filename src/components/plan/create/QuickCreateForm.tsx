@@ -8,6 +8,8 @@ import { PLAN_TEMPLATES, getTemplate } from "@/lib/plans/templates";
 import { createPlan, type CreatePlanState } from "@/server/plan-actions";
 import type { KnownPerson } from "@/server/plans";
 
+import { CapacityPicker } from "@/components/plan/CapacityPicker";
+
 import { Chip } from "./Chip";
 import { draftWithCrew, type PlanDraft } from "./draft";
 import { HiddenFields } from "./HiddenFields";
@@ -80,6 +82,10 @@ export function QuickCreateForm({
           </div>
         ) : null}
       </div>
+
+      {draft.templateKey === "sport" ? (
+        <CapacityPicker value={draft.capacity} onChange={(capacity) => set({ capacity })} />
+      ) : null}
 
       <div className="flex flex-col gap-3">
         <p className="text-sm font-semibold">Cuándo</p>

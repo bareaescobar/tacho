@@ -34,7 +34,7 @@ export function describeEvent(
     case "rsvp_changed":
       if (!to) return { text: `${who} ha cambiado su respuesta`, tone: "neutral" };
       return {
-        text: `${who} ${RSVP_PHRASE[to]}${note}`,
+        text: `${who} ${RSVP_PHRASE[to]}${payload.substitute === true ? " (de suplente)" : ""}${note}`,
         tone: to === "going" || to === "partial" ? "good" : "neutral",
       };
     case "participant_joined":
@@ -69,7 +69,11 @@ export function describeEvent(
         text:
           typeof payload.to === "string"
             ? `${who} ha cambiado el título a «${payload.to}»`
-            : `${who} ha editado el plan`,
+            : "capacity_to" in payload
+              ? payload.capacity_to
+                ? `${who} ha puesto ${String(payload.capacity_to)} plazas`
+                : `${who} ha quitado el límite de plazas`
+              : `${who} ha editado el plan`,
         tone: "neutral",
       };
     case "date_fixed":
@@ -102,6 +106,18 @@ export function describeEvent(
       return {
         text: n === 1 ? `${who} ha subido una foto` : `${who} ha subido ${n} fotos`,
         tone: "neutral",
+      };
+    }
+    case "substitute_promoted":
+      return {
+        text: `Hay hueco: ${String(payload.name ?? "Alguien")} sube de suplente a titular`,
+        tone: "good",
+      };
+    case "spot_opened": {
+      const n = Number(payload.missing) || 1;
+      return {
+        text: n === 1 ? "Queda una plaza libre: falta uno" : `Quedan ${n} plazas libres`,
+        tone: "alert",
       };
     }
     case "plan_done":

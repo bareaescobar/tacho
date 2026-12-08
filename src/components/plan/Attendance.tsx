@@ -15,11 +15,41 @@ const DOT: Record<Rsvp, string> = {
 
 /** Asistencia agrupada: Van · Un rato · Quizá · No van · Sin responder (PLAN.md §6.2). */
 export function Attendance({ participants }: { participants: ParticipantView[] }) {
-  const groups = groupByRsvp(participants);
+  const groups = groupByRsvp(participants.filter((p) => !p.isSubstitute));
+  const substitutes = participants
+    .filter((p) => p.isSubstitute && (p.rsvp === "going" || p.rsvp === "partial"))
+    .sort((a, b) => (a.respondedAt ?? "").localeCompare(b.respondedAt ?? ""));
   return (
     <div className="flex flex-col gap-4">
+      {substitutes.length > 0 ? (
+        <section aria-labelledby="grupo-suplentes" className="order-1 flex flex-col gap-2">
+          <h3 id="grupo-suplentes" className="flex items-center gap-2 text-sm font-semibold">
+            <span className="size-2.5 rounded-full border-2 border-going" aria-hidden />
+            Suplentes
+            <span className="font-normal text-muted-foreground">{substitutes.length}</span>
+          </h3>
+          <ol className="flex flex-col gap-1">
+            {substitutes.map((p, i) => (
+              <li key={p.id} className="flex min-h-11 items-center gap-3 rounded-xl px-1">
+                <span className="w-5 text-center text-sm font-bold text-muted-foreground">
+                  {i + 1}
+                </span>
+                <UserAvatar name={p.name} src={p.avatarUrl} size="sm" />
+                <span className="truncate text-sm font-medium">
+                  {p.name}
+                  {p.isMe ? <span className="text-muted-foreground"> (tú)</span> : null}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
       {RSVP_GROUP_ORDER.filter((key) => groups[key].length > 0).map((key) => (
-        <section key={key} aria-labelledby={`grupo-${key}`} className="flex flex-col gap-2">
+        <section
+          key={key}
+          aria-labelledby={`grupo-${key}`}
+          className={cn("flex flex-col gap-2", key === "going" || key === "partial" ? "" : "order-2")}
+        >
           <h3 id={`grupo-${key}`} className="flex items-center gap-2 text-sm font-semibold">
             <span className={cn("size-2.5 rounded-full", DOT[key])} aria-hidden />
             {RSVP_GROUP_LABEL[key]}

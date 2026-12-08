@@ -19,6 +19,7 @@ export type ParticipantView = {
   rsvp: Rsvp;
   rsvpNote: string | null;
   respondedAt: string | null;
+  isSubstitute: boolean;
   isMe: boolean;
 };
 
@@ -135,7 +136,7 @@ export async function getPlanDetail(planId: string): Promise<{
     supabase
       .from("plan_participants")
       .select(
-        "id, user_id, guest_name, role, rsvp, rsvp_note, responded_at, created_at, profile:profiles(display_name, avatar_url)",
+        "id, user_id, guest_name, role, rsvp, rsvp_note, responded_at, is_substitute, created_at, profile:profiles(display_name, avatar_url)",
       )
       .eq("plan_id", planId)
       .order("created_at"),
@@ -167,6 +168,7 @@ export async function getPlanDetail(planId: string): Promise<{
     rsvp: p.rsvp as Rsvp,
     rsvpNote: p.rsvp_note,
     respondedAt: p.responded_at,
+    isSubstitute: p.is_substitute,
     isMe: p.user_id === user.id,
   }));
 

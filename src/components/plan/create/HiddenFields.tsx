@@ -16,6 +16,9 @@ export function HiddenFields({ draft, mode }: { draft: PlanDraft; mode: "wizard"
       {draft.when !== "undecided" && draft.time ? (
         <input type="hidden" name="time" value={draft.time} />
       ) : null}
+      {draft.templateKey === "sport" && draft.capacity ? (
+        <input type="hidden" name="capacity" value={draft.capacity} />
+      ) : null}
       {draft.crewId ? <input type="hidden" name="crew" value={draft.crewId} /> : null}
       {draft.members.map((id) => (
         <input key={id} type="hidden" name="member" value={id} />

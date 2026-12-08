@@ -14,6 +14,8 @@ export type PlanDraft = {
   guests: Guest[];
   /** Cuadrilla elegida en "Quién" (se vincula al plan). */
   crewId: string | null;
+  /** Deporte: plazas (null = sin límite). */
+  capacity: number | null;
 };
 
 export function emptyDraft(templateKey: TemplateKey = "quick"): PlanDraft {
@@ -25,6 +27,7 @@ export function emptyDraft(templateKey: TemplateKey = "quick"): PlanDraft {
     time: "",
     members: [],
     crewId: null,
+    capacity: null,
     guests: [],
   };
 }

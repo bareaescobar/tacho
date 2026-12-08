@@ -1084,6 +1084,10 @@ export type Database = {
         }
         Returns: number
       }
+      _after_spot_freed: {
+        Args: { p_actor: string; p_plan_id: string }
+        Returns: undefined
+      }
       _assert_module: {
         Args: { p_key: string; p_plan_id: string }
         Returns: undefined
@@ -1093,6 +1097,7 @@ export type Database = {
         Returns: undefined
       }
       _assert_plan_open: { Args: { p_plan_id: string }; Returns: undefined }
+      _fill_spots: { Args: { p_plan_id: string }; Returns: number }
       _my_participant_id: { Args: { p_plan_id: string }; Returns: string }
       _push_notify: { Args: { p_body: Json }; Returns: undefined }
       _push_secret_ok: { Args: { p_secret: string }; Returns: boolean }
@@ -1333,6 +1338,10 @@ export type Database = {
       set_official_place: { Args: { p_place_id: string }; Returns: undefined }
       set_plan_cancelled: {
         Args: { p_cancelled: boolean; p_plan_id: string }
+        Returns: undefined
+      }
+      set_plan_capacity: {
+        Args: { p_max: number; p_plan_id: string }
         Returns: undefined
       }
       set_plan_crew: {

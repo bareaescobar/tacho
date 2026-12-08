@@ -17,6 +17,9 @@ import { PlanOrganizerActions } from "@/components/plan/PlanOrganizerActions";
 import { PollsSection } from "@/components/poll/PollsSection";
 import { PlanStatusBadge } from "@/components/plan/PlanStatusBadge";
 import { RsvpPanel } from "@/components/plan/RsvpPanel";
+import { CapacityCard } from "@/components/plan/CapacityCard";
+import { capacity, capacityLabel } from "@/lib/sport";
+import { buildWhatsAppMessage, whatsappLink } from "@/lib/whatsapp/messages";
 import { WhatsAppGroupCard } from "@/components/plan/WhatsAppGroupCard";
 import { TachoSays } from "@/components/tacho/TachoSays";
 import { Button } from "@/components/ui/button";
@@ -143,6 +146,25 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
     whatsappGroupUrl: plan.whatsapp_group_url,
   };
   const otherPlaces = places.filter((p) => !p.is_official);
+  const seats = capacity(participants, plan.max_participants);
+  const showSeats = !!seats || (plan.template_key === "sport" && isOrganizer && open);
+  const mySubIndex = seats && me ? seats.substitutes.indexOf(me.id) : -1;
+  const seatHint = !seats
+    ? null
+    : mySubIndex >= 0
+      ? `Estás de suplente (n.º ${mySubIndex + 1}). Si alguien se cae, entras tú.`
+      : seats.full && me && me.rsvp !== "going" && me.rsvp !== "partial"
+        ? "Está completo: si dices que vas, entras de suplente."
+        : null;
+  const missingMessageUrl =
+    seats && seats.missing > 0 && shareLink
+      ? whatsappLink(
+          buildWhatsAppMessage("missing", messagePlan, {
+            link: shareLink,
+            missing: { count: seats.missing, max: seats.max, playing: seats.playing },
+          }),
+        )
+      : null;
   const summary = planSummaryText({
     title: plan.title,
     emoji: plan.emoji,
@@ -355,6 +377,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
                   rsvp={me.rsvp}
                   note={me.rsvpNote}
                   lines={{ going, maybe, notGoing }}
+                  seatHint={seatHint}
                 />
               </CardContent>
             </Card>
@@ -365,7 +388,17 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               <CardTitle>Asistencia</CardTitle>
               <p className="text-sm text-muted-foreground">{attendanceSummary(participants)}</p>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-col gap-4">
+              {showSeats ? (
+                <CapacityCard
+                  planId={plan.id}
+                  max={plan.max_participants}
+                  label={seats ? capacityLabel(seats) : null}
+                  missing={seats?.missing ?? 0}
+                  missingMessageUrl={open ? missingMessageUrl : null}
+                  canEdit={isOrganizer && open}
+                />
+              ) : null}
               <Attendance participants={participants} />
             </CardContent>
           </Card>
