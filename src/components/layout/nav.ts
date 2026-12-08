@@ -13,7 +13,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
 export const NEW_PLAN_ITEM: NavItem = { href: "/nuevo", label: "Nuevo plan", icon: Plus };
 
 export function isActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
+  // El calendario es otra vista de Inicio.
+  if (href === "/") return pathname === "/" || pathname.startsWith("/calendario");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

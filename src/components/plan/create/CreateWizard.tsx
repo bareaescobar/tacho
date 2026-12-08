@@ -50,6 +50,7 @@ export function CreateWizard({
   today,
   crews = [],
   initialCrewId,
+  initialDate,
   initialMemberId,
 }: {
   known: KnownPerson[];
@@ -57,10 +58,11 @@ export function CreateWizard({
   today: string;
   crews?: CrewOption[];
   initialCrewId?: string;
+  initialDate?: string;
   initialMemberId?: string;
 }) {
   const [draft, setDraft] = useState<PlanDraft>(() =>
-    draftWithCrew(crews, initialCrewId, initialMemberId),
+    draftWithCrew(crews, initialCrewId, initialMemberId, initialDate),
   );
   const [history, setHistory] = useState<Step[]>(["what"]);
   const [state, action] = useActionState<CreatePlanState, FormData>(createPlan, { status: "idle" });
@@ -91,7 +93,13 @@ export function CreateWizard({
                 key={t.key}
                 type="button"
                 onClick={() => {
-                  set({ templateKey: t.key, when: t.defaultWhen ?? draft.when });
+                  set({
+                    templateKey: t.key,
+                    when:
+                      draft.when === "date" && draft.date
+                        ? draft.when
+                        : (t.defaultWhen ?? draft.when),
+                  });
                   go("title");
                 }}
                 className={cn(

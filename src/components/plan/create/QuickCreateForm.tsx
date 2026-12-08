@@ -25,16 +25,18 @@ export function QuickCreateForm({
   today,
   crews = [],
   initialCrewId,
+  initialDate,
   initialMemberId,
 }: {
   known: KnownPerson[];
   today: string;
   crews?: CrewOption[];
   initialCrewId?: string;
+  initialDate?: string;
   initialMemberId?: string;
 }) {
   const [draft, setDraft] = useState<PlanDraft>(() =>
-    draftWithCrew(crews, initialCrewId, initialMemberId),
+    draftWithCrew(crews, initialCrewId, initialMemberId, initialDate),
   );
   const [state, action] = useActionState<CreatePlanState, FormData>(createPlan, { status: "idle" });
   const template = getTemplate(draft.templateKey);

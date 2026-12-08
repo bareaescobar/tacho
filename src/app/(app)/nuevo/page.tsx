@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CreateWizard } from "@/components/plan/create/CreateWizard";
 import { QuickCreateForm } from "@/components/plan/create/QuickCreateForm";
+import { parseDay } from "@/lib/calendar";
 import { madridDateKey } from "@/lib/dates";
 import { CREATE_MODE_COOKIE, toCreateMode } from "@/lib/preferences/cookies";
 import { getMyCrews } from "@/server/crews";
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: "Nuevo plan" };
  * modo usado. `?modo=rapido|tacho` lo cambia en el momento.
  */
 export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">) {
-  const { modo, cuadrilla, con } = await searchParams;
+  const { modo, cuadrilla, con, fecha } = await searchParams;
   const saved = toCreateMode((await cookies()).get(CREATE_MODE_COOKIE)?.value);
   const mode = modo === "rapido" ? "quick" : modo === "tacho" ? "wizard" : saved;
 
@@ -33,6 +34,8 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
     sayLine("wizardReady"),
   ]);
   const today = madridDateKey(new Date());
+  const asked = parseDay(fecha);
+  const initialDate = asked && asked >= today ? asked : undefined;
   const crews = myCrews.map((c) => ({
     id: c.id,
     name: c.name,
@@ -66,6 +69,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
             crews={crews}
             initialCrewId={initialCrewId}
             initialMemberId={initialMemberId}
+            initialDate={initialDate}
           />
         ) : (
           <CreateWizard
@@ -74,6 +78,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
             crews={crews}
             initialCrewId={initialCrewId}
             initialMemberId={initialMemberId}
+            initialDate={initialDate}
             lines={{ what, title, when, time, who, ready }}
           />
         )}

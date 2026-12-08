@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, Sparkles } from "lucide-react";
+import { CalendarDays, Plus, Sparkles } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PlanCard } from "@/components/plan/PlanCard";
@@ -36,6 +36,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     nudgeText,
     nudgeNeverText,
     yearAgoText,
+    tipLine,
   ] = await Promise.all([
     getHomePlans(),
     sayLine("emptyHome"),
@@ -50,6 +51,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     sayLine("goalNudge"),
     sayLine("goalNudgeNever"),
     sayLine("yearAgo"),
+    sayLine("tipHome"),
   ]);
   const memories = aYearAgo(diary).slice(0, 2);
   const now = new Date();
@@ -60,15 +62,24 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     <>
       <PageHeader
         title="Inicio"
+        tacho={tipLine}
         action={
-          upcoming.length > 0 ? (
-            <Button asChild className="hidden md:inline-flex">
-              <Link href="/nuevo">
-                <Plus aria-hidden />
-                Nuevo plan
+          <div className="flex gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/calendario">
+                <CalendarDays aria-hidden />
+                Calendario
               </Link>
             </Button>
-          ) : null
+            {upcoming.length > 0 ? (
+              <Button asChild size="sm" className="hidden md:inline-flex">
+                <Link href="/nuevo">
+                  <Plus aria-hidden />
+                  Nuevo plan
+                </Link>
+              </Button>
+            ) : null}
+          </div>
         }
       />
       {eliminado ? (
@@ -139,7 +150,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                           style={{ backgroundImage: `url(${m.coverUrl})` }}
                         />
                       ) : (
-                        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center text-2xl">
+                        <span
+                          aria-hidden
+                          className="flex size-14 shrink-0 items-center justify-center text-2xl"
+                        >
                           {m.emoji ?? "✨"}
                         </span>
                       )}

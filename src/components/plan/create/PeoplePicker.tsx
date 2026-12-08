@@ -55,7 +55,11 @@ export function PeoplePicker({
   function addGuest() {
     const trimmed = name.trim().replace(/\s+/g, " ").slice(0, 40);
     if (!trimmed) return;
-    onChange({ members, crewId, guests: uniqueGuests([...guests, { name: trimmed, phone: null }]) });
+    onChange({
+      members,
+      crewId,
+      guests: uniqueGuests([...guests, { name: trimmed, phone: null }]),
+    });
     setName("");
   }
 

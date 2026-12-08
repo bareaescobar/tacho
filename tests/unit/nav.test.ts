@@ -6,6 +6,7 @@ describe("isActive", () => {
   it("Inicio solo está activo en la raíz", () => {
     expect(isActive("/", "/")).toBe(true);
     expect(isActive("/diario", "/")).toBe(false);
+    expect(isActive("/calendario", "/")).toBe(true);
   });
 
   it("las secciones se activan también en sus subrutas", () => {

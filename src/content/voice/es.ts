@@ -602,6 +602,15 @@ export const voice = {
     ],
   },
 
+  calendarEmptyDay: {
+    arte: [
+      "Este día está libre como el aire, {compa}.",
+      "Nada por aquí. ¿Lo estrenamos?",
+      "Día tranquilito. Si te aburres, ya sabes.",
+    ],
+    normal: ["No hay planes este día.", "Día libre.", "Nada previsto este día."],
+  },
+
   tipDiary: {
     arte: [
       "Aquí guardo lo bien que lo pasáis, {compa}.",

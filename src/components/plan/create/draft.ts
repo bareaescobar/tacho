@@ -42,13 +42,15 @@ export const WHEN_OPTIONS: { value: WhenChoice; label: string }[] = [
 
 export const TIME_SUGGESTIONS = ["10:00", "14:00", "18:00", "20:00", "21:30"] as const;
 
-/** Borrador inicial; con `?cuadrilla=` ya trae a su gente. */
+/** Borrador inicial; con `?cuadrilla=` ya trae a su gente y con `?fecha=`, el día. */
 export function draftWithCrew(
   crews: readonly { id: string; memberIds: string[] }[],
   crewId?: string,
   memberId?: string,
+  date?: string,
 ): PlanDraft {
-  const draft = emptyDraft();
+  const base = emptyDraft();
+  const draft: PlanDraft = date ? { ...base, when: "date", date } : base;
   const crew = crewId ? crews.find((c) => c.id === crewId) : undefined;
   const withCrew = crew ? { ...draft, crewId: crew.id, members: [...crew.memberIds] } : draft;
   return memberId && !withCrew.members.includes(memberId)
