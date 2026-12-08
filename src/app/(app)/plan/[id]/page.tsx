@@ -8,6 +8,8 @@ import { Attendance } from "@/components/plan/Attendance";
 import { KeyInfoSection } from "@/components/plan/KeyInfoSection";
 import { OfficialPlaceCard } from "@/components/plan/OfficialPlaceCard";
 import { OtherPlaces } from "@/components/plan/OtherPlaces";
+import { Itinerary } from "@/components/plan/Itinerary";
+import { format } from "date-fns";
 import { PlanHistory } from "@/components/plan/PlanHistory";
 import { PlanLiveUpdates } from "@/components/plan/PlanLiveUpdates";
 import { FinishPlanButton } from "@/components/plan/FinishPlanButton";
@@ -24,7 +26,7 @@ import { WhatsAppGroupCard } from "@/components/plan/WhatsAppGroupCard";
 import { TachoSays } from "@/components/tacho/TachoSays";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatPlanDate, recentChangeLabel } from "@/lib/dates";
+import { formatPlanDate, inMadrid, madridDateKey, recentChangeLabel } from "@/lib/dates";
 import { planPermissions } from "@/lib/plans/manage";
 import { planSummaryText } from "@/lib/plans/summary";
 import { getTemplate } from "@/lib/plans/templates";
@@ -44,6 +46,7 @@ import { getPlanModules } from "@/server/modules";
 import { BringListSection } from "@/modules/bring-list/PlanSection";
 import { ExpensesSection } from "@/modules/expenses/PlanSection";
 import { RaffleSection } from "@/modules/raffle/PlanSection";
+import { CarRidesSection } from "@/modules/car-rides/PlanSection";
 import { getSiteUrl } from "@/server/site";
 import { sayLine } from "@/server/voice";
 
@@ -145,7 +148,19 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
       : null,
     whatsappGroupUrl: plan.whatsapp_group_url,
   };
-  const otherPlaces = places.filter((p) => !p.is_official);
+  const stops = places
+    .filter((p) => !p.is_official && p.kind === "stop")
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      address: p.address,
+      lat: p.lat,
+      lng: p.lng,
+      mapsUrl: p.maps_url,
+      time: p.visit_at ? format(inMadrid(p.visit_at), "HH:mm") : null,
+      mine: p.created_by === user?.id && open,
+    }));
+  const otherPlaces = places.filter((p) => !p.is_official && p.kind !== "stop");
   const seats = capacity(participants, plan.max_participants);
   const showSeats = !!seats || (plan.template_key === "sport" && isOrganizer && open);
   const mySubIndex = seats && me ? seats.substitutes.indexOf(me.id) : -1;
@@ -287,6 +302,14 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               canAdd={!!me && open}
               isOrganizer={isOrganizer}
             />
+            {stops.length > 0 ? (
+              <Itinerary
+                planId={plan.id}
+                stops={stops}
+                isOrganizer={isOrganizer && open}
+                planDay={plan.starts_at ? madridDateKey(plan.starts_at) : null}
+              />
+            ) : null}
             <OtherPlaces
               planId={plan.id}
               places={otherPlaces}
@@ -435,6 +458,18 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               planId={plan.id}
               people={peopleRsvp}
               canEdit={!!me && status !== "cancelled"}
+              messagePlan={messagePlan}
+              planLink={`${siteUrl}/plan/${plan.id}`}
+            />
+          ) : null}
+          {modules.includes("car_rides") ? (
+            <CarRidesSection
+              planId={plan.id}
+              people={peopleRsvp}
+              myParticipantId={me?.id ?? null}
+              isOrganizer={isOrganizer}
+              canEdit={!!me && open}
+              startsAt={plan.starts_at}
               messagePlan={messagePlan}
               planLink={`${siteUrl}/plan/${plan.id}`}
             />

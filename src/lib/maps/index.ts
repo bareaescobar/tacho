@@ -159,3 +159,26 @@ export function parseMapsUrl(raw: string): ParsedMapsUrl | null {
   }
   return result;
 }
+
+/** Coordenadas o texto para un punto de ruta. */
+function routePoint(place: PlaceLike): string {
+  return hasCoords(place) ? `${place.lat},${place.lng}` : placeQuery(place);
+}
+
+/** Google Maps permite como mucho 9 paradas intermedias en la URL universal. */
+export const MAX_ROUTE_WAYPOINTS = 9;
+
+/**
+ * Ruta completa por varias paradas (itinerario). Enlace universal de Google
+ * Maps: abre la app o la web. Con menos de dos paradas, null.
+ */
+export function routeLink(stops: readonly PlaceLike[]): string | null {
+  const points = stops.map(routePoint).filter(Boolean);
+  if (points.length < 2) return null;
+  const origin = points[0];
+  const destination = points[points.length - 1];
+  const waypoints = points.slice(1, -1).slice(0, MAX_ROUTE_WAYPOINTS);
+  const params = new URLSearchParams({ api: "1", origin, destination });
+  if (waypoints.length) params.set("waypoints", waypoints.join("|"));
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+}

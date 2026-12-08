@@ -30,7 +30,8 @@ export type WhatsAppMessageType =
   | "pollOpen"
   | "expenses"
   | "raffle"
-  | "missing";
+  | "missing"
+  | "rides";
 
 export type MessageOptions = {
   /** Enlace para responder (personal `/i/…` o general `/p/…`). */
@@ -52,6 +53,8 @@ export type MessageOptions = {
   } | null;
   /** Para "missing": plazas libres y cupo ("3/4"). */
   missing?: { count: number; max: number; playing: number } | null;
+  /** Para "rides": una línea por coche y quién se queda sin sitio. */
+  rides?: { lines: readonly string[]; without: readonly string[] } | null;
   now?: Date;
 };
 
@@ -73,7 +76,7 @@ export function buildWhatsAppMessage(
   plan: MessagePlan,
   options: MessageOptions = {},
 ): string {
-  const { link, name, now, poll, expenses, raffle, missing } = options;
+  const { link, name, now, poll, expenses, raffle, missing, rides } = options;
   const lines: string[] = [];
   const hello = name ? `¡Hola, ${name}! ` : "";
 
@@ -138,6 +141,14 @@ export function buildWhatsAppMessage(
       if (link) lines.push(`👉 ¿Te vienes? Apúntate aquí: ${link}`);
       break;
     }
+    case "rides":
+      lines.push(heading(plan, "Coches · "), whenLine(plan, now));
+      if (rides) {
+        lines.push(...rides.lines);
+        if (rides.without.length) lines.push(`🙋 Sin coche: ${rides.without.join(", ")}`);
+      }
+      if (link) lines.push(`👉 Apúntate a un coche: ${link}`);
+      break;
     case "reminder":
       lines.push(heading(plan, "Recordatorio · "), whenLine(plan, now));
       if (plan.place) lines.push(placeLine(plan.place));

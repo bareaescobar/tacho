@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { guessKeyInfoIcon, keyInfoHref, toKeyInfoIcon } from "@/lib/plans/key-info";
 import { keyInfoFormSchema, placeFormSchema } from "@/lib/plans/place-schema";
+import { resolveWhen } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState =
@@ -97,6 +98,35 @@ export async function deleteKeyInfo(planId: string, id: string): Promise<ActionR
   const supabase = await createClient();
   const { error } = await supabase.rpc("delete_key_info", { p_id: id });
   if (error) return { ok: false, message: friendly("delete_key_info", error) };
+  revalidatePath(`/plan/${planId}`);
+  return { ok: true };
+}
+
+/** Itinerario: subir (-1) o bajar (+1) una parada. */
+export async function moveStop(planId: string, placeId: string, direction: -1 | 1): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("move_stop", { p_place_id: placeId, p_direction: direction });
+  if (error) return { ok: false, message: friendly("move_stop", error) };
+  revalidatePath(`/plan/${planId}`);
+  return { ok: true };
+}
+
+/** Itinerario: hora de una parada ("HH:mm" el día del plan; vacío = sin hora). */
+export async function setStopTime(
+  planId: string,
+  placeId: string,
+  time: string,
+  planDay: string,
+): Promise<ActionResult> {
+  const resolved = time ? resolveWhen({ shortcut: "date", date: planDay, time }) : null;
+  if (time && !resolved) return { ok: false, message: "Hora no válida." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_stop_time", {
+    p_place_id: placeId,
+    // null = sin hora (el tipo generado no lo refleja).
+    p_visit_at: (resolved?.startsAt ?? null) as string,
+  });
+  if (error) return { ok: false, message: friendly("set_stop_time", error) };
   revalidatePath(`/plan/${planId}`);
   return { ok: true };
 }

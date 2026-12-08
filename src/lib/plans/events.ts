@@ -114,6 +114,13 @@ export function describeEvent(
         tone: "neutral",
       };
     }
+    case "ride_added": {
+      const seats = Number(payload.seats) || 0;
+      return {
+        text: `${String(payload.driver ?? who)} lleva coche${typeof payload.from === "string" && payload.from ? ` desde ${payload.from}` : ""} (${seats} ${seats === 1 ? "plaza libre" : "plazas libres"})`,
+        tone: "good",
+      };
+    }
     case "substitute_promoted":
       return {
         text: `Hay hueco: ${String(payload.name ?? "Alguien")} sube de suplente a titular`,

@@ -73,6 +73,96 @@ export type Database = {
           },
         ]
       }
+      car_ride_passengers: {
+        Row: {
+          created_at: string
+          participant_id: string
+          plan_id: string
+          ride_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          participant_id: string
+          plan_id: string
+          ride_id: string
+        }
+        Update: {
+          created_at?: string
+          participant_id?: string
+          plan_id?: string
+          ride_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "car_ride_passengers_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "car_ride_passengers_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "car_ride_passengers_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "car_rides"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      car_rides: {
+        Row: {
+          created_at: string
+          departure_at: string | null
+          driver_participant_id: string
+          from_text: string | null
+          id: string
+          plan_id: string
+          seats: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          departure_at?: string | null
+          driver_participant_id: string
+          from_text?: string | null
+          id?: string
+          plan_id: string
+          seats: number
+        }
+        Update: {
+          created_at?: string
+          departure_at?: string | null
+          driver_participant_id?: string
+          from_text?: string | null
+          id?: string
+          plan_id?: string
+          seats?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "car_rides_driver_participant_id_fkey"
+            columns: ["driver_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "car_rides_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       craving_joins: {
         Row: {
           craving_id: string
@@ -626,6 +716,7 @@ export type Database = {
           notes: string | null
           plan_id: string
           sort_order: number
+          visit_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -642,6 +733,7 @@ export type Database = {
           notes?: string | null
           plan_id: string
           sort_order?: number
+          visit_at?: string | null
         }
         Update: {
           address?: string | null
@@ -657,6 +749,7 @@ export type Database = {
           notes?: string | null
           plan_id?: string
           sort_order?: number
+          visit_at?: string | null
         }
         Relationships: [
           {
@@ -1209,6 +1302,16 @@ export type Database = {
         Args: { p_items: Json; p_plan_id: string }
         Returns: number
       }
+      add_car_ride: {
+        Args: {
+          p_departure_at?: string
+          p_driver_participant_id?: string
+          p_from?: string
+          p_plan_id: string
+          p_seats: number
+        }
+        Returns: string
+      }
       add_expense: {
         Args: {
           p_amount_cents: number
@@ -1313,6 +1416,7 @@ export type Database = {
         Returns: string
       }
       delete_bring_item: { Args: { p_item_id: string }; Returns: undefined }
+      delete_car_ride: { Args: { p_ride_id: string }; Returns: undefined }
       delete_expense: { Args: { p_expense_id: string }; Returns: undefined }
       delete_key_info: { Args: { p_id: string }; Returns: undefined }
       delete_place: { Args: { p_place_id: string }; Returns: undefined }
@@ -1375,9 +1479,21 @@ export type Database = {
       is_crew_member: { Args: { p_crew_id: string }; Returns: boolean }
       is_plan_member: { Args: { p_plan_id: string }; Returns: boolean }
       is_plan_organizer: { Args: { p_plan_id: string }; Returns: boolean }
+      join_car_ride: {
+        Args: { p_participant_id?: string; p_ride_id: string }
+        Returns: undefined
+      }
       join_craving: { Args: { p_craving_id: string }; Returns: string }
       join_crew: { Args: { p_token: string }; Returns: string }
+      leave_car_ride: {
+        Args: { p_participant_id?: string; p_ride_id: string }
+        Returns: undefined
+      }
       leave_craving: { Args: { p_craving_id: string }; Returns: undefined }
+      move_stop: {
+        Args: { p_direction: number; p_place_id: string }
+        Returns: undefined
+      }
       option_plan_id: { Args: { p_option_id: string }; Returns: string }
       plan_end_at: {
         Args: { p_all_day: boolean; p_ends_at: string; p_starts_at: string }
@@ -1457,6 +1573,10 @@ export type Database = {
       }
       set_plan_crew: {
         Args: { p_crew_id: string; p_plan_id: string }
+        Returns: undefined
+      }
+      set_stop_time: {
+        Args: { p_place_id: string; p_visit_at: string }
         Returns: undefined
       }
       set_whatsapp_group: {

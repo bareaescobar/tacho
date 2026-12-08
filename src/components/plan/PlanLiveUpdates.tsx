@@ -14,6 +14,8 @@ const PLAN_TABLES = [
   "expenses",
   "settlements",
   "raffles",
+  "car_rides",
+  "car_ride_passengers",
 ] as const;
 
 /**
