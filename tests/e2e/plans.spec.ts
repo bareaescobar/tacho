@@ -18,7 +18,7 @@ test.describe("planes", () => {
 
     await expect(page).toHaveURL(/\/plan\/[0-9a-f-]{36}\?nuevo=1$/);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    await expect(page.getByText("Mañana · 21:00")).toBeVisible();
+    await expect(page.getByText("Mañana · 21:00", { exact: true })).toBeVisible();
     await expect(page.getByText("Confirmado")).toBeVisible();
 
     const going = page.getByRole("region", { name: /^Van/ });

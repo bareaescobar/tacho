@@ -11,14 +11,22 @@ export const metadata: Metadata = { title: "Añadir personas" };
 export default async function AddPeoplePage({ params }: PageProps<"/plan/[id]/personas">) {
   const { id } = await params;
   const [detail, known] = await Promise.all([getPlanDetail(id), getKnownPeople()]);
-  if (!detail || detail.me?.role === "guest" || !detail.me || !acceptsResponses(detail.plan.status as PlanStatus)) {
+  if (
+    !detail ||
+    detail.me?.role === "guest" ||
+    !detail.me ||
+    !acceptsResponses(detail.plan.status as PlanStatus)
+  ) {
     redirect(`/plan/${id}`);
   }
   const inPlan = new Set(detail.participants.map((p) => p.userId).filter(Boolean));
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <PageHeader title="Añadir personas" description={`${detail.plan.emoji ?? ""} ${detail.plan.title}`.trim()} />
+      <PageHeader
+        title="Añadir personas"
+        description={`${detail.plan.emoji ?? ""} ${detail.plan.title}`.trim()}
+      />
       <div className="rounded-3xl border bg-card/60 p-4 md:p-6">
         <AddPeopleForm planId={id} known={known.filter((k) => !inPlan.has(k.id))} />
       </div>

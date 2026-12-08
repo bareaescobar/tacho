@@ -219,7 +219,10 @@ export async function deletePlan(planId: string): Promise<PlanActionResult> {
 export type AddPeopleState = { status: "idle" } | { status: "error"; message: string };
 
 /** Añadir personas a un plan ya creado (quien organiza). */
-export async function addPeople(_prev: AddPeopleState, formData: FormData): Promise<AddPeopleState> {
+export async function addPeople(
+  _prev: AddPeopleState,
+  formData: FormData,
+): Promise<AddPeopleState> {
   const planId = String(formData.get("planId") ?? "");
   const guests = uniqueGuests(
     formData
@@ -249,7 +252,10 @@ export async function addPeople(_prev: AddPeopleState, formData: FormData): Prom
 }
 
 /** Quitar a alguien del plan (quien organiza). */
-export async function removeParticipant(planId: string, participantId: string): Promise<PlanActionResult> {
+export async function removeParticipant(
+  planId: string,
+  participantId: string,
+): Promise<PlanActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("remove_participant", { p_participant_id: participantId });
   if (error) {

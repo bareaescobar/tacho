@@ -1,8 +1,9 @@
-import { CalendarDays } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronDown, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CopyButton } from "@/components/CopyButton";
+import { InvitePanel } from "@/components/plan/InvitePanel";
 import { Attendance } from "@/components/plan/Attendance";
 import { KeyInfoSection } from "@/components/plan/KeyInfoSection";
 import { OfficialPlaceCard } from "@/components/plan/OfficialPlaceCard";
@@ -11,6 +12,7 @@ import { PlanHistory } from "@/components/plan/PlanHistory";
 import { PlanOrganizerActions } from "@/components/plan/PlanOrganizerActions";
 import { PlanStatusBadge } from "@/components/plan/PlanStatusBadge";
 import { RsvpPanel } from "@/components/plan/RsvpPanel";
+import { WhatsAppGroupCard } from "@/components/plan/WhatsAppGroupCard";
 import { TachoSays } from "@/components/tacho/TachoSays";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +22,9 @@ import { planSummaryText } from "@/lib/plans/summary";
 import { getTemplate } from "@/lib/plans/templates";
 import { acceptsResponses, attendanceSummary, type PlanStatus } from "@/lib/plans/status";
 import { getSession } from "@/server/auth";
+import { getInviteLinks } from "@/server/invites";
 import { getPlanDetail } from "@/server/plans";
+import { getSiteUrl } from "@/server/site";
 import { sayLine } from "@/server/voice";
 
 export async function generateMetadata({ params }: PageProps<"/plan/[id]">): Promise<Metadata> {
@@ -31,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/plan/[id]">): Pro
 
 export default async function PlanPage({ params, searchParams }: PageProps<"/plan/[id]">) {
   const { id } = await params;
-  const { nuevo } = await searchParams;
+  const { nuevo, invitar, respondido } = await searchParams;
   const detail = await getPlanDetail(id);
 
   if (!detail) {
@@ -52,19 +56,50 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   }
 
   const { plan, participants, me, events, places, keyInfo } = detail;
-  const [created, going, maybe, notGoing, cancelledLine, { user }] = await Promise.all([
+  const [
+    created,
+    going,
+    maybe,
+    notGoing,
+    cancelledLine,
+    respondedLine,
+    inviteHint,
+    { user },
+    siteUrl,
+  ] = await Promise.all([
     sayLine("planCreated"),
     sayLine("rsvpGoing"),
     sayLine("rsvpMaybe"),
     sayLine("rsvpNotGoing"),
     sayLine("planCancelledBanner"),
+    sayLine("inviteResponded"),
+    sayLine("inviteSendHint"),
     getSession(),
+    getSiteUrl(),
   ]);
   const status = plan.status as PlanStatus;
   const open = acceptsResponses(status);
   const permissions = planPermissions(me?.role ?? null, plan.created_by === user?.id, status);
   const isOrganizer = !!me && me.role !== "guest";
   const official = places.find((p) => p.is_official) ?? null;
+  const links = isOrganizer ? await getInviteLinks(plan.id) : null;
+  const shareLink = links ? `${siteUrl}/p/${links.shareToken}` : null;
+  const messagePlan = {
+    title: plan.title,
+    emoji: plan.emoji,
+    startsAt: plan.starts_at,
+    allDay: plan.all_day,
+    place: official
+      ? {
+          name: official.name,
+          address: official.address,
+          lat: official.lat,
+          lng: official.lng,
+          mapsUrl: official.maps_url,
+        }
+      : null,
+    whatsappGroupUrl: plan.whatsapp_group_url,
+  };
   const otherPlaces = places.filter((p) => !p.is_official);
   const summary = planSummaryText({
     title: plan.title,
@@ -86,6 +121,13 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
 
   return (
     <div className="flex flex-col gap-6 pt-4 md:pt-8">
+      <Button asChild variant="ghost" size="sm" className="-mb-3 -ml-2 w-fit">
+        <Link href="/">
+          <ArrowLeft aria-hidden />
+          Mis planes
+        </Link>
+      </Button>
+
       {status === "cancelled" ? (
         <TachoSays
           pose="triste"
@@ -96,8 +138,32 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
           {cancelledLine}
         </TachoSays>
       ) : nuevo ? (
-        <TachoSays pose="celebra" size="md" layout="inline" className="rounded-3xl bg-tiles p-4">
+        <TachoSays
+          pose="celebra"
+          size="md"
+          layout="inline"
+          className="rounded-3xl bg-tiles p-4"
+          action={
+            <div className="flex flex-wrap gap-2">
+              {isOrganizer ? (
+                <Button asChild>
+                  <a href="#invitar">
+                    <UserPlus aria-hidden />
+                    Invitar a la gente
+                  </a>
+                </Button>
+              ) : null}
+              <Button asChild variant="outline">
+                <Link href="/">Ir a mis planes</Link>
+              </Button>
+            </div>
+          }
+        >
           {created}
+        </TachoSays>
+      ) : respondido ? (
+        <TachoSays pose="celebra" size="md" layout="inline" className="rounded-3xl bg-tiles p-4">
+          {respondedLine}
         </TachoSays>
       ) : null}
 
@@ -149,6 +215,57 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               hasOfficial={!!official}
             />
           </div>
+
+          {links && shareLink && open ? (
+            <details
+              id="invitar"
+              open={!!(nuevo || invitar)}
+              className="group scroll-mt-24 rounded-2xl border bg-card text-card-foreground"
+            >
+              <summary className="flex cursor-pointer list-none items-center gap-3 p-4 font-bold [&::-webkit-details-marker]:hidden">
+                <UserPlus className="size-5 text-primary" aria-hidden />
+                <span className="flex-1">Invitar</span>
+                <ChevronDown
+                  className="size-5 text-muted-foreground transition-transform group-open:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <div className="flex flex-col gap-4 px-4 pb-4">
+                <InvitePanel
+                  plan={messagePlan}
+                  shareLink={shareLink}
+                  hint={inviteHint}
+                  people={links.people
+                    .filter((p) => p.id !== me?.id)
+                    .map((p) => ({
+                      id: p.id,
+                      name: p.name,
+                      phone: p.phone,
+                      link: `${siteUrl}/i/${p.inviteToken}`,
+                      rsvp: p.rsvp,
+                      claimed: p.claimed,
+                    }))}
+                />
+                <Button asChild variant="outline" className="w-fit">
+                  <Link href={`/plan/${plan.id}/personas`}>
+                    <UserPlus aria-hidden />
+                    Añadir personas
+                  </Link>
+                </Button>
+              </div>
+            </details>
+          ) : null}
+
+          {open ? (
+            <WhatsAppGroupCard
+              planId={plan.id}
+              plan={messagePlan}
+              groupUrl={plan.whatsapp_group_url}
+              isOrganizer={isOrganizer}
+              infoLink={shareLink ?? `${siteUrl}/plan/${plan.id}`}
+              placeChanged={!!recentChangeLabel(plan.place_changed_at)}
+            />
+          ) : null}
 
           <KeyInfoSection
             planId={plan.id}

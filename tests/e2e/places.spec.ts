@@ -93,42 +93,47 @@ test("lugares, info clave y resumen del plan", async ({ page, context, browserNa
   await expect(page).toHaveURL(/eliminado=1/);
 });
 
-test("buscar un sitio rellena nombre, dirección y coordenadas", async ({ page }) => {
-  await page.route("https://photon.komoot.io/api/**", (route) =>
-    route.fulfill({
-      json: {
-        type: "FeatureCollection",
-        features: [
-          {
-            type: "Feature",
-            geometry: { type: "Point", coordinates: [-5.9963, 37.3826] },
-            properties: {
-              osm_type: "N",
-              osm_id: 1,
-              name: "Bodeguita Triana",
-              street: "Calle Pureza",
-              housenumber: "12",
-              city: "Sevilla",
+test.describe("buscador de sitios", () => {
+  // El service worker haría la petición por su cuenta y no se podría simular.
+  test.use({ serviceWorkers: "block" });
+
+  test("buscar un sitio rellena nombre, dirección y coordenadas", async ({ page }) => {
+    await page.route(/photon\.komoot\.io\/api/, (route) =>
+      route.fulfill({
+        json: {
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              geometry: { type: "Point", coordinates: [-5.9963, 37.3826] },
+              properties: {
+                osm_type: "N",
+                osm_id: 1,
+                name: "Bodeguita Triana",
+                street: "Calle Pureza",
+                housenumber: "12",
+                city: "Sevilla",
+              },
             },
-          },
-        ],
-      },
-    }),
-  );
-  const title = `Cañas e2e ${uid()}`;
-  await page.goto("/nuevo?modo=rapido");
-  await page.getByLabel("Qué").fill(title);
-  await page.getByRole("button", { name: "Crear plan" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-  await page.getByRole("link", { name: "Añadir lugar" }).click();
-  await page.getByRole("combobox").fill("bodeguita");
-  await page.getByRole("option", { name: /Bodeguita Triana/ }).click();
-  await expect(page.getByLabel("Nombre")).toHaveValue("Bodeguita Triana");
-  await expect(page.getByLabel(/Dirección/)).toHaveValue(/Calle Pureza 12/);
-  await page.getByRole("button", { name: "Guardar lugar" }).click();
-  const official = page.getByRole("region", { name: "Lugar oficial" });
-  await expect(official.getByRole("link", { name: "Waze" })).toHaveAttribute(
-    "href",
-    /ll=37\.3826%2C-5\.9963/,
-  );
+          ],
+        },
+      }),
+    );
+    const title = `Cañas e2e ${uid()}`;
+    await page.goto("/nuevo?modo=rapido");
+    await page.getByLabel("Qué").fill(title);
+    await page.getByRole("button", { name: "Crear plan" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    await page.getByRole("link", { name: "Añadir lugar" }).click();
+    await page.getByRole("combobox").fill("bodeguita");
+    await page.getByRole("option", { name: /Bodeguita Triana/ }).click();
+    await expect(page.getByLabel("Nombre")).toHaveValue("Bodeguita Triana");
+    await expect(page.getByLabel(/Dirección/)).toHaveValue(/Calle Pureza 12/);
+    await page.getByRole("button", { name: "Guardar lugar" }).click();
+    const official = page.getByRole("region", { name: "Lugar oficial" });
+    await expect(official.getByRole("link", { name: "Waze" })).toHaveAttribute(
+      "href",
+      /ll=37\.3826%2C-5\.9963/,
+    );
+  });
 });
