@@ -10,6 +10,7 @@ import { OfficialPlaceCard } from "@/components/plan/OfficialPlaceCard";
 import { OtherPlaces } from "@/components/plan/OtherPlaces";
 import { PlanHistory } from "@/components/plan/PlanHistory";
 import { PlanOrganizerActions } from "@/components/plan/PlanOrganizerActions";
+import { PollsSection } from "@/components/poll/PollsSection";
 import { PlanStatusBadge } from "@/components/plan/PlanStatusBadge";
 import { RsvpPanel } from "@/components/plan/RsvpPanel";
 import { WhatsAppGroupCard } from "@/components/plan/WhatsAppGroupCard";
@@ -24,6 +25,7 @@ import { acceptsResponses, attendanceSummary, type PlanStatus } from "@/lib/plan
 import { getSession } from "@/server/auth";
 import { getInviteLinks } from "@/server/invites";
 import { getPlanDetail } from "@/server/plans";
+import { getPlanPolls } from "@/server/polls";
 import { getSiteUrl } from "@/server/site";
 import { sayLine } from "@/server/voice";
 
@@ -82,7 +84,10 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   const permissions = planPermissions(me?.role ?? null, plan.created_by === user?.id, status);
   const isOrganizer = !!me && me.role !== "guest";
   const official = places.find((p) => p.is_official) ?? null;
-  const links = isOrganizer ? await getInviteLinks(plan.id) : null;
+  const [links, polls] = await Promise.all([
+    isOrganizer ? getInviteLinks(plan.id) : null,
+    getPlanPolls(plan.id),
+  ]);
   const shareLink = links ? `${siteUrl}/p/${links.shareToken}` : null;
   const messagePlan = {
     title: plan.title,
@@ -151,6 +156,11 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
                     <UserPlus aria-hidden />
                     Invitar a la gente
                   </a>
+                </Button>
+              ) : null}
+              {isOrganizer && !plan.starts_at ? (
+                <Button asChild variant="outline">
+                  <Link href={`/plan/${plan.id}/votacion?tipo=fecha`}>Que voten la fecha</Link>
                 </Button>
               ) : null}
               <Button asChild variant="outline">
@@ -266,6 +276,17 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               placeChanged={!!recentChangeLabel(plan.place_changed_at)}
             />
           ) : null}
+
+          <PollsSection
+            planId={plan.id}
+            polls={polls}
+            people={participants.map((p) => ({ id: p.id, name: p.name }))}
+            myParticipantId={me?.id ?? null}
+            isOrganizer={isOrganizer}
+            open={open}
+            messagePlan={messagePlan}
+            shareLink={shareLink}
+          />
 
           <KeyInfoSection
             planId={plan.id}

@@ -21,6 +21,7 @@ const NOTICES: { type: WhatsAppMessageType; label: string }[] = [
   { type: "reminder", label: "Recordatorio" },
   { type: "placeChanged", label: "Cambio de sitio" },
   { type: "timeChanged", label: "Cambio de hora" },
+  { type: "dateFixed", label: "Fecha fijada" },
 ];
 
 /**
