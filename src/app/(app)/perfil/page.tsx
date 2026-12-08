@@ -29,7 +29,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/perfil">
 
   return (
     <>
-      <PageHeader title="Perfil" />
+      <PageHeader title="Perfil" tacho={await sayLine("tipProfile")} />
       <div className="grid max-w-2xl gap-4">
         {typeof params.error === "string" ? (
           <p

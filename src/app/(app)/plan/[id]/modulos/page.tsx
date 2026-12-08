@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { sayLine } from "@/server/voice";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ModuleToggle } from "@/components/plan/ModuleToggle";
-import { Button } from "@/components/ui/button";
 import { acceptsResponses, type PlanStatus } from "@/lib/plans/status";
 import { MODULES } from "@/modules/registry";
 import { getPlanModules } from "@/server/modules";
@@ -27,6 +26,8 @@ export default async function ModulesPage({ params }: PageProps<"/plan/[id]/modu
   return (
     <div className="mx-auto w-full max-w-xl">
       <PageHeader
+        back={{ href: `/plan/${id}`, label: "al plan" }}
+        tacho={await sayLine("tipModules")}
         title="Añadir al plan"
         description={`${detail.plan.emoji ?? ""} ${detail.plan.title}`.trim()}
       />
@@ -45,17 +46,17 @@ export default async function ModulesPage({ params }: PageProps<"/plan/[id]/modu
                 <h2 className="font-bold">{m.name}</h2>
                 <p className="text-sm text-muted-foreground">{m.description}</p>
               </div>
-              <ModuleToggle planId={id} moduleKey={m.key} name={m.name} installed={installed.includes(m.key)} />
+              <ModuleToggle
+                planId={id}
+                moduleKey={m.key}
+                name={m.name}
+                installed={installed.includes(m.key)}
+              />
             </li>
           );
         })}
       </ul>
-      <p className="mt-4 text-sm text-muted-foreground">
-        Pronto habrá más: gastos, ruleta, amigo invisible…
-      </p>
-      <Button asChild variant="ghost" className="mt-4">
-        <Link href={`/plan/${id}`}>Volver al plan</Link>
-      </Button>
+      <p className="mt-4 text-sm text-muted-foreground">Pronto habrá más: amigo invisible…</p>
     </div>
   );
 }

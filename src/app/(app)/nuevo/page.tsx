@@ -47,6 +47,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
   return (
     <div className="mx-auto w-full max-w-xl">
       <PageHeader
+        back={{ href: "/", label: "a Inicio" }}
         title="Nuevo plan"
         action={
           <Link

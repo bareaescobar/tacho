@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CravingCard } from "@/components/cravings/CravingCard";
@@ -13,7 +12,10 @@ import { sayLine } from "@/server/voice";
 
 export const metadata: Metadata = { title: "Me apetece…" };
 
-export default async function CravingDetailPage({ params, searchParams }: PageProps<"/me-apetece/[id]">) {
+export default async function CravingDetailPage({
+  params,
+  searchParams,
+}: PageProps<"/me-apetece/[id]">) {
   const [{ id }, { nuevo }] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [craving] = await getCravings({ id });
@@ -24,23 +26,11 @@ export default async function CravingDetailPage({ params, searchParams }: PagePr
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-5">
-      <PageHeader
-        title="Me apetece…"
-        action={
-          <Link
-            href="/"
-            className="flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            Inicio
-          </Link>
-        }
-      />
+      <PageHeader title="Me apetece…" back={{ href: "/", label: "a Inicio" }} />
       {craving.planId ? (
         <TachoSays pose="celebra">{await sayLine("cravingBecamePlan")}</TachoSays>
       ) : nuevo ? (
-        <TachoSays pose="contento">
-          ¡Lanzado! Mándalo al grupo de la cuadrilla y a ver quién se apunta.
-        </TachoSays>
+        <TachoSays pose="contento">{await sayLine("cravingLaunched")}</TachoSays>
       ) : null}
       {active || craving.planId ? (
         <CravingCard craving={card} highlight />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { sayLine } from "@/server/voice";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EditPlanForm } from "@/components/plan/EditPlanForm";
 import { madridDateKey } from "@/lib/dates";
@@ -30,7 +31,12 @@ export default async function EditPlanPage({ params }: PageProps<"/plan/[id]/edi
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <PageHeader title="Editar plan" />
+      <PageHeader
+        back={{ href: `/plan/${plan.id}`, label: "al plan" }}
+        tacho={await sayLine("tipEditPlan")}
+        title="Editar plan"
+        description={`${plan.emoji ?? ""} ${plan.title}`.trim()}
+      />
       <div className="rounded-3xl border bg-card/60 p-4 md:p-6">
         <EditPlanForm planId={plan.id} today={min} defaults={{ title: plan.title, ...fields }} />
       </div>

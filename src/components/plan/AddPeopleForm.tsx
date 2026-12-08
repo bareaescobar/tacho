@@ -1,10 +1,10 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { ActionBar } from "@/components/layout/ActionBar";
 import { Button } from "@/components/ui/button";
 import { encodeGuest, type Guest } from "@/lib/plans/names";
 import { addPeople, type AddPeopleState } from "@/server/plan-actions";
@@ -50,12 +50,9 @@ export function AddPeopleForm({ planId, known }: { planId: string; known: KnownP
           {state.message}
         </p>
       ) : null}
-      <div className="flex gap-3">
-        <Button asChild variant="outline" size="lg">
-          <Link href={`/plan/${planId}`}>Volver</Link>
-        </Button>
+      <ActionBar>
         <Save count={members.length + guests.length} />
-      </div>
+      </ActionBar>
     </form>
   );
 }

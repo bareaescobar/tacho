@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { withFlash } from "@/lib/feedback/flash";
 import { redirect } from "next/navigation";
 
 import { guessKeyInfoIcon, keyInfoHref, toKeyInfoIcon } from "@/lib/plans/key-info";
@@ -51,7 +52,7 @@ export async function addPlace(_prev: FormState, formData: FormData): Promise<Fo
   });
   if (error) return { status: "error", message: friendly("add_place", error) };
   revalidatePath(`/plan/${planId}`);
-  redirect(`/plan/${planId}`);
+  redirect(withFlash(`/plan/${planId}`, "lugar"));
 }
 
 export async function setOfficialPlace(planId: string, placeId: string): Promise<ActionResult> {
@@ -103,9 +104,16 @@ export async function deleteKeyInfo(planId: string, id: string): Promise<ActionR
 }
 
 /** Itinerario: subir (-1) o bajar (+1) una parada. */
-export async function moveStop(planId: string, placeId: string, direction: -1 | 1): Promise<ActionResult> {
+export async function moveStop(
+  planId: string,
+  placeId: string,
+  direction: -1 | 1,
+): Promise<ActionResult> {
   const supabase = await createClient();
-  const { error } = await supabase.rpc("move_stop", { p_place_id: placeId, p_direction: direction });
+  const { error } = await supabase.rpc("move_stop", {
+    p_place_id: placeId,
+    p_direction: direction,
+  });
   if (error) return { ok: false, message: friendly("move_stop", error) };
   revalidatePath(`/plan/${planId}`);
   return { ok: true };

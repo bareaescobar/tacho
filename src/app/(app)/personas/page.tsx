@@ -26,7 +26,11 @@ export default async function PeoplePage() {
 
   return (
     <>
-      <PageHeader title="Personas" description="Tus cuadrillas y la gente con la que más quedas." />
+      <PageHeader
+        title="Personas"
+        description="Tus cuadrillas y la gente con la que más quedas."
+        tacho={empty ? undefined : await sayLine("tipPeople")}
+      />
       {empty ? (
         <TachoSays pose="saluda" className="py-6">
           {await sayLine("emptyPeople")}
@@ -55,10 +59,8 @@ export default async function PeoplePage() {
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-bold">{c.name}</span>
                       <span className="truncate text-sm text-muted-foreground">
-                        {c.members.length === 1
-                          ? "1 persona"
-                          : `${c.members.length} personas`}{" "}
-                        · {c.members.map((m) => (m.isMe ? "tú" : m.name.split(" ")[0])).join(", ")}
+                        {c.members.length === 1 ? "1 persona" : `${c.members.length} personas`} ·{" "}
+                        {c.members.map((m) => (m.isMe ? "tú" : m.name.split(" ")[0])).join(", ")}
                       </span>
                     </span>
                     <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
@@ -71,7 +73,10 @@ export default async function PeoplePage() {
           {isGuest ? (
             <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">
               Para crear cuadrillas necesitas una cuenta.{" "}
-              <Link href="/perfil" className="font-semibold text-primary underline-offset-4 hover:underline">
+              <Link
+                href="/perfil"
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
                 Crear cuenta
               </Link>
             </p>

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 
 import { resolveWhen } from "@/lib/dates";
+import { withFlash } from "@/lib/feedback/flash";
 import {
   CREATE_MODE_COOKIE,
   PREFERENCE_COOKIE_MAX_AGE,
@@ -199,7 +200,7 @@ export async function updatePlan(
   }
   revalidatePath(`/plan/${planId}`);
   revalidatePath("/");
-  redirect(`/plan/${planId}`);
+  redirect(withFlash(`/plan/${planId}`, "guardado"));
 }
 
 export type PlanActionResult = { ok: true } | { ok: false; message: string };
@@ -298,7 +299,7 @@ export async function addPeople(
     return { status: "error", message: "No hemos podido añadirlos. Inténtalo otra vez." };
   }
   revalidatePath(`/plan/${planId}`);
-  redirect(`/plan/${planId}?invitar=1`, RedirectType.replace);
+  redirect(withFlash(`/plan/${planId}?invitar=1`, "personas"), RedirectType.replace);
 }
 
 /** Quitar a alguien del plan (quien organiza). */

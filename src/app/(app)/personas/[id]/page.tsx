@@ -27,17 +27,7 @@ export default async function PersonPage({ params }: PageProps<"/personas/[id]">
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <PageHeader
-        title={person.name}
-        action={
-          <Link
-            href="/personas"
-            className="flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            Personas
-          </Link>
-        }
-      />
+      <PageHeader title={person.name} back={{ href: "/personas", label: "a Personas" }} />
       <div className="flex items-center gap-4">
         <UserAvatar name={person.name} src={person.avatarUrl} size="lg" />
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -74,8 +64,12 @@ export default async function PersonPage({ params }: PageProps<"/personas/[id]">
             <li className="rounded-2xl border bg-card p-3">
               <span className="text-muted-foreground">Último plan: </span>
               {stats.last ? (
-                <Link href={`/plan/${stats.last.id}`} className="font-semibold underline-offset-4 hover:underline">
-                  {stats.last.emoji ?? "✨"} {stats.last.title} · {formatPlanDate(stats.last.startsAt)}
+                <Link
+                  href={`/plan/${stats.last.id}`}
+                  className="font-semibold underline-offset-4 hover:underline"
+                >
+                  {stats.last.emoji ?? "✨"} {stats.last.title} ·{" "}
+                  {formatPlanDate(stats.last.startsAt)}
                 </Link>
               ) : (
                 <span className="font-semibold">todavía ninguno</span>
@@ -84,8 +78,12 @@ export default async function PersonPage({ params }: PageProps<"/personas/[id]">
             {stats.next ? (
               <li className="rounded-2xl border bg-card p-3">
                 <span className="text-muted-foreground">Próximo: </span>
-                <Link href={`/plan/${stats.next.id}`} className="font-semibold underline-offset-4 hover:underline">
-                  {stats.next.emoji ?? "✨"} {stats.next.title} · {formatPlanDate(stats.next.startsAt)}
+                <Link
+                  href={`/plan/${stats.next.id}`}
+                  className="font-semibold underline-offset-4 hover:underline"
+                >
+                  {stats.next.emoji ?? "✨"} {stats.next.title} ·{" "}
+                  {formatPlanDate(stats.next.startsAt)}
                 </Link>
               </li>
             ) : null}

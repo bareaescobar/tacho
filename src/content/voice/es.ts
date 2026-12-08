@@ -517,11 +517,242 @@ export const voice = {
       "Tal día como hoy, hace un año. ¡Qué tiempos, {compa}!",
       "Un recuerdo de hace un año. ¿Repetimos?",
     ],
-    normal: [
-      "Hace un año…",
-      "Un recuerdo de hace un año.",
-      "Tal día como hoy, hace un año.",
+    normal: ["Hace un año…", "Un recuerdo de hace un año.", "Tal día como hoy, hace un año."],
+  },
+  cravingLaunched: {
+    arte: [
+      "¡Lanzado! Mándalo al grupo de la cuadrilla y a ver quién se apunta, {compa}.",
+      "¡Ahí va! Compártelo y a ver quién pica.",
+      "Ya está en el aire. Pásalo por WhatsApp, que esto vuela.",
     ],
+    normal: [
+      "Listo. Mándalo al grupo de la cuadrilla.",
+      "Compártelo por WhatsApp para que se apunten.",
+      "Hecho. Ahora avisa a tu cuadrilla.",
+    ],
+  },
+
+  /** Avisos tras guardar (toasts). */
+  savedToast: {
+    arte: [
+      "¡Guardado, {compa}! 👌",
+      "Apuntadito queda. ✍️",
+      "Hecho. Esto ya no se me olvida.",
+      "¡Listo! Más claro, agua.",
+    ],
+    normal: ["Guardado.", "Cambios guardados.", "Listo, guardado."],
+  },
+
+  placeSavedToast: {
+    arte: [
+      "Sitio apuntado. ¡Que nadie se pierda, {compa}! 📍",
+      "¡Ya sabemos dónde! Apuntado.",
+      "Lugar guardado. Eso sí es tener las cosas claras.",
+    ],
+    normal: ["Lugar guardado.", "Sitio añadido al plan.", "Listo, lugar apuntado."],
+  },
+
+  peopleAddedToast: {
+    arte: [
+      "¡Más gente, más arte! Ya están en el plan. 🙌",
+      "Apuntados. Ahora mándales el enlace, {compa}.",
+      "¡Fichajes nuevos! Invítalos por WhatsApp.",
+    ],
+    normal: [
+      "Personas añadidas. Mándales el enlace.",
+      "Añadidos al plan.",
+      "Listo. Ahora invítalos por WhatsApp.",
+    ],
+  },
+
+  memoryUpdatedToast: {
+    arte: [
+      "Recuerdo apañao. Así sí, {compa}. 📔",
+      "Diario al día. ¡Qué bien lo pasasteis!",
+      "Corregido. El diario no miente.",
+    ],
+    normal: ["Recuerdo actualizado.", "Diario actualizado.", "Cambios guardados en el diario."],
+  },
+
+  /** Tacho en pequeño en las cabeceras. */
+  tipHome: {
+    arte: [
+      "¿Qué liamos hoy, {compa}?",
+      "¿Qué pasa, {compa}? Aquí tienes lo que se cuece.",
+      "Buenas, {compa}. Esto es lo que tienes por delante.",
+      "Ea, {compa}, a ver qué planes tenemos.",
+    ],
+    normal: [
+      "Estos son tus próximos planes.",
+      "Aquí tienes lo que viene.",
+      "Hola. Esto es lo que tienes por delante.",
+    ],
+  },
+
+  tipCalendar: {
+    arte: [
+      "Toca un día y te cuento qué hay, {compa}.",
+      "Los puntitos son planes. ¡A ver cuándo hay hueco!",
+      "Aquí se ve si te estás pasando de planes o te falta salir.",
+    ],
+    normal: [
+      "Toca un día para ver sus planes.",
+      "Los puntos marcan los días con planes.",
+      "Tu mes de un vistazo.",
+    ],
+  },
+
+  tipDiary: {
+    arte: [
+      "Aquí guardo lo bien que lo pasáis, {compa}.",
+      "Cada plan que acaba se viene a vivir aquí.",
+      "Si algo no cuadra, entra en el plan y lo apañamos.",
+    ],
+    normal: [
+      "Tus planes pasados, con sus fotos y notas.",
+      "Aquí quedan los planes que ya pasaron.",
+      "Puedes corregir cualquier recuerdo desde su plan.",
+    ],
+  },
+
+  tipPeople: {
+    arte: [
+      "Tu gente, {compa}. Los de siempre y los que vendrán.",
+      "Toca a alguien y te digo cuándo quedasteis por última vez.",
+      "Aquí están tus cuadrillas. ¡Que no se enfríen!",
+    ],
+    normal: [
+      "Tus cuadrillas y la gente con la que quedas.",
+      "Toca a alguien para ver vuestros planes.",
+      "Aquí están tus cuadrillas.",
+    ],
+  },
+
+  tipProfile: {
+    arte: [
+      "Tu rincón, {compa}. Cámbialo a tu gusto.",
+      "Aquí decides cuánto salero quieres que le ponga.",
+      "Todo lo tuyo, bien apañao.",
+    ],
+    normal: ["Tu cuenta y tus preferencias.", "Cambia tus datos cuando quieras.", "Tus ajustes."],
+  },
+
+  tipNewPlan: {
+    arte: [
+      "Lo justo y necesario, {compa}. El resto, después.",
+      "Ponle nombre y día, que lo demás lo vamos viendo.",
+      "¡Venga, que esto va a salir redondo!",
+    ],
+    normal: [
+      "Con el qué y el cuándo basta para empezar.",
+      "Rellena lo básico; el resto puedes añadirlo luego.",
+      "Empieza por lo básico.",
+    ],
+  },
+
+  tipEditPlan: {
+    arte: [
+      "Cambia lo que haga falta. Yo aviso a la gente, {compa}.",
+      "¿Cambio de planes? Sin drama.",
+      "Ajusta lo que quieras y dale a guardar.",
+    ],
+    normal: [
+      "Los cambios se avisan a los invitados.",
+      "Cambia lo que necesites y guarda.",
+      "Ajusta el plan y guarda.",
+    ],
+  },
+
+  tipAddPlace: {
+    arte: [
+      "Busca el sitio y yo me encargo del mapa, {compa}.",
+      "¿Dónde nos vemos? Pega el enlace de Maps si lo tienes.",
+      "Un buen sitio es medio plan.",
+    ],
+    normal: [
+      "Busca el sitio o pega un enlace de Google Maps.",
+      "Añade el sitio y tendréis el mapa a mano.",
+      "Elige dónde quedáis.",
+    ],
+  },
+
+  tipAddPeople: {
+    arte: [
+      "Elige de tu gente o escribe nombres nuevos, {compa}.",
+      "Cuantos más, mejor. Luego les mandas el enlace.",
+      "Los que ya conozco salen arriba. ¡Tú eliges!",
+    ],
+    normal: [
+      "Elige personas o escribe nombres nuevos.",
+      "Luego podrás mandarles el enlace por WhatsApp.",
+      "Añade a quien quieras invitar.",
+    ],
+  },
+
+  tipModules: {
+    arte: [
+      "Ponle extras al plan, {compa}: listas, gastos, coches…",
+      "Solo lo que haga falta, que tampoco hay que liarse.",
+      "Con esto no se escapa ni un euro ni una tortilla.",
+    ],
+    normal: [
+      "Añade solo lo que necesite el plan.",
+      "Extras para organizar mejor el plan.",
+      "Elige qué añadir al plan.",
+    ],
+  },
+
+  tipMemory: {
+    arte: [
+      "Que el recuerdo quede como fue de verdad, {compa}.",
+      "¿Al final fue en otro sitio? Lo apañamos.",
+      "Corrige lo que haga falta. El diario es tuyo.",
+    ],
+    normal: [
+      "Corrige el título, el sitio o quién fue.",
+      "Ajusta el recuerdo para que quede como fue.",
+      "Edita los datos del plan pasado.",
+    ],
+  },
+
+  tipPlanToday: {
+    arte: [
+      "¡Hoy es el mejor día de mi vida! Que hoy hay plan, {compa}.",
+      "¡Es hoy, es hoy! A ponerse guapos.",
+      "Hoy toca. ¡No llegues tarde, {compa}!",
+    ],
+    normal: ["El plan es hoy.", "¡Es hoy!", "Hoy toca este plan."],
+  },
+
+  tipPlanSoon: {
+    arte: [
+      "Queda poquito, {compa}. ¡Qué ganas!",
+      "Ya casi está aquí. Mira que no falte nada.",
+      "Cuenta atrás activada. 🕺",
+    ],
+    normal: ["Falta poco para el plan.", "Ya casi es el día.", "El plan está cerca."],
+  },
+
+  tipPlanUndecided: {
+    arte: [
+      "Sin fecha no hay paraíso, {compa}. ¿Que voten el día?",
+      "Esto pide una votación de fecha, que si no no quedamos nunca.",
+      "¿Cuándo, cuándo? Pregúntaselo a la gente.",
+    ],
+    normal: [
+      "Aún no hay fecha. Puedes hacer una votación.",
+      "Falta decidir el día.",
+      "Elige fecha o deja que voten.",
+    ],
+  },
+
+  tipPlanNoPlace: {
+    arte: [
+      "Falta el sitio, {compa}. ¿Dónde nos vemos?",
+      "Sin sitio esto es un plan fantasma. ¡Añade uno!",
+      "¿Y dónde es la cosa? Apúntalo arriba.",
+    ],
+    normal: ["Aún no hay sitio.", "Falta elegir el lugar.", "Añade dónde quedáis."],
   },
 } as const satisfies Record<string, VoiceLine>;
 

@@ -31,11 +31,19 @@ export default async function DiaryPage() {
       <PageHeader
         title="Diario"
         description="Tus planes pasados. Las valoraciones son privadas: solo las ves tú."
+        tacho={await sayLine("tipDiary")}
       />
       <div className="flex flex-col gap-8">
         {groupByMonth(entries).map((group) => (
-          <section key={group.key} aria-labelledby={`m-${group.key}`} className="flex flex-col gap-3">
-            <h2 id={`m-${group.key}`} className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
+          <section
+            key={group.key}
+            aria-labelledby={`m-${group.key}`}
+            className="flex flex-col gap-3"
+          >
+            <h2
+              id={`m-${group.key}`}
+              className="text-sm font-bold tracking-wide text-muted-foreground uppercase"
+            >
               {group.label}
             </h2>
             <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -49,7 +57,12 @@ export default async function DiaryPage() {
                     >
                       <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted text-3xl">
                         {e.coverUrl ? (
-                          <img src={e.coverUrl} alt="" loading="lazy" className="size-full object-cover" />
+                          <img
+                            src={e.coverUrl}
+                            alt=""
+                            loading="lazy"
+                            className="size-full object-cover"
+                          />
                         ) : (
                           <span aria-hidden>{e.emoji ?? "✨"}</span>
                         )}
@@ -73,7 +86,9 @@ export default async function DiaryPage() {
                             ) : null}
                           </span>
                         ) : (
-                          <span className="text-sm font-medium text-primary">¿Qué tal fue? Valóralo</span>
+                          <span className="text-sm font-medium text-primary">
+                            ¿Qué tal fue? Valóralo
+                          </span>
                         )}
                       </div>
                     </Link>

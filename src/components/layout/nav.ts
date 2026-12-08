@@ -16,3 +16,16 @@ export function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/**
+ * Pantallas de tarea (formularios): en móvil se oculta la barra inferior y
+ * el botón de guardar queda fijo abajo. Se sale con el botón de atrás.
+ */
+const FOCUS_ROUTES = [
+  /^\/nuevo\/?$/,
+  /^\/plan\/[^/]+\/(editar|lugar|personas|modulos|votacion|recuerdo)\/?$/,
+];
+
+export function isFocusRoute(pathname: string): boolean {
+  return FOCUS_ROUTES.some((r) => r.test(pathname));
+}

@@ -16,7 +16,10 @@ import { sayLine } from "@/server/voice";
 
 export const metadata: Metadata = { title: "Cuadrilla" };
 
-export default async function CrewPage({ params, searchParams }: PageProps<"/personas/cuadrilla/[id]">) {
+export default async function CrewPage({
+  params,
+  searchParams,
+}: PageProps<"/personas/cuadrilla/[id]">) {
   const [{ id }, { nueva }] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const crew = await getCrew(id);
@@ -30,14 +33,7 @@ export default async function CrewPage({ params, searchParams }: PageProps<"/per
       <PageHeader
         title={`${crew.emoji ? `${crew.emoji} ` : ""}${crew.name}`}
         description={crew.members.length === 1 ? "1 persona" : `${crew.members.length} personas`}
-        action={
-          <Link
-            href="/personas"
-            className="flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            Personas
-          </Link>
-        }
+        back={{ href: "/personas", label: "a Personas" }}
       />
       {nueva ? <TachoSays pose="celebra">{await sayLine("crewCreated")}</TachoSays> : null}
 
@@ -61,7 +57,9 @@ export default async function CrewPage({ params, searchParams }: PageProps<"/per
               >
                 <UserAvatar name={m.name} src={m.avatarUrl} />
                 <span className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className="truncate font-semibold">{m.isMe ? `${m.name} (tú)` : m.name}</span>
+                  <span className="truncate font-semibold">
+                    {m.isMe ? `${m.name} (tú)` : m.name}
+                  </span>
                   {m.role === "admin" ? (
                     <Crown className="size-4 shrink-0 text-primary" aria-label="admin" />
                   ) : null}

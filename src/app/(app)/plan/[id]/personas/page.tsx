@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { sayLine } from "@/server/voice";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AddPeopleForm } from "@/components/plan/AddPeopleForm";
 import { acceptsResponses, type PlanStatus } from "@/lib/plans/status";
@@ -24,6 +25,8 @@ export default async function AddPeoplePage({ params }: PageProps<"/plan/[id]/pe
   return (
     <div className="mx-auto w-full max-w-xl">
       <PageHeader
+        back={{ href: `/plan/${id}`, label: "al plan" }}
+        tacho={await sayLine("tipAddPeople")}
         title="Añadir personas"
         description={`${detail.plan.emoji ?? ""} ${detail.plan.title}`.trim()}
       />

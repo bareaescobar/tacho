@@ -14,6 +14,8 @@ import { Chip } from "./Chip";
 import { draftWithCrew, type PlanDraft } from "./draft";
 import { HiddenFields } from "./HiddenFields";
 import { PeoplePicker, type CrewOption } from "./PeoplePicker";
+import { ActionBar } from "@/components/layout/ActionBar";
+
 import { CreateSubmit } from "./SubmitButton";
 import { DateField, TimeField, WhenChips } from "./WhenFields";
 
@@ -31,7 +33,9 @@ export function QuickCreateForm({
   initialCrewId?: string;
   initialMemberId?: string;
 }) {
-  const [draft, setDraft] = useState<PlanDraft>(() => draftWithCrew(crews, initialCrewId, initialMemberId));
+  const [draft, setDraft] = useState<PlanDraft>(() =>
+    draftWithCrew(crews, initialCrewId, initialMemberId),
+  );
   const [state, action] = useActionState<CreatePlanState, FormData>(createPlan, { status: "idle" });
   const template = getTemplate(draft.templateKey);
   const set = (patch: Partial<PlanDraft>) => setDraft((d) => ({ ...d, ...patch }));
@@ -121,7 +125,9 @@ export function QuickCreateForm({
           {error.message}
         </p>
       ) : null}
-      <CreateSubmit />
+      <ActionBar>
+        <CreateSubmit />
+      </ActionBar>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { sayLine } from "@/server/voice";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AddPlaceForm } from "@/components/plan/AddPlaceForm";
 import { acceptsResponses, type PlanStatus } from "@/lib/plans/status";
@@ -19,6 +20,8 @@ export default async function AddPlacePage({ params }: PageProps<"/plan/[id]/lug
   return (
     <div className="mx-auto w-full max-w-xl">
       <PageHeader
+        back={{ href: `/plan/${id}`, label: "al plan" }}
+        tacho={await sayLine("tipAddPlace")}
         title={isOrganizer ? "Añadir lugar" : "Proponer sitio"}
         description={`${detail.plan.emoji ?? ""} ${detail.plan.title}`.trim()}
       />

@@ -21,7 +21,11 @@ export default async function CravingPage({ searchParams }: PageProps<"/me-apete
   const timeOptions = cravingTimeOptions(new Date());
   return (
     <div className="mx-auto w-full max-w-xl">
-      <PageHeader title="Me apetece…" description="Un plan rápido, sin compromiso." />
+      <PageHeader
+        back={{ href: "/", label: "a Inicio" }}
+        title="Me apetece…"
+        description="Un plan rápido, sin compromiso."
+      />
       {crews.length === 0 ? (
         <TachoSays
           pose="piensa"

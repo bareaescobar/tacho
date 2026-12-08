@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-import { NAV_ITEMS, NEW_PLAN_ITEM, isActive, type NavItem } from "./nav";
+import { NAV_ITEMS, NEW_PLAN_ITEM, isActive, isFocusRoute, type NavItem } from "./nav";
 
 function Tab({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = item.icon;
@@ -29,6 +29,7 @@ export function BottomNav() {
   const pathname = usePathname();
   const [first, second, third, fourth] = NAV_ITEMS;
   const NewIcon = NEW_PLAN_ITEM.icon;
+  if (isFocusRoute(pathname)) return null;
 
   return (
     <nav

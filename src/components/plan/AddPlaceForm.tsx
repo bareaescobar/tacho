@@ -1,10 +1,10 @@
 "use client";
 
 import { Check, ChevronDown, Link2, Loader2 } from "lucide-react";
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { ActionBar } from "@/components/layout/ActionBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -193,12 +193,9 @@ export function AddPlaceForm({
         </p>
       ) : null}
 
-      <div className="flex gap-3">
-        <Button asChild variant="outline" size="lg">
-          <Link href={`/plan/${planId}`}>Volver</Link>
-        </Button>
+      <ActionBar>
         <Save label={isOrganizer ? "Guardar lugar" : "Proponer sitio"} />
-      </div>
+      </ActionBar>
     </form>
   );
 }

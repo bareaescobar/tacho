@@ -5,6 +5,7 @@ import { SerwistProvider } from "@serwist/turbopack/react";
 import type { Metadata, Viewport } from "next";
 
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { AppToaster } from "@/components/feedback/AppToaster";
 import { VoiceProvider } from "@/components/tacho/VoiceProvider";
 import { APP_DESCRIPTION, APP_NAME, BRAND_COLORS } from "@/config/app";
 import { getSaleroLevel } from "@/server/voice";
@@ -40,7 +41,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             enableSystem
             disableTransitionOnChange
           >
-            <VoiceProvider level={salero}>{children}</VoiceProvider>
+            <VoiceProvider level={salero}>
+              {children}
+              <AppToaster />
+            </VoiceProvider>
           </ThemeProvider>
         </SerwistProvider>
       </body>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { ActionBar } from "@/components/layout/ActionBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -259,7 +260,11 @@ export function CreatePollForm({
         </p>
       ) : null}
 
-      {blocked || (kind === "place" && places.length < 2) ? null : <Submit />}
+      {blocked || (kind === "place" && places.length < 2) ? null : (
+        <ActionBar>
+          <Submit />
+        </ActionBar>
+      )}
     </form>
   );
 }

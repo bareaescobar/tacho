@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
+import { AppMain } from "./AppMain";
 import { BottomNav } from "./BottomNav";
+import { FlashToast } from "@/components/feedback/FlashToast";
+import { Suspense } from "react";
 import { KeyboardShortcuts } from "./KeyboardShortcuts";
 import { Sidebar, type SidebarAccount } from "./Sidebar";
 
@@ -13,15 +16,13 @@ export function AppShell({ children, account }: { children: ReactNode; account: 
     <div className="flex min-h-dvh">
       <Sidebar account={account} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <main
-          id="contenido"
-          className="mx-auto w-full max-w-5xl flex-1 px-4 pt-safe pb-28 md:px-8 md:pb-10"
-        >
-          {children}
-        </main>
+        <AppMain>{children}</AppMain>
       </div>
       <BottomNav />
       <KeyboardShortcuts />
+      <Suspense fallback={null}>
+        <FlashToast />
+      </Suspense>
     </div>
   );
 }

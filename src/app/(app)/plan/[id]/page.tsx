@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, ChevronDown, Plus, UserPlus } from "lucide-react";
+import { CalendarDays, ChevronDown, Pencil, Plus, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -24,6 +24,9 @@ import { capacity, capacityLabel } from "@/lib/sport";
 import { buildWhatsAppMessage, whatsappLink } from "@/lib/whatsapp/messages";
 import { WhatsAppGroupCard } from "@/components/plan/WhatsAppGroupCard";
 import { TachoSays } from "@/components/tacho/TachoSays";
+import { TachoTip } from "@/components/tacho/TachoTip";
+import { BackButton } from "@/components/layout/BackButton";
+import { planTipKey } from "@/lib/plans/tips";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatPlanDate, inMadrid, madridDateKey, recentChangeLabel } from "@/lib/dates";
@@ -107,6 +110,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   const official = places.find((p) => p.is_official) ?? null;
   const done = status === "done";
   const started = hasStarted(plan.starts_at, status);
+  const tipKey = planTipKey({ status, startsAt: plan.starts_at, hasPlace: !!official });
   const [links, polls, modules, myReview, howWasIt, myCrews] = await Promise.all([
     isOrganizer ? getInviteLinks(plan.id) : null,
     getPlanPolls(plan.id),
@@ -115,6 +119,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
     done && me ? sayLine("howWasIt") : "",
     plan.crew_id ? getMyCrews() : [],
   ]);
+  const tipLine = tipKey ? await sayLine(tipKey) : null;
   const crew = myCrews.find((c) => c.id === plan.crew_id) ?? null;
   const photos = (
     <PhotosSection
@@ -201,12 +206,21 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   return (
     <div className="flex flex-col gap-6 pt-4 md:pt-8">
       {me ? <PlanLiveUpdates planId={plan.id} /> : null}
-      <Button asChild variant="ghost" size="sm" className="-mb-3 -ml-2 w-fit">
-        <Link href="/">
-          <ArrowLeft aria-hidden />
-          Mis planes
-        </Link>
-      </Button>
+      <div className="-mb-3 flex items-center justify-between gap-2">
+        <BackButton
+          href={done ? "/diario" : "/"}
+          label={done ? "al diario" : "a mis planes"}
+          className="-ml-2"
+        />
+        {permissions.canEdit || permissions.canEditMemory ? (
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/plan/${plan.id}/${permissions.canEdit ? "editar" : "recuerdo"}`}>
+              <Pencil aria-hidden />
+              {permissions.canEdit ? "Editar" : "Editar recuerdo"}
+            </Link>
+          </Button>
+        ) : null}
+      </div>
 
       {status === "cancelled" ? (
         <TachoSays
@@ -289,9 +303,26 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
           />
         </div>
       </header>
+      {tipLine && !nuevo && !respondido ? <TachoTip>{tipLine}</TachoTip> : null}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
+          {me && open ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>¿Vas?</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <RsvpPanel
+                  planId={plan.id}
+                  rsvp={me.rsvp}
+                  note={me.rsvpNote}
+                  lines={{ going, maybe, notGoing }}
+                  seatHint={seatHint}
+                />
+              </CardContent>
+            </Card>
+          ) : null}
           {done && me ? <ReviewCard planId={plan.id} initial={myReview} intro={howWasIt} /> : null}
           {done ? photos : null}
           <div className="flex flex-col gap-3">
@@ -388,23 +419,6 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
             canEdit={isOrganizer && open}
             suggestions={getTemplate(plan.template_key).keyInfo ?? []}
           />
-
-          {me && open ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>¿Vas?</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <RsvpPanel
-                  planId={plan.id}
-                  rsvp={me.rsvp}
-                  note={me.rsvpNote}
-                  lines={{ going, maybe, notGoing }}
-                  seatHint={seatHint}
-                />
-              </CardContent>
-            </Card>
-          ) : null}
 
           <Card>
             <CardHeader>

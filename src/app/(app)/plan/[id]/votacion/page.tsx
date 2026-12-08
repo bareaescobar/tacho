@@ -40,6 +40,7 @@ export default async function NewPollPage({
   return (
     <div className="mx-auto w-full max-w-xl">
       <PageHeader
+        back={{ href: `/plan/${id}`, label: "al plan" }}
         title="Nueva votación"
         description={`${detail.plan.emoji ?? ""} ${detail.plan.title}`.trim()}
       />

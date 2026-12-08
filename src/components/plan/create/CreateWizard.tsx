@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 
 import { TachoSays } from "@/components/tacho/TachoSays";
 import type { TachoPose } from "@/components/tacho/poses";
+import { ActionBar } from "@/components/layout/ActionBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatPlanDate, resolveWhen } from "@/lib/dates";
@@ -58,7 +59,9 @@ export function CreateWizard({
   initialCrewId?: string;
   initialMemberId?: string;
 }) {
-  const [draft, setDraft] = useState<PlanDraft>(() => draftWithCrew(crews, initialCrewId, initialMemberId));
+  const [draft, setDraft] = useState<PlanDraft>(() =>
+    draftWithCrew(crews, initialCrewId, initialMemberId),
+  );
   const [history, setHistory] = useState<Step[]>(["what"]);
   const [state, action] = useActionState<CreatePlanState, FormData>(createPlan, { status: "idle" });
   const step = history[history.length - 1];
@@ -168,17 +171,17 @@ export function CreateWizard({
 
         {step === "who" ? (
           <div className="flex flex-col gap-5">
-          {draft.templateKey === "sport" ? (
-            <CapacityPicker value={draft.capacity} onChange={(capacity) => set({ capacity })} />
-          ) : null}
-          <PeoplePicker
-            known={known}
-            crews={crews}
-            crewId={draft.crewId}
-            members={draft.members}
-            guests={draft.guests}
-            onChange={(people) => set(people)}
-          />
+            {draft.templateKey === "sport" ? (
+              <CapacityPicker value={draft.capacity} onChange={(capacity) => set({ capacity })} />
+            ) : null}
+            <PeoplePicker
+              known={known}
+              crews={crews}
+              crewId={draft.crewId}
+              members={draft.members}
+              guests={draft.guests}
+              onChange={(people) => set(people)}
+            />
           </div>
         ) : null}
 
@@ -217,7 +220,7 @@ export function CreateWizard({
         </p>
       ) : null}
 
-      <div className="flex items-center gap-3">
+      <ActionBar className="items-center">
         {history.length > 1 ? (
           <Button type="button" variant="ghost" size="lg" onClick={back}>
             <ArrowLeft aria-hidden />
@@ -240,7 +243,7 @@ export function CreateWizard({
             />
           ) : null}
         </div>
-      </div>
+      </ActionBar>
     </form>
   );
 }

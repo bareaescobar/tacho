@@ -196,19 +196,24 @@ describe("editar plan", () => {
       canCancel: true,
       canReactivate: false,
       canDelete: true,
+      canEditMemory: false,
     });
     expect(planPermissions("guest", false, "confirmed")).toEqual({
       canEdit: false,
       canCancel: false,
       canReactivate: false,
       canDelete: false,
+      canEditMemory: false,
     });
     expect(planPermissions("co_organizer", false, "cancelled")).toEqual({
       canEdit: false,
       canCancel: false,
       canReactivate: true,
       canDelete: false,
+      canEditMemory: false,
     });
+    expect(planPermissions("organizer", true, "done").canEditMemory).toBe(true);
+    expect(planPermissions("guest", false, "done").canEditMemory).toBe(false);
   });
   it("historial de cambios de fecha y cancelación", () => {
     const now = new Date("2026-12-10T17:00:00Z");
@@ -276,7 +281,10 @@ describe("historial: fotos y fin del plan", () => {
   it("describe photo_added, plan_done y module_added", () => {
     expect(describeEvent("photo_added", "Ana", { count: 3 }).text).toBe("Ana ha subido 3 fotos");
     expect(describeEvent("photo_added", "Ana", { count: 1 }).text).toBe("Ana ha subido una foto");
-    expect(describeEvent("plan_done", null, {})).toEqual({ text: "El plan ha terminado", tone: "good" });
+    expect(describeEvent("plan_done", null, {})).toEqual({
+      text: "El plan ha terminado",
+      tone: "good",
+    });
     expect(describeEvent("plan_done", "Edu", {}).text).toBe("Edu ha dado el plan por terminado");
     expect(describeEvent("module_added", "Edu", { module: "bring_list" }).text).toBe(
       "Edu ha añadido «Quién trae qué»",
@@ -297,13 +305,17 @@ describe("hasStarted", () => {
 
 describe("historial: gastos", () => {
   it("gasto apuntado y pagado", () => {
-    expect(describeEvent("expense_added", "Ana", { description: "Carbón", amount_cents: 1250 }).text).toBe(
-      "Ana ha apuntado un gasto: Carbón (12,50 €)",
-    );
-    expect(describeEvent("expense_settled", "Ana", { from: "Luis", to: "Ana", amount_cents: 500 })).toEqual({
+    expect(
+      describeEvent("expense_added", "Ana", { description: "Carbón", amount_cents: 1250 }).text,
+    ).toBe("Ana ha apuntado un gasto: Carbón (12,50 €)");
+    expect(
+      describeEvent("expense_settled", "Ana", { from: "Luis", to: "Ana", amount_cents: 500 }),
+    ).toEqual({
       text: "Luis ha pagado 5,00 € a Ana",
       tone: "good",
     });
-    expect(describeEvent("module_added", "Edu", { module: "expenses" }).text).toBe("Edu ha añadido «Gastos»");
+    expect(describeEvent("module_added", "Edu", { module: "expenses" }).text).toBe(
+      "Edu ha añadido «Gastos»",
+    );
   });
 });

@@ -17,10 +17,9 @@ test("crear plan → invitar por WhatsApp, vincular el grupo y abrir el enlace p
 
   // Confirmación de creado con salida a Mis planes.
   await expect(page.getByRole("link", { name: "Ir a mis planes" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Mis planes", exact: true })).toHaveAttribute(
-    "href",
-    "/",
-  );
+  await expect(
+    page.getByRole("link", { name: "Volver a mis planes", exact: true }),
+  ).toHaveAttribute("href", "/");
 
   // Panel Invitar abierto: mensaje con el enlace general y enlace personal de Lucía.
   await page.getByRole("link", { name: "Invitar a la gente" }).click();

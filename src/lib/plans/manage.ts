@@ -54,5 +54,7 @@ export function planPermissions(
     canCancel: organizer && !closed,
     canReactivate: organizer && status === "cancelled",
     canDelete: isCreator,
+    /** Un plan terminado se puede corregir desde el diario (título, sitio, asistentes). */
+    canEditMemory: organizer && status === "done",
   };
 }
