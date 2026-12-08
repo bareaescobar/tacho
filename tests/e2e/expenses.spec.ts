@@ -28,6 +28,7 @@ test("gastos: apuntar, repartir, balance, pagar y resumen", async ({ page }) => 
   await form.getByRole("button", { name: "Guardar gasto" }).click();
 
   await expect(card.getByText("Total 30,00 €")).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]").first()).toBeVisible();
   await expect(card.getByText("Te deben 15,00 €")).toBeVisible();
   const transfers = card.getByRole("list", { name: "Transferencias" });
   await expect(transfers.getByText("15,00 €")).toBeVisible();

@@ -543,6 +543,42 @@ export const voice = {
     normal: ["Guardado.", "Cambios guardados.", "Listo, guardado."],
   },
 
+  keyInfoSavedToast: {
+    arte: [
+      "Apuntado en la info clave, {compa}. 📌",
+      "Eso ya lo tiene todo el mundo a mano.",
+      "¡Fijado! Que luego nadie pregunte.",
+    ],
+    normal: ["Info clave guardada.", "Añadido a la info clave.", "Guardado en la info clave."],
+  },
+
+  removedToast: {
+    arte: [
+      "Quitado, {compa}. 🧹",
+      "Fuera, como si nunca hubiera estado.",
+      "Borrado y a otra cosa.",
+    ],
+    normal: ["Quitado.", "Eliminado.", "Borrado."],
+  },
+
+  expenseSavedToast: {
+    arte: [
+      "Gasto apuntado. Cuentas claras, amistades largas, {compa}. 💶",
+      "¡Apuntado! Aquí no se escapa ni un céntimo.",
+      "Hecho. Ya sé quién debe a quién.",
+    ],
+    normal: ["Gasto guardado.", "Gasto añadido.", "Listo, gasto apuntado."],
+  },
+
+  debtSettledToast: {
+    arte: [
+      "¡Saldado! Ya estáis en paz, {compa}. 🤝",
+      "Deuda fuera. Así da gusto.",
+      "Pagado y apuntado. ¡Qué formalidad!",
+    ],
+    normal: ["Pago apuntado.", "Deuda saldada.", "Listo, ya está saldado."],
+  },
+
   placeSavedToast: {
     arte: [
       "Sitio apuntado. ¡Que nadie se pierda, {compa}! 📍",

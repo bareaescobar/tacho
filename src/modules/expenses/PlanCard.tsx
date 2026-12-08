@@ -10,6 +10,9 @@ import { Segmented } from "@/components/ui/segmented";
 import { formatEuros, type SplitMode, type Transfer } from "@/lib/expenses";
 import { cn } from "@/lib/utils";
 
+import { useTachoToast } from "@/components/feedback/useTachoToast";
+import type { VoiceKey } from "@/content/voice/es";
+
 import { addExpense, deleteExpense, settleDebt, undoSettlement } from "./actions";
 import type { ExpenseView, SettlementView } from "./data";
 
@@ -58,11 +61,13 @@ export function ExpensesCard({
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(!!initialDescription);
 
-  const run = (key: string, fn: () => Promise<{ ok: boolean; message?: string }>) =>
+  const toast = useTachoToast();
+  const run = (key: string, fn: () => Promise<{ ok: boolean; message?: string }>, done: VoiceKey) =>
     startTransition(async () => {
       setBusy(key);
       const r = await fn();
       setError(r.ok ? null : (r.message ?? "Ojú, algo ha fallado. ¿Lo intentamos otra vez?"));
+      if (r.ok) toast(done);
       setBusy(null);
     });
 
@@ -127,7 +132,11 @@ export function ExpensesCard({
                       disabled={pending}
                       aria-label={`Pagado: ${name(t.from)} a ${name(t.to)}`}
                       onClick={() =>
-                        run(key, () => settleDebt(planId, t.from, t.to, t.amountCents))
+                        run(
+                          key,
+                          () => settleDebt(planId, t.from, t.to, t.amountCents),
+                          "debtSettledToast",
+                        )
                       }
                     >
                       {busy === key ? (
@@ -175,7 +184,7 @@ export function ExpensesCard({
                       variant="ghost"
                       disabled={pending}
                       aria-label={`Quitar gasto ${e.description}`}
-                      onClick={() => run(e.id, () => deleteExpense(planId, e.id))}
+                      onClick={() => run(e.id, () => deleteExpense(planId, e.id), "removedToast")}
                     >
                       {busy === e.id ? (
                         <Loader2 className="animate-spin" aria-hidden />
@@ -202,7 +211,7 @@ export function ExpensesCard({
                     variant="ghost"
                     disabled={pending}
                     aria-label="Deshacer pago"
-                    onClick={() => run(s.id, () => undoSettlement(planId, s.id))}
+                    onClick={() => run(s.id, () => undoSettlement(planId, s.id), "removedToast")}
                   >
                     <Undo2 aria-hidden />
                   </Button>
@@ -225,7 +234,10 @@ export function ExpensesCard({
                 startTransition(async () => {
                   const r = await addExpense(planId, input);
                   setError(r.ok ? null : r.message);
-                  if (r.ok) setFormOpen(false);
+                  if (r.ok) {
+                    setFormOpen(false);
+                    toast("expenseSavedToast");
+                  }
                   resolve(r.ok);
                 }),
               )

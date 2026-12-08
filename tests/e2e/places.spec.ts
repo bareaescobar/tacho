@@ -68,6 +68,8 @@ test("lugares, info clave y resumen del plan", async ({ page, context, browserNa
   await page.getByRole("button", { name: "Añadir", exact: true }).click();
   const info = page.getByRole("region", { name: "Info clave" });
   await expect(info.getByText("Pista")).toBeVisible();
+  // Aviso de guardado con Tacho.
+  await expect(page.locator("[data-sonner-toast]").first()).toBeVisible();
   // El formulario se vacía al guardar.
   await expect(page.getByLabel("Etiqueta")).toHaveValue("");
   await expect(page.getByLabel("Dato")).toHaveValue("");

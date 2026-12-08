@@ -4,6 +4,7 @@ import { Loader2, Plus, X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 
+import { useTachoToast } from "@/components/feedback/useTachoToast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,15 +44,17 @@ export function KeyInfoSection({
   const [pending, startTransition] = useTransition();
   const valueRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const toast = useTachoToast();
 
   useEffect(() => {
     if (state.status === "saved") {
+      toast("keyInfoSavedToast");
       formRef.current?.reset();
       // eslint-disable-next-line react-hooks/set-state-in-effect -- limpiar el formulario tras guardar
       setLabel("");
       setIcon("");
     }
-  }, [state]);
+  }, [state, toast]);
 
   if (items.length === 0 && !canEdit) return null;
   const unused = suggestions.filter((s) => !items.some((i) => i.label === s.label));
@@ -102,7 +105,11 @@ export function KeyInfoSection({
                     disabled={pending}
                     aria-label={`Quitar ${item.label}`}
                     onClick={() =>
-                      startTransition(async () => void (await deleteKeyInfo(planId, item.id)))
+                      startTransition(async () => {
+                        const r = await deleteKeyInfo(planId, item.id);
+                        if (r.ok) toast("removedToast");
+                        else toast.error(r.message);
+                      })
                     }
                   >
                     <X aria-hidden />
