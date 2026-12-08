@@ -125,3 +125,12 @@ describe("resultado de la ruleta", () => {
     ).toContain("Equipo 1: Ana, Luis\nEquipo 2: Eva");
   });
 });
+
+describe("invitación a cuadrilla", () => {
+  it("con nombre, emoji y enlace", async () => {
+    const { crewInviteMessage } = await import("@/lib/whatsapp/messages");
+    expect(crewInviteMessage({ name: "Los del pádel", emoji: "🎾" }, "https://t.app/c/abc")).toBe(
+      "🎾 ¡Únete a «Los del pádel» en Tacho! Así quedamos sin perdernos nada.\n👉 https://t.app/c/abc",
+    );
+  });
+});

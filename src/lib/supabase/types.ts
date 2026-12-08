@@ -73,6 +73,79 @@ export type Database = {
           },
         ]
       }
+      crew_members: {
+        Row: {
+          created_at: string
+          crew_id: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          crew_id: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          crew_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_members_crew_id_fkey"
+            columns: ["crew_id"]
+            isOneToOne: false
+            referencedRelation: "crews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crews: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          emoji: string | null
+          id: string
+          invite_token: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          emoji?: string | null
+          id?: string
+          invite_token?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          emoji?: string | null
+          id?: string
+          invite_token?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crews_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       expense_splits: {
         Row: {
           amount_cents: number
@@ -612,6 +685,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "plans_crew_id_fkey"
+            columns: ["crew_id"]
+            isOneToOne: false
+            referencedRelation: "crews"
+            referencedColumns: ["id"]
+          },
         ]
       }
       poll_options: {
@@ -1093,6 +1173,10 @@ export type Database = {
         Args: { p_option_id?: string; p_poll_id: string }
         Returns: undefined
       }
+      create_crew: {
+        Args: { p_emoji: string; p_name: string }
+        Returns: string
+      }
       create_plan: {
         Args: {
           p_all_day?: boolean
@@ -1140,6 +1224,18 @@ export type Database = {
         Returns: string
       }
       finish_plan: { Args: { p_plan_id: string }; Returns: undefined }
+      get_crew_invite: {
+        Args: { p_token: string }
+        Returns: {
+          crew_id: string
+          emoji: string
+          is_member: boolean
+          member_count: number
+          members: string[]
+          name: string
+        }[]
+      }
+      get_crew_invite_token: { Args: { p_crew_id: string }; Returns: string }
       get_invite: { Args: { p_token: string }; Returns: Json }
       get_invite_links: { Args: { p_plan_id: string }; Returns: Json }
       get_my_profile: {
@@ -1161,8 +1257,11 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      is_crew_admin: { Args: { p_crew_id: string }; Returns: boolean }
+      is_crew_member: { Args: { p_crew_id: string }; Returns: boolean }
       is_plan_member: { Args: { p_plan_id: string }; Returns: boolean }
       is_plan_organizer: { Args: { p_plan_id: string }; Returns: boolean }
+      join_crew: { Args: { p_token: string }; Returns: string }
       option_plan_id: { Args: { p_option_id: string }; Returns: string }
       plan_end_at: {
         Args: { p_all_day: boolean; p_ends_at: string; p_starts_at: string }
@@ -1183,6 +1282,10 @@ export type Database = {
         Returns: string[]
       }
       random_token: { Args: Record<PropertyKey, never>; Returns: string }
+      remove_crew_member: {
+        Args: { p_crew_id: string; p_user_id: string }
+        Returns: undefined
+      }
       remove_module: {
         Args: { p_module_key: string; p_plan_id: string }
         Returns: undefined
@@ -1232,6 +1335,10 @@ export type Database = {
         Args: { p_cancelled: boolean; p_plan_id: string }
         Returns: undefined
       }
+      set_plan_crew: {
+        Args: { p_crew_id: string; p_plan_id: string }
+        Returns: undefined
+      }
       set_whatsapp_group: {
         Args: { p_plan_id: string; p_url: string }
         Returns: undefined
@@ -1239,6 +1346,10 @@ export type Database = {
       shares_plan_with: { Args: { p_user_id: string }; Returns: boolean }
       take_bring_item: {
         Args: { p_item_id: string; p_take: boolean }
+        Returns: undefined
+      }
+      update_crew: {
+        Args: { p_crew_id: string; p_emoji: string; p_name: string }
         Returns: undefined
       }
       update_plan: {

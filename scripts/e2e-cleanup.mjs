@@ -37,3 +37,14 @@ for (const { id } of plans) {
   if (delError) console.error("plan", id, delError.message);
 }
 console.log(`planes: ${plans.length}, fotos: ${files}`);
+
+// Cuadrillas del usuario de pruebas: salir de todas (la última persona la borra).
+const { data: crews } = await sb.from("crew_members").select("crew_id").eq("user_id", auth.user.id);
+for (const { crew_id } of crews ?? []) {
+  const { error: leaveError } = await sb.rpc("remove_crew_member", {
+    p_crew_id: crew_id,
+    p_user_id: auth.user.id,
+  });
+  if (leaveError) console.error("cuadrilla", crew_id, leaveError.message);
+}
+console.log(`cuadrillas: ${(crews ?? []).length}`);

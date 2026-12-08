@@ -428,6 +428,33 @@ export const voice = {
       "Comparte tus fotos del plan con los demás.",
     ],
   },
+  /** Cuadrilla recién creada: toca invitar. */
+  crewCreated: {
+    arte: [
+      "¡Ya tenéis cuadrilla! Ahora manda el enlace al grupo, que esto sin gente no tiene gracia. 🫂",
+      "¡Qué bonita ha quedado! Pásales el enlace y que se vayan apuntando, quillo.",
+      "Cuadrilla montada. Ahora el enlace por WhatsApp y a quedar más que nunca. 🙌",
+    ],
+    normal: [
+      "Cuadrilla creada. Envía el enlace para que se unan.",
+      "¡Lista! Comparte el enlace con tu gente para que entren.",
+      "Ya está. Invita a los demás con el enlace.",
+    ],
+  },
+
+  /** Enlace público para unirse a una cuadrilla. */
+  crewInviteHello: {
+    arte: [
+      "¡Te quieren en la cuadrilla! Pulsa y para dentro, que aquí se queda mucho. 🫂",
+      "Quillo, te están esperando. Únete y no te pierdes ni un plan.",
+      "¡Ole! Una cuadrilla te ha invitado. ¿Te vienes?",
+    ],
+    normal: [
+      "Te han invitado a una cuadrilla. Únete para ver sus planes.",
+      "¿Te unes? Así te enterarás de todos los planes del grupo.",
+      "Una cuadrilla te espera. Únete con un toque.",
+    ],
+  },
 } as const satisfies Record<string, VoiceLine>;
 
 export type VoiceKey = keyof typeof voice;

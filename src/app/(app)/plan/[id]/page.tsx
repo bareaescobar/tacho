@@ -34,6 +34,7 @@ import {
 import { getSession } from "@/server/auth";
 import { getInviteLinks } from "@/server/invites";
 import { getMyReview } from "@/server/diary";
+import { getMyCrews } from "@/server/crews";
 import { getPlanDetail } from "@/server/plans";
 import { getPlanPolls } from "@/server/polls";
 import { getPlanModules } from "@/server/modules";
@@ -100,13 +101,15 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   const official = places.find((p) => p.is_official) ?? null;
   const done = status === "done";
   const started = hasStarted(plan.starts_at, status);
-  const [links, polls, modules, myReview, howWasIt] = await Promise.all([
+  const [links, polls, modules, myReview, howWasIt, myCrews] = await Promise.all([
     isOrganizer ? getInviteLinks(plan.id) : null,
     getPlanPolls(plan.id),
     getPlanModules(plan.id),
     done && me ? getMyReview(plan.id) : null,
     done && me ? sayLine("howWasIt") : "",
+    plan.crew_id ? getMyCrews() : [],
   ]);
+  const crew = myCrews.find((c) => c.id === plan.crew_id) ?? null;
   const photos = (
     <PhotosSection
       planId={plan.id}
@@ -229,6 +232,15 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               <CalendarDays className="size-5 text-primary" aria-hidden />
               {formatPlanDate(plan.starts_at, { allDay: plan.all_day })}
             </span>
+            {crew ? (
+              <Link
+                href={`/personas/cuadrilla/${crew.id}`}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-secondary px-3 text-sm font-semibold text-secondary-foreground hover:bg-secondary/80"
+              >
+                <span aria-hidden>{crew.emoji || "🫂"}</span>
+                {crew.name}
+              </Link>
+            ) : null}
           </div>
           <CopyButton
             variant="ghost"

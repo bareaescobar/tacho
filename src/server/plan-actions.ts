@@ -23,6 +23,7 @@ import { getTemplate } from "@/lib/plans/templates";
 import { templateModules } from "@/modules/registry";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/server/auth";
+import { attachPlanCrew } from "@/server/crew-actions";
 
 export type CreatePlanState =
   { status: "idle" } | { status: "error"; message: string; field?: "title" | "date" | "time" };
@@ -83,6 +84,9 @@ export async function createPlan(
     console.error("[plans] create_plan:", error);
     return { status: "error", message: "No hemos podido crear el plan. Inténtalo otra vez." };
   }
+
+  const crewId = String(formData.get("crew") ?? "");
+  if (/^[0-9a-f-]{36}$/.test(crewId)) await attachPlanCrew(planId, crewId);
 
   // Módulos que trae la plantilla (PLAN.md §5). Si falla, el plan sigue creado.
   for (const key of templateModules(v.templateKey)) {

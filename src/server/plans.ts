@@ -211,5 +211,16 @@ export async function getKnownPeople(limit = 24): Promise<KnownPerson[]> {
     seen.set(p.id, { id: p.id, name: p.display_name, avatarUrl: p.avatar_url });
     if (seen.size >= limit) break;
   }
+  // También la gente de mis cuadrillas, aunque aún no hayamos quedado.
+  const { data: crewMates } = await supabase
+    .from("crew_members")
+    .select("user_id, profile:profiles(id, display_name, avatar_url)")
+    .neq("user_id", user.id)
+    .limit(200);
+  for (const row of crewMates ?? []) {
+    const p = row.profile;
+    if (!p || seen.has(p.id) || !p.display_name) continue;
+    seen.set(p.id, { id: p.id, name: p.display_name, avatarUrl: p.avatar_url });
+  }
   return [...seen.values()];
 }

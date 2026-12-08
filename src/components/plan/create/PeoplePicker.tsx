@@ -7,23 +7,30 @@ import { UserAvatar } from "@/components/profile/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { applyCrew, removeCrew } from "@/lib/crews";
 import { uniqueGuests, type Guest } from "@/lib/plans/names";
 import { cn } from "@/lib/utils";
 import type { KnownPerson } from "@/server/plans";
 
 import { ContactsButton } from "./ContactsButton";
 
-/** "Quién": personas con las que ya has quedado y "Añadir por nombre". */
+export type CrewOption = { id: string; name: string; emoji: string | null; memberIds: string[] };
+
+/** "Quién": cuadrillas, personas con las que ya has quedado y "Añadir por nombre". */
 export function PeoplePicker({
   known,
+  crews = [],
   members,
   guests,
+  crewId = null,
   onChange,
 }: {
   known: KnownPerson[];
+  crews?: CrewOption[];
   members: string[];
   guests: Guest[];
-  onChange: (next: { members: string[]; guests: Guest[] }) => void;
+  crewId?: string | null;
+  onChange: (next: { members: string[]; guests: Guest[]; crewId: string | null }) => void;
 }) {
   const [name, setName] = useState("");
 
@@ -31,18 +38,58 @@ export function PeoplePicker({
     onChange({
       members: members.includes(id) ? members.filter((m) => m !== id) : [...members, id],
       guests,
+      crewId,
     });
+  }
+
+  function toggleCrew(crew: CrewOption) {
+    if (crewId === crew.id) {
+      onChange({ members: removeCrew(members, crew.memberIds), guests, crewId: null });
+      return;
+    }
+    const previous = crews.find((c) => c.id === crewId);
+    const base = previous ? removeCrew(members, previous.memberIds) : members;
+    onChange({ members: applyCrew(base, crew.memberIds), guests, crewId: crew.id });
   }
 
   function addGuest() {
     const trimmed = name.trim().replace(/\s+/g, " ").slice(0, 40);
     if (!trimmed) return;
-    onChange({ members, guests: uniqueGuests([...guests, { name: trimmed, phone: null }]) });
+    onChange({ members, crewId, guests: uniqueGuests([...guests, { name: trimmed, phone: null }]) });
     setName("");
   }
 
   return (
     <div className="flex flex-col gap-4">
+      {crews.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold">Tus cuadrillas</p>
+          <ul className="flex flex-wrap gap-2">
+            {crews.map((c) => {
+              const selected = crewId === c.id;
+              return (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => toggleCrew(c)}
+                    className={cn(
+                      "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-1 text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                      selected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "bg-card hover:bg-secondary",
+                    )}
+                  >
+                    <span aria-hidden>{c.emoji || "🫂"}</span>
+                    {c.name}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+
       {known.length > 0 ? (
         <div className="flex flex-col gap-2">
           <p className="text-sm font-semibold">Con quien ya has quedado</p>
@@ -73,7 +120,9 @@ export function PeoplePicker({
       ) : null}
 
       <ContactsButton
-        onPick={(picked) => onChange({ members, guests: uniqueGuests([...guests, ...picked]) })}
+        onPick={(picked) =>
+          onChange({ members, crewId, guests: uniqueGuests([...guests, ...picked]) })
+        }
       />
 
       <div className="flex flex-col gap-2">
@@ -120,7 +169,7 @@ export function PeoplePicker({
                   className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-background"
                   aria-label={`Quitar a ${g.name}`}
                   onClick={() =>
-                    onChange({ members, guests: guests.filter((x) => x.name !== g.name) })
+                    onChange({ members, crewId, guests: guests.filter((x) => x.name !== g.name) })
                   }
                 >
                   <X className="size-4" aria-hidden />

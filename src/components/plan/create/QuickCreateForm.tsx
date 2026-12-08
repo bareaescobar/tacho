@@ -9,15 +9,25 @@ import { createPlan, type CreatePlanState } from "@/server/plan-actions";
 import type { KnownPerson } from "@/server/plans";
 
 import { Chip } from "./Chip";
-import { emptyDraft, type PlanDraft } from "./draft";
+import { draftWithCrew, type PlanDraft } from "./draft";
 import { HiddenFields } from "./HiddenFields";
-import { PeoplePicker } from "./PeoplePicker";
+import { PeoplePicker, type CrewOption } from "./PeoplePicker";
 import { CreateSubmit } from "./SubmitButton";
 import { DateField, TimeField, WhenChips } from "./WhenFields";
 
 /** Modo rápido: una sola pantalla, todo opcional salvo el título (PLAN.md §6.1). */
-export function QuickCreateForm({ known, today }: { known: KnownPerson[]; today: string }) {
-  const [draft, setDraft] = useState<PlanDraft>(() => emptyDraft());
+export function QuickCreateForm({
+  known,
+  today,
+  crews = [],
+  initialCrewId,
+}: {
+  known: KnownPerson[];
+  today: string;
+  crews?: CrewOption[];
+  initialCrewId?: string;
+}) {
+  const [draft, setDraft] = useState<PlanDraft>(() => draftWithCrew(crews, initialCrewId));
   const [state, action] = useActionState<CreatePlanState, FormData>(createPlan, { status: "idle" });
   const template = getTemplate(draft.templateKey);
   const set = (patch: Partial<PlanDraft>) => setDraft((d) => ({ ...d, ...patch }));
@@ -90,6 +100,8 @@ export function QuickCreateForm({ known, today }: { known: KnownPerson[]; today:
         <p className="text-sm font-semibold">Quién</p>
         <PeoplePicker
           known={known}
+          crews={crews}
+          crewId={draft.crewId}
           members={draft.members}
           guests={draft.guests}
           onChange={(people) => set(people)}

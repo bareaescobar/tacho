@@ -1,0 +1,33 @@
+import { z } from "zod";
+
+/** Cuadrillas (PLAN.md §6.13). */
+
+export const CREW_EMOJIS = ["🎾", "⚽", "🍻", "👨‍👩‍👧", "🎉", "🏖️", "🚴", "🎲", "🍷", "💼"] as const;
+
+export const crewSchema = z.object({
+  name: z
+    .string()
+    .transform((v) => v.trim().replace(/\s+/g, " "))
+    .pipe(z.string().min(1, "Ponle nombre a la cuadrilla.").max(40, "Máximo 40 caracteres.")),
+  emoji: z
+    .string()
+    .optional()
+    .transform((v) => (v ?? "").trim())
+    .pipe(z.string().max(16)),
+});
+export type CrewInput = z.input<typeof crewSchema>;
+
+/** Al elegir una cuadrilla en "Quién", se añaden sus miembros (sin duplicar). */
+export function applyCrew(
+  members: readonly string[],
+  crewMemberIds: readonly string[],
+  selfId?: string | null,
+): string[] {
+  return [...new Set([...members, ...crewMemberIds.filter((id) => id !== selfId)])];
+}
+
+/** Al quitar la cuadrilla, se quitan sus miembros (los añadidos a mano también si eran de ella). */
+export function removeCrew(members: readonly string[], crewMemberIds: readonly string[]): string[] {
+  const out = new Set(crewMemberIds);
+  return members.filter((id) => !out.has(id));
+}

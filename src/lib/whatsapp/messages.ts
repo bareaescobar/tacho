@@ -136,6 +136,11 @@ export function buildWhatsAppMessage(
   return lines.join("\n");
 }
 
+/** Invitación a una cuadrilla (PLAN.md §6.13). */
+export function crewInviteMessage(crew: { name: string; emoji?: string | null }, link: string): string {
+  return `${crew.emoji ?? "👥"} ¡Únete a «${crew.name}» en Tacho! Así quedamos sin perdernos nada.\n👉 ${link}`;
+}
+
 /** `https://wa.me/?text=` (elegir chat) o `https://wa.me/<tel>?text=` (una persona). */
 export function whatsappLink(text: string, phone?: string | null): string {
   const to = phone ? phoneForWhatsApp(phone) : "";
