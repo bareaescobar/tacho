@@ -73,6 +73,99 @@ export type Database = {
           },
         ]
       }
+      expense_splits: {
+        Row: {
+          amount_cents: number
+          expense_id: string
+          participant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          expense_id: string
+          participant_id: string
+        }
+        Update: {
+          amount_cents?: number
+          expense_id?: string
+          participant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expense_splits_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expense_splits_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      expenses: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string
+          id: string
+          paid_by_participant_id: string
+          plan_id: string
+          split_mode: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description: string
+          id?: string
+          paid_by_participant_id: string
+          plan_id: string
+          split_mode: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string
+          id?: string
+          paid_by_participant_id?: string
+          plan_id?: string
+          split_mode?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expenses_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_paid_by_participant_id_fkey"
+            columns: ["paid_by_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "expenses_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_prefs: {
         Row: {
           after_plan: boolean
@@ -772,6 +865,66 @@ export type Database = {
           },
         ]
       }
+      settlements: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          created_by: string | null
+          from_participant_id: string
+          id: string
+          plan_id: string
+          to_participant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          created_by?: string | null
+          from_participant_id: string
+          id?: string
+          plan_id: string
+          to_participant_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          created_by?: string | null
+          from_participant_id?: string
+          id?: string
+          plan_id?: string
+          to_participant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "settlements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "settlements_from_participant_id_fkey"
+            columns: ["from_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "settlements_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "settlements_to_participant_id_fkey"
+            columns: ["to_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -786,6 +939,14 @@ export type Database = {
         }
         Returns: number
       }
+      _assert_module: {
+        Args: { p_key: string; p_plan_id: string }
+        Returns: undefined
+      }
+      _assert_plan_not_cancelled: {
+        Args: { p_plan_id: string }
+        Returns: undefined
+      }
       _assert_plan_open: { Args: { p_plan_id: string }; Returns: undefined }
       _my_participant_id: { Args: { p_plan_id: string }; Returns: string }
       _push_notify: { Args: { p_body: Json }; Returns: undefined }
@@ -798,6 +959,17 @@ export type Database = {
       add_bring_items: {
         Args: { p_items: Json; p_plan_id: string }
         Returns: number
+      }
+      add_expense: {
+        Args: {
+          p_amount_cents: number
+          p_description: string
+          p_paid_by: string
+          p_plan_id: string
+          p_split_mode: string
+          p_splits: Json
+        }
+        Returns: string
       }
       add_key_info: {
         Args: {
@@ -835,6 +1007,15 @@ export type Database = {
         Args: { p_paths: string[]; p_plan_id: string }
         Returns: number
       }
+      add_settlement: {
+        Args: {
+          p_amount_cents: number
+          p_from: string
+          p_plan_id: string
+          p_to: string
+        }
+        Returns: undefined
+      }
       advance_plan_statuses: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -869,6 +1050,7 @@ export type Database = {
         Returns: string
       }
       delete_bring_item: { Args: { p_item_id: string }; Returns: undefined }
+      delete_expense: { Args: { p_expense_id: string }; Returns: undefined }
       delete_key_info: { Args: { p_id: string }; Returns: undefined }
       delete_place: { Args: { p_place_id: string }; Returns: undefined }
       delete_plan: { Args: { p_plan_id: string }; Returns: undefined }
@@ -876,6 +1058,10 @@ export type Database = {
       delete_poll: { Args: { p_poll_id: string }; Returns: undefined }
       delete_push_subscription: {
         Args: { p_endpoint: string }
+        Returns: undefined
+      }
+      delete_settlement: {
+        Args: { p_settlement_id: string }
         Returns: undefined
       }
       finish_plan: { Args: { p_plan_id: string }; Returns: undefined }

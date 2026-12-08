@@ -38,6 +38,7 @@ import { getPlanDetail } from "@/server/plans";
 import { getPlanPolls } from "@/server/polls";
 import { getPlanModules } from "@/server/modules";
 import { BringListSection } from "@/modules/bring-list/PlanSection";
+import { ExpensesSection } from "@/modules/expenses/PlanSection";
 import { getSiteUrl } from "@/server/site";
 import { sayLine } from "@/server/voice";
 
@@ -49,7 +50,7 @@ export async function generateMetadata({ params }: PageProps<"/plan/[id]">): Pro
 
 export default async function PlanPage({ params, searchParams }: PageProps<"/plan/[id]">) {
   const { id } = await params;
-  const { nuevo, invitar, respondido } = await searchParams;
+  const { nuevo, invitar, respondido, gasto } = await searchParams;
   const detail = await getPlanDetail(id);
 
   if (!detail) {
@@ -362,6 +363,24 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               myUserId={user?.id ?? null}
               isOrganizer={isOrganizer}
               open={open}
+              expensesEnabled={modules.includes("expenses") && status !== "cancelled"}
+            />
+          ) : null}
+          {modules.includes("expenses") ? (
+            <ExpensesSection
+              planId={plan.id}
+              people={participants.map((p) => ({
+                id: p.id,
+                name: p.name,
+                attending: p.rsvp === "going" || p.rsvp === "partial",
+              }))}
+              myParticipantId={me?.id ?? null}
+              myUserId={user?.id ?? null}
+              isOrganizer={isOrganizer}
+              canEdit={!!me && status !== "cancelled"}
+              messagePlan={messagePlan}
+              planLink={`${siteUrl}/plan/${plan.id}`}
+              initialDescription={typeof gasto === "string" ? gasto.slice(0, 80) : undefined}
             />
           ) : null}
           {isOrganizer && open ? (

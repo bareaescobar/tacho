@@ -13,6 +13,7 @@ export async function BringListSection(props: {
   myUserId: string | null;
   isOrganizer: boolean;
   open: boolean;
+  expensesEnabled?: boolean;
 }) {
   const items = await getBringItems(props.planId);
   const suggestions = pendingSuggestions(

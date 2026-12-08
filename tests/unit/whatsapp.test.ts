@@ -93,3 +93,20 @@ describe("avisos de votación", () => {
     ).toBe("🎾 ¡A votar! · Pádel\n🗳️ ¿Qué día?\n• Sábado\n• Domingo\n👉 Vota aquí: L");
   });
 });
+
+describe("resumen de gastos", () => {
+  it("total y transferencias, o todo saldado", async () => {
+    const { buildWhatsAppMessage } = await import("@/lib/whatsapp/messages");
+    const plan = { title: "Barbacoa", emoji: "🔥", startsAt: null, allDay: false };
+    const text = buildWhatsAppMessage("expenses", plan, {
+      link: "https://t.app/p/x",
+      expenses: { total: "90,00 €", transfers: [{ from: "Luis", to: "Ana", amount: "30,00 €" }] },
+    });
+    expect(text).toBe(
+      "🔥 Cuentas · Barbacoa\n💶 Total: 90,00 €\nPara quedar en paz:\n• Luis → Ana: 30,00 €\n👉 Detalle: https://t.app/p/x",
+    );
+    expect(
+      buildWhatsAppMessage("expenses", plan, { expenses: { total: "90,00 €", transfers: [] } }),
+    ).toContain("✅ Todo saldado");
+  });
+});

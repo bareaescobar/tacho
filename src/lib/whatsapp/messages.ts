@@ -22,7 +22,13 @@ export type MessagePlan = {
 };
 
 export type WhatsAppMessageType =
-  "invite" | "placeChanged" | "timeChanged" | "reminder" | "dateFixed" | "pollOpen";
+  | "invite"
+  | "placeChanged"
+  | "timeChanged"
+  | "reminder"
+  | "dateFixed"
+  | "pollOpen"
+  | "expenses";
 
 export type MessageOptions = {
   /** Enlace para responder (personal `/i/…` o general `/p/…`). */
@@ -31,6 +37,11 @@ export type MessageOptions = {
   name?: string | null;
   /** Para "pollOpen": la pregunta y las opciones ya en texto. */
   poll?: { question: string; options: readonly string[] } | null;
+  /** Para "expenses": total y transferencias ya formateados. */
+  expenses?: {
+    total: string;
+    transfers: readonly { from: string; to: string; amount: string }[];
+  } | null;
   now?: Date;
 };
 
@@ -52,7 +63,7 @@ export function buildWhatsAppMessage(
   plan: MessagePlan,
   options: MessageOptions = {},
 ): string {
-  const { link, name, now, poll } = options;
+  const { link, name, now, poll, expenses } = options;
   const lines: string[] = [];
   const hello = name ? `¡Hola, ${name}! ` : "";
 
@@ -86,6 +97,19 @@ export function buildWhatsAppMessage(
         for (const option of poll.options) lines.push(`• ${option}`);
       }
       if (link) lines.push(`👉 Vota aquí: ${link}`);
+      break;
+    case "expenses":
+      lines.push(heading(plan, "Cuentas · "));
+      if (expenses) {
+        lines.push(`💶 Total: ${expenses.total}`);
+        if (expenses.transfers.length) {
+          lines.push("Para quedar en paz:");
+          for (const t of expenses.transfers) lines.push(`• ${t.from} → ${t.to}: ${t.amount}`);
+        } else {
+          lines.push("✅ Todo saldado. ¡Así da gusto!");
+        }
+      }
+      if (link) lines.push(`👉 Detalle: ${link}`);
       break;
     case "reminder":
       lines.push(heading(plan, "Recordatorio · "), whenLine(plan, now));

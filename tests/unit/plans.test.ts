@@ -294,3 +294,16 @@ describe("hasStarted", () => {
     expect(hasStarted("2026-12-10T11:00:00Z", "cancelled", now)).toBe(false);
   });
 });
+
+describe("historial: gastos", () => {
+  it("gasto apuntado y pagado", () => {
+    expect(describeEvent("expense_added", "Ana", { description: "Carbón", amount_cents: 1250 }).text).toBe(
+      "Ana ha apuntado un gasto: Carbón (12,50 €)",
+    );
+    expect(describeEvent("expense_settled", "Ana", { from: "Luis", to: "Ana", amount_cents: 500 })).toEqual({
+      text: "Luis ha pagado 5,00 € a Ana",
+      tone: "good",
+    });
+    expect(describeEvent("module_added", "Edu", { module: "expenses" }).text).toBe("Edu ha añadido «Gastos»");
+  });
+});

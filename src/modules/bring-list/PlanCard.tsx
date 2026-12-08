@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Hand, Loader2, Plus, ShoppingBasket, Sparkles, X } from "lucide-react";
+import { Euro, Check, Hand, Loader2, Plus, ShoppingBasket, Sparkles, X } from "lucide-react";
 import { useState, useTransition, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,7 @@ export function BringListCard({
   isOrganizer,
   open,
   suggestions,
+  expensesEnabled = false,
 }: {
   planId: string;
   items: BringItemView[];
@@ -38,6 +39,7 @@ export function BringListCard({
   isOrganizer: boolean;
   open: boolean;
   suggestions: BringSuggestion[];
+  expensesEnabled?: boolean;
 }) {
   const [pending, startTransition] = useTransition();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -175,6 +177,16 @@ export function BringListCard({
                       >
                         Soltar
                       </Button>
+                      {expensesEnabled ? (
+                        <Button asChild size="sm" variant="ghost">
+                          <a
+                            href={`/plan/${planId}?gasto=${encodeURIComponent(item.name)}#gastos`}
+                            aria-label={`Apuntar gasto: ${item.name}`}
+                          >
+                            <Euro aria-hidden />
+                          </a>
+                        </Button>
+                      ) : null}
                     </>
                   ) : null}
 

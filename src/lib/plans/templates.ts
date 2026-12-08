@@ -23,6 +23,17 @@ export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 export type ModuleKey =
   "bring_list" | "expenses" | "raffle" | "secret_santa" | "poll" | "car_rides" | "gift_pot";
 
+/** Nombre de cada módulo, para textos (el resto del manifiesto vive en src/modules). */
+export const MODULE_LABEL: Record<ModuleKey, string> = {
+  bring_list: "Quién trae qué",
+  expenses: "Gastos",
+  raffle: "Ruleta",
+  secret_santa: "Amigo invisible",
+  poll: "Votación",
+  car_rides: "Coches",
+  gift_pot: "Bote",
+};
+
 export type PlanTemplate = {
   key: TemplateKey;
   name: string;

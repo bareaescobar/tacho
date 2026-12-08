@@ -1,4 +1,6 @@
 import { formatPlanDate } from "@/lib/dates";
+import { formatEuros } from "@/lib/expenses";
+import { MODULE_LABEL, type ModuleKey } from "@/lib/plans/templates";
 
 import { RSVP_GROUP_LABEL, type Rsvp } from "./status";
 
@@ -107,11 +109,21 @@ export function describeEvent(
         text: actorName ? `${who} ha dado el plan por terminado` : "El plan ha terminado",
         tone: "good",
       };
+    case "expense_added":
+      return {
+        text: `${who} ha apuntado un gasto: ${String(payload.description ?? "")} (${formatEuros(Number(payload.amount_cents) || 0)})`,
+        tone: "neutral",
+      };
+    case "expense_settled":
+      return {
+        text: `${String(payload.from ?? "Alguien")} ha pagado ${formatEuros(Number(payload.amount_cents) || 0)} a ${String(payload.to ?? "alguien")}`,
+        tone: "good",
+      };
     case "module_added":
       return {
         text:
-          payload.module === "bring_list"
-            ? `${who} ha añadido «Quién trae qué»`
+          typeof payload.module === "string" && payload.module in MODULE_LABEL
+            ? `${who} ha añadido «${MODULE_LABEL[payload.module as ModuleKey]}»`
             : `${who} ha añadido algo nuevo al plan`,
         tone: "neutral",
       };
