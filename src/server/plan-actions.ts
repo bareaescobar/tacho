@@ -18,6 +18,7 @@ import {
   uniqueGuests,
 } from "@/lib/plans/schema";
 import { isRsvpAnswer } from "@/lib/plans/status";
+import { PHOTO_BUCKET } from "@/lib/photos";
 import { getTemplate } from "@/lib/plans/templates";
 import { templateModules } from "@/modules/registry";
 import { createClient } from "@/lib/supabase/server";
@@ -85,7 +86,10 @@ export async function createPlan(
 
   // Módulos que trae la plantilla (PLAN.md §5). Si falla, el plan sigue creado.
   for (const key of templateModules(v.templateKey)) {
-    const { error: modError } = await supabase.rpc("add_module", { p_plan_id: planId, p_module_key: key });
+    const { error: modError } = await supabase.rpc("add_module", {
+      p_plan_id: planId,
+      p_module_key: key,
+    });
     if (modError) console.error("[plans] add_module:", key, modError);
   }
 
@@ -206,9 +210,35 @@ export async function setPlanCancelled(
   return { ok: true };
 }
 
+/**
+ * Borra del bucket las fotos del plan antes de eliminarlo (las filas se van en
+ * cascada, pero los archivos no). Solo si quien llama es quien lo creó.
+ */
+async function removePlanPhotoFiles(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  planId: string,
+) {
+  const { user } = await getSession();
+  const { data: plan } = await supabase
+    .from("plans")
+    .select("created_by")
+    .eq("id", planId)
+    .maybeSingle();
+  if (!user || plan?.created_by !== user.id) return;
+  const { data: photos } = await supabase
+    .from("plan_photos")
+    .select("storage_path")
+    .eq("plan_id", planId);
+  const paths = (photos ?? []).map((p) => p.storage_path);
+  if (!paths.length) return;
+  const { error } = await supabase.storage.from(PHOTO_BUCKET).remove(paths);
+  if (error) console.error("[plans] Borrar fotos del plan:", error);
+}
+
 /** Eliminar un plan para todos (solo quien lo creó). */
 export async function deletePlan(planId: string): Promise<PlanActionResult> {
   const supabase = await createClient();
+  await removePlanPhotoFiles(supabase, planId);
   const { error } = await supabase.rpc("delete_plan", { p_plan_id: planId });
   if (error) {
     console.error("[plans] delete_plan:", error);

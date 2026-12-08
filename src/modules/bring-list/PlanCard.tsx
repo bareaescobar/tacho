@@ -6,12 +6,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  BRING_CATEGORY_EMOJI,
-  summarize,
-  summaryText,
-  type BringSuggestion,
-} from "@/lib/bring";
+import { BRING_CATEGORY_EMOJI, summarize, summaryText, type BringSuggestion } from "@/lib/bring";
 import { cn } from "@/lib/utils";
 
 import {
@@ -66,10 +61,14 @@ export function BringListCard({
   function add(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    run("new", () => addBringItem(planId, { name, quantity }), () => {
-      setName("");
-      setQuantity("");
-    });
+    run(
+      "new",
+      () => addBringItem(planId, { name, quantity }),
+      () => {
+        setName("");
+        setQuantity("");
+      },
+    );
   }
 
   const summary = summarize(items);
@@ -112,8 +111,13 @@ export function BringListCard({
                 <span aria-hidden className="text-lg">
                   {item.isDone ? "✅" : BRING_CATEGORY_EMOJI[item.category]}
                 </span>
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className={cn("font-semibold", item.isDone && "text-muted-foreground line-through")}>
+                <div className="flex min-w-[9rem] flex-1 basis-36 flex-col">
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      item.isDone && "text-muted-foreground line-through",
+                    )}
+                  >
                     {item.name}
                     {item.quantity ? (
                       <span className="font-normal text-muted-foreground"> · {item.quantity}</span>
@@ -124,60 +128,69 @@ export function BringListCard({
                   </span>
                 </div>
 
-                {busy ? <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Guardando" /> : null}
+                <div className="ml-auto flex shrink-0 items-center gap-1">
+                  {busy ? (
+                    <Loader2
+                      className="size-4 animate-spin text-muted-foreground"
+                      aria-label="Guardando"
+                    />
+                  ) : null}
 
-                {canEdit && !owner ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => run(item.id, () => takeBringItem(planId, item.id, true))}
-                    aria-label={`Lo llevo yo: ${item.name}`}
-                  >
-                    <Hand aria-hidden />
-                    Lo llevo yo
-                  </Button>
-                ) : null}
-
-                {canEdit && mine ? (
-                  <>
+                  {canEdit && !owner ? (
                     <Button
                       type="button"
                       size="sm"
-                      variant={item.isDone ? "default" : "outline"}
-                      aria-pressed={item.isDone}
                       disabled={pending}
-                      onClick={() => run(item.id, () => setBringItemDone(planId, item.id, !item.isDone))}
-                      aria-label={`Ya lo tengo: ${item.name}`}
+                      onClick={() => run(item.id, () => takeBringItem(planId, item.id, true))}
+                      aria-label={`Lo llevo yo: ${item.name}`}
                     >
-                      <Check aria-hidden />
-                      Ya lo tengo
+                      <Hand aria-hidden />
+                      Lo llevo yo
                     </Button>
+                  ) : null}
+
+                  {canEdit && mine ? (
+                    <>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={item.isDone ? "default" : "outline"}
+                        aria-pressed={item.isDone}
+                        disabled={pending}
+                        onClick={() =>
+                          run(item.id, () => setBringItemDone(planId, item.id, !item.isDone))
+                        }
+                        aria-label={`Ya lo tengo: ${item.name}`}
+                      >
+                        <Check aria-hidden />
+                        Ya lo tengo
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={pending}
+                        onClick={() => run(item.id, () => takeBringItem(planId, item.id, false))}
+                        aria-label={`Soltar ${item.name}`}
+                      >
+                        Soltar
+                      </Button>
+                    </>
+                  ) : null}
+
+                  {canDelete ? (
                     <Button
                       type="button"
-                      size="sm"
+                      size="icon-sm"
                       variant="ghost"
                       disabled={pending}
-                      onClick={() => run(item.id, () => takeBringItem(planId, item.id, false))}
-                      aria-label={`Soltar ${item.name}`}
+                      onClick={() => run(item.id, () => deleteBringItem(planId, item.id))}
+                      aria-label={`Quitar ${item.name}`}
                     >
-                      Soltar
+                      <X aria-hidden />
                     </Button>
-                  </>
-                ) : null}
-
-                {canDelete ? (
-                  <Button
-                    type="button"
-                    size="icon-sm"
-                    variant="ghost"
-                    disabled={pending}
-                    onClick={() => run(item.id, () => deleteBringItem(planId, item.id))}
-                    aria-label={`Quitar ${item.name}`}
-                  >
-                    <X aria-hidden />
-                  </Button>
-                ) : null}
+                  ) : null}
+                </div>
               </li>
             );
           })}
@@ -247,7 +260,11 @@ export function BringListCard({
             />
           </div>
           <Button type="submit" size="lg" disabled={pending || !name.trim()}>
-            {busyId === "new" ? <Loader2 className="animate-spin" aria-hidden /> : <Plus aria-hidden />}
+            {busyId === "new" ? (
+              <Loader2 className="animate-spin" aria-hidden />
+            ) : (
+              <Plus aria-hidden />
+            )}
             Añadir
           </Button>
         </form>

@@ -9,6 +9,7 @@ import { KeyInfoSection } from "@/components/plan/KeyInfoSection";
 import { OfficialPlaceCard } from "@/components/plan/OfficialPlaceCard";
 import { OtherPlaces } from "@/components/plan/OtherPlaces";
 import { PlanHistory } from "@/components/plan/PlanHistory";
+import { PlanLiveUpdates } from "@/components/plan/PlanLiveUpdates";
 import { FinishPlanButton } from "@/components/plan/FinishPlanButton";
 import { ReviewCard } from "@/components/diary/ReviewCard";
 import { PhotosSection } from "@/components/photos/PhotosSection";
@@ -152,6 +153,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
 
   return (
     <div className="flex flex-col gap-6 pt-4 md:pt-8">
+      {me ? <PlanLiveUpdates planId={plan.id} /> : null}
       <Button asChild variant="ghost" size="sm" className="-mb-3 -ml-2 w-fit">
         <Link href="/">
           <ArrowLeft aria-hidden />

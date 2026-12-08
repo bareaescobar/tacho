@@ -53,6 +53,10 @@ test("fotos, dar por terminado, valoración privada y diario", async ({ page }) 
   await expect(entry).toBeVisible();
   await expect(entry.getByText("Genial")).toBeVisible();
   await expect(entry.locator("img")).toHaveCount(1);
+  // La portada carga de verdad (URL firmada del bucket privado).
+  await expect
+    .poll(() => entry.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
 
   // Al volver, la valoración sigue guardada.
   await entry.click();
