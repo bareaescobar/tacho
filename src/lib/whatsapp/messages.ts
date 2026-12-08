@@ -28,7 +28,8 @@ export type WhatsAppMessageType =
   | "reminder"
   | "dateFixed"
   | "pollOpen"
-  | "expenses";
+  | "expenses"
+  | "raffle";
 
 export type MessageOptions = {
   /** Enlace para responder (personal `/i/…` o general `/p/…`). */
@@ -41,6 +42,12 @@ export type MessageOptions = {
   expenses?: {
     total: string;
     transfers: readonly { from: string; to: string; amount: string }[];
+  } | null;
+  /** Para "raffle": lo sorteado y el resultado ya en texto. */
+  raffle?: {
+    title: string;
+    winner?: string | null;
+    teams?: readonly (readonly string[])[] | null;
   } | null;
   now?: Date;
 };
@@ -63,7 +70,7 @@ export function buildWhatsAppMessage(
   plan: MessagePlan,
   options: MessageOptions = {},
 ): string {
-  const { link, name, now, poll, expenses } = options;
+  const { link, name, now, poll, expenses, raffle } = options;
   const lines: string[] = [];
   const hello = name ? `¡Hola, ${name}! ` : "";
 
@@ -110,6 +117,15 @@ export function buildWhatsAppMessage(
         }
       }
       if (link) lines.push(`👉 Detalle: ${link}`);
+      break;
+    case "raffle":
+      lines.push(heading(plan, "Ruleta · "));
+      if (raffle) {
+        lines.push(`🎲 ${raffle.title}`);
+        if (raffle.winner) lines.push(`👉 Le ha tocado a ${raffle.winner}`);
+        raffle.teams?.forEach((team, i) => lines.push(`Equipo ${i + 1}: ${team.join(", ")}`));
+      }
+      if (link) lines.push(`🔍 Sorteo verificable: ${link}`);
       break;
     case "reminder":
       lines.push(heading(plan, "Recordatorio · "), whenLine(plan, now));

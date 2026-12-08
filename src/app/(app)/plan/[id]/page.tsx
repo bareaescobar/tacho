@@ -39,6 +39,7 @@ import { getPlanPolls } from "@/server/polls";
 import { getPlanModules } from "@/server/modules";
 import { BringListSection } from "@/modules/bring-list/PlanSection";
 import { ExpensesSection } from "@/modules/expenses/PlanSection";
+import { RaffleSection } from "@/modules/raffle/PlanSection";
 import { getSiteUrl } from "@/server/site";
 import { sayLine } from "@/server/voice";
 
@@ -116,6 +117,11 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
     />
   );
   const people = participants.map((p) => ({ id: p.id, name: p.name }));
+  const peopleRsvp = participants.map((p) => ({
+    id: p.id,
+    name: p.name,
+    attending: p.rsvp === "going" || p.rsvp === "partial",
+  }));
   const shareLink = links ? `${siteUrl}/p/${links.shareToken}` : null;
   const messagePlan = {
     title: plan.title,
@@ -369,11 +375,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
           {modules.includes("expenses") ? (
             <ExpensesSection
               planId={plan.id}
-              people={participants.map((p) => ({
-                id: p.id,
-                name: p.name,
-                attending: p.rsvp === "going" || p.rsvp === "partial",
-              }))}
+              people={peopleRsvp}
               myParticipantId={me?.id ?? null}
               myUserId={user?.id ?? null}
               isOrganizer={isOrganizer}
@@ -381,6 +383,15 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               messagePlan={messagePlan}
               planLink={`${siteUrl}/plan/${plan.id}`}
               initialDescription={typeof gasto === "string" ? gasto.slice(0, 80) : undefined}
+            />
+          ) : null}
+          {modules.includes("raffle") ? (
+            <RaffleSection
+              planId={plan.id}
+              people={peopleRsvp}
+              canEdit={!!me && status !== "cancelled"}
+              messagePlan={messagePlan}
+              planLink={`${siteUrl}/plan/${plan.id}`}
             />
           ) : null}
           {isOrganizer && open ? (

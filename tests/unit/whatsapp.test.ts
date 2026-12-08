@@ -110,3 +110,18 @@ describe("resumen de gastos", () => {
     ).toContain("✅ Todo saldado");
   });
 });
+
+describe("resultado de la ruleta", () => {
+  it("una persona o equipos", async () => {
+    const { buildWhatsAppMessage } = await import("@/lib/whatsapp/messages");
+    const plan = { title: "Fútbol", emoji: "⚽", startsAt: null, allDay: false };
+    expect(
+      buildWhatsAppMessage("raffle", plan, { raffle: { title: "¿Quién conduce?", winner: "Ana" } }),
+    ).toBe("⚽ Ruleta · Fútbol\n🎲 ¿Quién conduce?\n👉 Le ha tocado a Ana");
+    expect(
+      buildWhatsAppMessage("raffle", plan, {
+        raffle: { title: "Equipos", teams: [["Ana", "Luis"], ["Eva"]] },
+      }),
+    ).toContain("Equipo 1: Ana, Luis\nEquipo 2: Eva");
+  });
+});

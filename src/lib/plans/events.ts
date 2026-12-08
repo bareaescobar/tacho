@@ -119,6 +119,14 @@ export function describeEvent(
         text: `${String(payload.from ?? "Alguien")} ha pagado ${formatEuros(Number(payload.amount_cents) || 0)} a ${String(payload.to ?? "alguien")}`,
         tone: "good",
       };
+    case "raffle_done":
+      return {
+        text:
+          payload.kind === "teams"
+            ? `${who} ha hecho ${Number(payload.team_count) || 2} equipos al azar`
+            : `${who} ha girado la ruleta: «${String(payload.title ?? "")}» → ${String(payload.winner ?? "alguien")}`,
+        tone: "neutral",
+      };
     case "module_added":
       return {
         text:

@@ -13,6 +13,7 @@ const PLAN_TABLES = [
   "plan_photos",
   "expenses",
   "settlements",
+  "raffles",
 ] as const;
 
 /**

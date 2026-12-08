@@ -865,6 +865,71 @@ export type Database = {
           },
         ]
       }
+      raffles: {
+        Row: {
+          candidate_ids: string[]
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          plan_id: string
+          seed: string
+          team_count: number | null
+          teams: Json | null
+          title: string
+          winner_participant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          candidate_ids: string[]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          plan_id: string
+          seed: string
+          team_count?: number | null
+          teams?: Json | null
+          title: string
+          winner_participant_id?: string | null
+        }
+        Update: {
+          candidate_ids?: string[]
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          plan_id?: string
+          seed?: string
+          team_count?: number | null
+          teams?: Json | null
+          title?: string
+          winner_participant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "raffles_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "raffles_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "raffles_winner_participant_id_fkey"
+            columns: ["winner_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       settlements: {
         Row: {
           amount_cents: number
@@ -1064,6 +1129,16 @@ export type Database = {
         Args: { p_settlement_id: string }
         Returns: undefined
       }
+      draw_raffle: {
+        Args: {
+          p_candidates: string[]
+          p_kind: string
+          p_plan_id: string
+          p_team_count?: number
+          p_title: string
+        }
+        Returns: string
+      }
       finish_plan: { Args: { p_plan_id: string }; Returns: undefined }
       get_invite: { Args: { p_token: string }; Returns: Json }
       get_invite_links: { Args: { p_plan_id: string }; Returns: Json }
@@ -1102,6 +1177,10 @@ export type Database = {
       push_forget_endpoints: {
         Args: { p_endpoints: string[]; p_secret: string }
         Returns: undefined
+      }
+      raffle_order: {
+        Args: { p_ids: string[]; p_seed: string }
+        Returns: string[]
       }
       random_token: { Args: Record<PropertyKey, never>; Returns: string }
       remove_module: {
