@@ -19,6 +19,7 @@ import {
 } from "@/lib/plans/schema";
 import { isRsvpAnswer } from "@/lib/plans/status";
 import { getTemplate } from "@/lib/plans/templates";
+import { templateModules } from "@/modules/registry";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/server/auth";
 
@@ -80,6 +81,12 @@ export async function createPlan(
   if (error || !planId) {
     console.error("[plans] create_plan:", error);
     return { status: "error", message: "No hemos podido crear el plan. Inténtalo otra vez." };
+  }
+
+  // Módulos que trae la plantilla (PLAN.md §5). Si falla, el plan sigue creado.
+  for (const key of templateModules(v.templateKey)) {
+    const { error: modError } = await supabase.rpc("add_module", { p_plan_id: planId, p_module_key: key });
+    if (modError) console.error("[plans] add_module:", key, modError);
   }
 
   const store = await cookies();

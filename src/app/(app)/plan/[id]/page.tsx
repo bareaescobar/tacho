@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, ChevronDown, UserPlus } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronDown, Plus, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -26,6 +26,8 @@ import { getSession } from "@/server/auth";
 import { getInviteLinks } from "@/server/invites";
 import { getPlanDetail } from "@/server/plans";
 import { getPlanPolls } from "@/server/polls";
+import { getPlanModules } from "@/server/modules";
+import { BringListSection } from "@/modules/bring-list/PlanSection";
 import { getSiteUrl } from "@/server/site";
 import { sayLine } from "@/server/voice";
 
@@ -84,10 +86,12 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   const permissions = planPermissions(me?.role ?? null, plan.created_by === user?.id, status);
   const isOrganizer = !!me && me.role !== "guest";
   const official = places.find((p) => p.is_official) ?? null;
-  const [links, polls] = await Promise.all([
+  const [links, polls, modules] = await Promise.all([
     isOrganizer ? getInviteLinks(plan.id) : null,
     getPlanPolls(plan.id),
+    getPlanModules(plan.id),
   ]);
+  const people = participants.map((p) => ({ id: p.id, name: p.name }));
   const shareLink = links ? `${siteUrl}/p/${links.shareToken}` : null;
   const messagePlan = {
     title: plan.title,
@@ -280,7 +284,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
           <PollsSection
             planId={plan.id}
             polls={polls}
-            people={participants.map((p) => ({ id: p.id, name: p.name }))}
+            people={people}
             myParticipantId={me?.id ?? null}
             isOrganizer={isOrganizer}
             open={open}
@@ -323,6 +327,25 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
         </div>
 
         <aside className="flex flex-col gap-6" aria-label="Más del plan">
+          {modules.includes("bring_list") ? (
+            <BringListSection
+              planId={plan.id}
+              templateKey={plan.template_key}
+              people={people}
+              myParticipantId={me?.id ?? null}
+              myUserId={user?.id ?? null}
+              isOrganizer={isOrganizer}
+              open={open}
+            />
+          ) : null}
+          {isOrganizer && open ? (
+            <Button asChild variant="outline" className="w-full border-dashed">
+              <Link href={`/plan/${plan.id}/modulos`}>
+                <Plus aria-hidden />
+                Añadir al plan
+              </Link>
+            </Button>
+          ) : null}
           <PlanHistory events={events} />
           <PlanOrganizerActions planId={plan.id} title={plan.title} permissions={permissions} />
         </aside>

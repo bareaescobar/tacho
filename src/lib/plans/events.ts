@@ -95,6 +95,14 @@ export function describeEvent(
             : `${who} ha cerrado la votación «${String(payload.question ?? "")}»`,
         tone: "neutral",
       };
+    case "module_added":
+      return {
+        text:
+          payload.module === "bring_list"
+            ? `${who} ha añadido «Quién trae qué»`
+            : `${who} ha añadido algo nuevo al plan`,
+        tone: "neutral",
+      };
     default:
       return { text: `${who} ha actualizado el plan`, tone: "neutral" };
   }

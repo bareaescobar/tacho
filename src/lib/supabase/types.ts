@@ -14,6 +14,65 @@ export type Database = {
   }
   public: {
     Tables: {
+      bring_items: {
+        Row: {
+          assigned_participant_id: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_done: boolean
+          name: string
+          plan_id: string
+          quantity: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_participant_id?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_done?: boolean
+          name: string
+          plan_id: string
+          quantity?: string | null
+        }
+        Update: {
+          assigned_participant_id?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_done?: boolean
+          name?: string
+          plan_id?: string
+          quantity?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bring_items_assigned_participant_id_fkey"
+            columns: ["assigned_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bring_items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bring_items_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_prefs: {
         Row: {
           after_plan: boolean
@@ -141,6 +200,42 @@ export type Database = {
           },
           {
             foreignKeyName: "plan_key_info_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_modules: {
+        Row: {
+          config: NonNullable<Json>
+          created_at: string
+          enabled: boolean
+          module_key: string
+          plan_id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          config?: NonNullable<Json>
+          created_at?: string
+          enabled?: boolean
+          module_key: string
+          plan_id: string
+          sort_order?: number
+        }
+        Update: {
+          config?: NonNullable<Json>
+          created_at?: string
+          enabled?: boolean
+          module_key?: string
+          plan_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_modules_plan_id_fkey"
             columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "plans"
@@ -613,12 +708,18 @@ export type Database = {
         }
         Returns: number
       }
+      _assert_plan_open: { Args: { p_plan_id: string }; Returns: undefined }
+      _my_participant_id: { Args: { p_plan_id: string }; Returns: string }
       _push_notify: { Args: { p_body: Json }; Returns: undefined }
       _push_secret_ok: { Args: { p_secret: string }; Returns: boolean }
       _refresh_plan_status: { Args: { p_plan_id: string }; Returns: undefined }
       _set_official_place: {
         Args: { p_actor: string; p_place_id: string }
         Returns: undefined
+      }
+      add_bring_items: {
+        Args: { p_items: Json; p_plan_id: string }
+        Returns: number
       }
       add_key_info: {
         Args: {
@@ -629,6 +730,10 @@ export type Database = {
           p_value: string
         }
         Returns: string
+      }
+      add_module: {
+        Args: { p_module_key: string; p_plan_id: string }
+        Returns: undefined
       }
       add_participants: {
         Args: { p_guests?: Json; p_member_ids?: string[]; p_plan_id: string }
@@ -677,6 +782,7 @@ export type Database = {
         }
         Returns: string
       }
+      delete_bring_item: { Args: { p_item_id: string }; Returns: undefined }
       delete_key_info: { Args: { p_id: string }; Returns: undefined }
       delete_place: { Args: { p_place_id: string }; Returns: undefined }
       delete_plan: { Args: { p_plan_id: string }; Returns: undefined }
@@ -720,6 +826,10 @@ export type Database = {
         Returns: undefined
       }
       random_token: { Args: Record<PropertyKey, never>; Returns: string }
+      remove_module: {
+        Args: { p_module_key: string; p_plan_id: string }
+        Returns: undefined
+      }
       remove_participant: {
         Args: { p_participant_id: string }
         Returns: undefined
@@ -735,6 +845,10 @@ export type Database = {
           p_p256dh: string
           p_user_agent?: string
         }
+        Returns: undefined
+      }
+      set_bring_item_done: {
+        Args: { p_done: boolean; p_item_id: string }
         Returns: undefined
       }
       set_notification_prefs: {
@@ -756,6 +870,10 @@ export type Database = {
         Returns: undefined
       }
       shares_plan_with: { Args: { p_user_id: string }; Returns: boolean }
+      take_bring_item: {
+        Args: { p_item_id: string; p_take: boolean }
+        Returns: undefined
+      }
       update_plan: {
         Args: {
           p_all_day?: boolean

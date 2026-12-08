@@ -1,8 +1,10 @@
+import type { BringSuggestion } from "@/lib/bring";
+
 import type { KeyInfoSuggestion } from "./key-info";
 
 /**
- * Plantillas de plan (PLAN.md §5). En H2 solo es metadata: los módulos
- * se instalarán de verdad en H7.
+ * Plantillas de plan (PLAN.md §5). Los módulos disponibles se instalan
+ * al crear el plan (ver `src/modules/registry.ts`).
  */
 export const TEMPLATE_KEYS = [
   "quick",
@@ -31,6 +33,8 @@ export type PlanTemplate = {
   defaultWhen?: "today" | "weekend";
   /** Sugerencias de info clave (PLAN.md §6.3). */
   keyInfo?: readonly KeyInfoSuggestion[];
+  /** Sugerencias para "Quién trae qué" (PLAN.md §6.8). */
+  bringSuggestions?: readonly BringSuggestion[];
 };
 
 const COMMON_KEY_INFO: readonly KeyInfoSuggestion[] = [
@@ -61,6 +65,17 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
     emoji: "🔥",
     titleSuggestions: ["Barbacoa", "Cena en casa", "Paella"],
     modules: ["bring_list", "expenses"],
+    bringSuggestions: [
+      { name: "Carbón", quantity: "1 saco", category: "utensilios" },
+      { name: "Pastillas de encendido", category: "utensilios" },
+      { name: "Hielo", quantity: "2 bolsas", category: "hielo" },
+      { name: "Cerveza", category: "bebida" },
+      { name: "Refrescos y agua", category: "bebida" },
+      { name: "Pan", category: "comida" },
+      { name: "Carne", category: "comida" },
+      { name: "Platos y vasos", category: "utensilios" },
+      { name: "Servilletas", category: "utensilios" },
+    ],
     keyInfo: [
       { label: "Timbre", icon: "bell" },
       { label: "Aparcamiento", icon: "car" },
@@ -74,6 +89,14 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
     emoji: "🎂",
     titleSuggestions: ["Cumple de…", "Fiesta sorpresa"],
     modules: ["bring_list", "gift_pot"],
+    bringSuggestions: [
+      { name: "Tarta", category: "comida" },
+      { name: "Velas", category: "utensilios" },
+      { name: "Bebida", category: "bebida" },
+      { name: "Hielo", quantity: "2 bolsas", category: "hielo" },
+      { name: "Platos y vasos", category: "utensilios" },
+      { name: "Patatas y picoteo", category: "comida" },
+    ],
   },
   {
     key: "trip",
@@ -107,6 +130,14 @@ export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
     emoji: "🎉",
     titleSuggestions: ["Fiesta", "Lote", "Feria", "Concierto"],
     modules: ["bring_list", "raffle", "expenses"],
+    bringSuggestions: [
+      { name: "Bebida", category: "bebida" },
+      { name: "Refrescos para mezclar", category: "bebida" },
+      { name: "Hielo", quantity: "3 bolsas", category: "hielo" },
+      { name: "Vasos", category: "utensilios" },
+      { name: "Patatas y picoteo", category: "comida" },
+      { name: "Bolsas de basura", category: "utensilios" },
+    ],
     keyInfo: [
       { label: "Timbre", icon: "bell" },
       { label: "Entradas", icon: "ticket" },
