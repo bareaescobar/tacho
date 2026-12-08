@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { createPlanSchema, uniqueNames } from "@/lib/plans/schema";
+import {
+  createPlanSchema,
+  decodeGuest,
+  encodeGuest,
+  uniqueGuests,
+  uniqueNames,
+} from "@/lib/plans/schema";
 import {
   acceptsResponses,
   attendanceSummary,
@@ -79,12 +85,36 @@ describe("crear plan", () => {
       title: "Cañas en Triana",
       templateKey: "quick",
       when: "undecided",
-      guestNames: [],
+      guests: [],
     });
   });
   it("exige título y fecha si se elige fecha", () => {
     expect(createPlanSchema.safeParse({ title: " " }).success).toBe(false);
     expect(createPlanSchema.safeParse({ title: "Cena", when: "date" }).success).toBe(false);
+  });
+  it("invitados con teléfono de la agenda", () => {
+    const v = createPlanSchema.parse({
+      title: "Cena",
+      guests: [
+        { name: "Ana", phone: "600 11 22 33" },
+        { name: "Luis", phone: "123" },
+      ],
+    });
+    expect(v.guests).toEqual([
+      { name: "Ana", phone: "+34600112233" },
+      { name: "Luis", phone: null },
+    ]);
+    expect(
+      uniqueGuests([
+        { name: "ana", phone: null },
+        { name: "Ána", phone: "+34600112233" },
+      ]),
+    ).toEqual([{ name: "ana", phone: "+34600112233" }]);
+    expect(decodeGuest(encodeGuest({ name: "Ana", phone: "+34600112233" }))).toEqual({
+      name: "Ana",
+      phone: "+34600112233",
+    });
+    expect(decodeGuest("Pepe")).toEqual({ name: "Pepe", phone: null });
   });
   it("quita invitados repetidos", () => {
     expect(uniqueNames(["Ana", "ana", "Ána ", "Luis", " "])).toEqual(["Ana", "Luis"]);

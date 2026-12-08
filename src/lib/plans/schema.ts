@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { normalizePhone } from "@/lib/profile/phone";
+
 import { RSVP_NOTE_MAX_LENGTH as RSVP_NOTE_MAX } from "./rsvp-ui";
 import { TEMPLATE_KEYS } from "./templates";
 
@@ -11,6 +13,16 @@ const guestNameSchema = z
   .string()
   .transform((v) => v.trim().replace(/\s+/g, " "))
   .pipe(z.string().min(1).max(40, "Nombre demasiado largo."));
+
+/** Invitado: nombre y, si viene de la agenda, teléfono (se normaliza a E.164 o se descarta). */
+export const guestSchema = z.object({
+  name: guestNameSchema,
+  phone: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => (v ? normalizePhone(v) : null)),
+});
 
 /** Datos del formulario de crear plan (los dos modos generan lo mismo). */
 export const createPlanSchema = z
@@ -29,7 +41,7 @@ export const createPlanSchema = z
     when: z.enum(["today", "tomorrow", "weekend", "date", "undecided"]).default("undecided"),
     date: z.string().optional(),
     time: z.string().optional(),
-    guestNames: z.array(guestNameSchema).max(MAX_GUESTS).default([]),
+    guests: z.array(guestSchema).max(MAX_GUESTS).default([]),
     memberIds: z.array(z.uuid()).max(MAX_GUESTS).default([]),
   })
   .superRefine((value, ctx) => {
@@ -48,4 +60,4 @@ export const rsvpNoteSchema = z
   .pipe(z.string().max(RSVP_NOTE_MAX, `Máximo ${RSVP_NOTE_MAX} caracteres.`))
   .transform((v) => v || null);
 
-export { uniqueNames } from "./names";
+export { decodeGuest, encodeGuest, uniqueGuests, uniqueNames, type Guest } from "./names";

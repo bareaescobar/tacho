@@ -1,3 +1,4 @@
+import { encodeGuest } from "@/lib/plans/names";
 import { getTemplate } from "@/lib/plans/templates";
 
 import type { PlanDraft } from "./draft";
@@ -18,8 +19,8 @@ export function HiddenFields({ draft, mode }: { draft: PlanDraft; mode: "wizard"
       {draft.members.map((id) => (
         <input key={id} type="hidden" name="member" value={id} />
       ))}
-      {draft.guests.map((name) => (
-        <input key={name} type="hidden" name="guest" value={name} />
+      {draft.guests.map((g) => (
+        <input key={g.name} type="hidden" name="guest" value={encodeGuest(g)} />
       ))}
     </>
   );

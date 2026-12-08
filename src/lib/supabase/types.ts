@@ -348,6 +348,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _add_participants: {
+        Args: {
+          p_actor: string
+          p_guests: Json
+          p_member_ids: string[]
+          p_plan_id: string
+        }
+        Returns: number
+      }
       _set_official_place: {
         Args: { p_actor: string; p_place_id: string }
         Returns: undefined
@@ -361,6 +370,10 @@ export type Database = {
           p_value: string
         }
         Returns: string
+      }
+      add_participants: {
+        Args: { p_guests?: Json; p_member_ids?: string[]; p_plan_id: string }
+        Returns: number
       }
       add_place: {
         Args: {
@@ -376,11 +389,15 @@ export type Database = {
         }
         Returns: string
       }
+      claim_invite: {
+        Args: { p_name?: string; p_participant_id?: string; p_token: string }
+        Returns: string
+      }
       create_plan: {
         Args: {
           p_all_day?: boolean
           p_emoji?: string
-          p_guest_names?: string[]
+          p_guests?: Json
           p_member_ids?: string[]
           p_starts_at?: string
           p_template_key?: string
@@ -391,6 +408,8 @@ export type Database = {
       delete_key_info: { Args: { p_id: string }; Returns: undefined }
       delete_place: { Args: { p_place_id: string }; Returns: undefined }
       delete_plan: { Args: { p_plan_id: string }; Returns: undefined }
+      get_invite: { Args: { p_token: string }; Returns: Json }
+      get_invite_links: { Args: { p_plan_id: string }; Returns: Json }
       get_my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -413,6 +432,10 @@ export type Database = {
       is_plan_member: { Args: { p_plan_id: string }; Returns: boolean }
       is_plan_organizer: { Args: { p_plan_id: string }; Returns: boolean }
       random_token: { Args: Record<PropertyKey, never>; Returns: string }
+      remove_participant: {
+        Args: { p_participant_id: string }
+        Returns: undefined
+      }
       respond_to_plan: {
         Args: { p_note?: string; p_plan_id: string; p_rsvp: string }
         Returns: string
@@ -420,6 +443,10 @@ export type Database = {
       set_official_place: { Args: { p_place_id: string }; Returns: undefined }
       set_plan_cancelled: {
         Args: { p_cancelled: boolean; p_plan_id: string }
+        Returns: undefined
+      }
+      set_whatsapp_group: {
+        Args: { p_plan_id: string; p_url: string }
         Returns: undefined
       }
       shares_plan_with: { Args: { p_user_id: string }; Returns: boolean }

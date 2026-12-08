@@ -1,3 +1,4 @@
+import type { Guest } from "@/lib/plans/names";
 import { getTemplate, type TemplateKey } from "@/lib/plans/templates";
 
 export type WhenChoice = "today" | "tomorrow" | "weekend" | "date" | "undecided";
@@ -10,7 +11,7 @@ export type PlanDraft = {
   date: string;
   time: string;
   members: string[];
-  guests: string[];
+  guests: Guest[];
 };
 
 export function emptyDraft(templateKey: TemplateKey = "quick"): PlanDraft {

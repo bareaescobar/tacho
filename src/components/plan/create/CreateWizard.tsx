@@ -188,7 +188,7 @@ export function CreateWizard({
               <dd className="font-semibold">
                 {[
                   ...known.filter((k) => draft.members.includes(k.id)).map((k) => k.name),
-                  ...draft.guests,
+                  ...draft.guests.map((g) => g.name),
                 ].join(", ") || "Tú, de momento"}
               </dd>
             </div>

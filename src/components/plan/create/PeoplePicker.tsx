@@ -1,15 +1,17 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
+import { Phone, Plus, X } from "lucide-react";
 import { useState } from "react";
 
 import { UserAvatar } from "@/components/profile/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { uniqueNames } from "@/lib/plans/names";
+import { uniqueGuests, type Guest } from "@/lib/plans/names";
 import { cn } from "@/lib/utils";
 import type { KnownPerson } from "@/server/plans";
+
+import { ContactsButton } from "./ContactsButton";
 
 /** "Quién": personas con las que ya has quedado y "Añadir por nombre". */
 export function PeoplePicker({
@@ -20,8 +22,8 @@ export function PeoplePicker({
 }: {
   known: KnownPerson[];
   members: string[];
-  guests: string[];
-  onChange: (next: { members: string[]; guests: string[] }) => void;
+  guests: Guest[];
+  onChange: (next: { members: string[]; guests: Guest[] }) => void;
 }) {
   const [name, setName] = useState("");
 
@@ -35,7 +37,7 @@ export function PeoplePicker({
   function addGuest() {
     const trimmed = name.trim().replace(/\s+/g, " ").slice(0, 40);
     if (!trimmed) return;
-    onChange({ members, guests: uniqueNames([...guests, trimmed]) });
+    onChange({ members, guests: uniqueGuests([...guests, { name: trimmed, phone: null }]) });
     setName("");
   }
 
@@ -69,6 +71,10 @@ export function PeoplePicker({
           </ul>
         </div>
       ) : null}
+
+      <ContactsButton
+        onPick={(picked) => onChange({ members, guests: uniqueGuests([...guests, ...picked]) })}
+      />
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="guest-name">Añadir por nombre</Label>
@@ -105,14 +111,17 @@ export function PeoplePicker({
       {guests.length > 0 ? (
         <ul className="flex flex-wrap gap-2" aria-label="Invitados añadidos">
           {guests.map((g) => (
-            <li key={g}>
+            <li key={g.name}>
               <span className="inline-flex min-h-9 items-center gap-1 rounded-full bg-secondary py-1 pr-1 pl-3 text-sm font-medium text-secondary-foreground">
-                {g}
+                {g.phone ? <Phone className="size-3.5" aria-label="con teléfono" /> : null}
+                {g.name}
                 <button
                   type="button"
                   className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-background"
-                  aria-label={`Quitar a ${g}`}
-                  onClick={() => onChange({ members, guests: guests.filter((x) => x !== g) })}
+                  aria-label={`Quitar a ${g.name}`}
+                  onClick={() =>
+                    onChange({ members, guests: guests.filter((x) => x.name !== g.name) })
+                  }
                 >
                   <X className="size-4" aria-hidden />
                 </button>

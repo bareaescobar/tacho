@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 
 import { resolveWhen } from "@/lib/dates";
 import {
@@ -10,7 +10,13 @@ import {
   PREFERENCE_COOKIE_MAX_AGE,
   toCreateMode,
 } from "@/lib/preferences/cookies";
-import { createPlanSchema, rsvpNoteSchema, uniqueNames } from "@/lib/plans/schema";
+import {
+  createPlanSchema,
+  decodeGuest,
+  guestSchema,
+  rsvpNoteSchema,
+  uniqueGuests,
+} from "@/lib/plans/schema";
 import { isRsvpAnswer } from "@/lib/plans/status";
 import { getTemplate } from "@/lib/plans/templates";
 import { createClient } from "@/lib/supabase/server";
@@ -34,7 +40,10 @@ export async function createPlan(
     when: formData.get("when") || undefined,
     date: formData.get("date") || undefined,
     time: formData.get("time") || undefined,
-    guestNames: formData.getAll("guest").map(String),
+    guests: formData
+      .getAll("guest")
+      .map((raw) => decodeGuest(String(raw)))
+      .filter((g) => g !== null),
     memberIds: formData.getAll("member").map(String),
   });
   if (!parsed.success) {
@@ -65,7 +74,7 @@ export async function createPlan(
     p_template_key: v.templateKey,
     p_starts_at: startsAt ?? undefined,
     p_all_day: allDay,
-    p_guest_names: uniqueNames(v.guestNames),
+    p_guests: uniqueGuests(v.guests),
     p_member_ids: [...new Set(v.memberIds)],
   });
   if (error || !planId) {
@@ -82,7 +91,8 @@ export async function createPlan(
   });
 
   revalidatePath("/");
-  redirect(`/plan/${planId}?nuevo=1`);
+  // replace: el botón Atrás no vuelve al formulario ya enviado.
+  redirect(`/plan/${planId}?nuevo=1`, RedirectType.replace);
 }
 
 export type RespondResult = { ok: true; event: string | null } | { ok: false; message: string };
@@ -204,4 +214,48 @@ export async function deletePlan(planId: string): Promise<PlanActionResult> {
   }
   revalidatePath("/");
   redirect("/?eliminado=1");
+}
+
+export type AddPeopleState = { status: "idle" } | { status: "error"; message: string };
+
+/** Añadir personas a un plan ya creado (quien organiza). */
+export async function addPeople(_prev: AddPeopleState, formData: FormData): Promise<AddPeopleState> {
+  const planId = String(formData.get("planId") ?? "");
+  const guests = uniqueGuests(
+    formData
+      .getAll("guest")
+      .map((raw) => decodeGuest(String(raw)))
+      .filter((g) => g !== null),
+  );
+  const parsedGuests = guestSchema.array().max(50).safeParse(guests);
+  const members = [...new Set(formData.getAll("member").map(String))];
+  if (!parsedGuests.success) return { status: "error", message: "Revisa los nombres." };
+  if (parsedGuests.data.length + members.length === 0) {
+    return { status: "error", message: "Elige o escribe al menos a una persona." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_participants", {
+    p_plan_id: planId,
+    p_guests: parsedGuests.data,
+    p_member_ids: members,
+  });
+  if (error) {
+    console.error("[plans] add_participants:", error);
+    return { status: "error", message: "No hemos podido añadirlos. Inténtalo otra vez." };
+  }
+  revalidatePath(`/plan/${planId}`);
+  redirect(`/plan/${planId}?invitar=1`, RedirectType.replace);
+}
+
+/** Quitar a alguien del plan (quien organiza). */
+export async function removeParticipant(planId: string, participantId: string): Promise<PlanActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_participant", { p_participant_id: participantId });
+  if (error) {
+    console.error("[plans] remove_participant:", error);
+    return { ok: false, message: "No hemos podido quitarle del plan." };
+  }
+  revalidatePath(`/plan/${planId}`);
+  return { ok: true };
 }
