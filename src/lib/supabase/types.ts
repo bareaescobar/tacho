@@ -309,6 +309,154 @@ export type Database = {
           },
         ]
       }
+      poll_options: {
+        Row: {
+          all_day: boolean
+          ends_at: string | null
+          id: string
+          label: string | null
+          place_id: string | null
+          poll_id: string
+          sort_order: number
+          starts_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          all_day?: boolean
+          ends_at?: string | null
+          id?: string
+          label?: string | null
+          place_id?: string | null
+          poll_id: string
+          sort_order?: number
+          starts_at?: string | null
+        }
+        Update: {
+          all_day?: boolean
+          ends_at?: string | null
+          id?: string
+          label?: string | null
+          place_id?: string | null
+          poll_id?: string
+          sort_order?: number
+          starts_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poll_options_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "plan_places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "poll_options_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      poll_votes: {
+        Row: {
+          answer: string
+          option_id: string
+          participant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer: string
+          option_id: string
+          participant_id: string
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          option_id?: string
+          participant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poll_votes_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "poll_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "poll_votes_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      polls: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_closed: boolean
+          kind: string
+          multi_choice: boolean
+          plan_id: string
+          question: string
+          winner_option_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_closed?: boolean
+          kind: string
+          multi_choice?: boolean
+          plan_id: string
+          question: string
+          winner_option_id?: string | null
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_closed?: boolean
+          kind?: string
+          multi_choice?: boolean
+          plan_id?: string
+          question?: string
+          winner_option_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "polls_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "polls_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "polls_winner_fk"
+            columns: ["winner_option_id"]
+            isOneToOne: false
+            referencedRelation: "poll_options"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -357,6 +505,7 @@ export type Database = {
         }
         Returns: number
       }
+      _refresh_plan_status: { Args: { p_plan_id: string }; Returns: undefined }
       _set_official_place: {
         Args: { p_actor: string; p_place_id: string }
         Returns: undefined
@@ -393,6 +542,10 @@ export type Database = {
         Args: { p_name?: string; p_participant_id?: string; p_token: string }
         Returns: string
       }
+      close_poll: {
+        Args: { p_option_id?: string; p_poll_id: string }
+        Returns: undefined
+      }
       create_plan: {
         Args: {
           p_all_day?: boolean
@@ -405,9 +558,19 @@ export type Database = {
         }
         Returns: string
       }
+      create_poll: {
+        Args: {
+          p_kind: string
+          p_options: Json
+          p_plan_id: string
+          p_question: string
+        }
+        Returns: string
+      }
       delete_key_info: { Args: { p_id: string }; Returns: undefined }
       delete_place: { Args: { p_place_id: string }; Returns: undefined }
       delete_plan: { Args: { p_plan_id: string }; Returns: undefined }
+      delete_poll: { Args: { p_poll_id: string }; Returns: undefined }
       get_invite: { Args: { p_token: string }; Returns: Json }
       get_invite_links: { Args: { p_plan_id: string }; Returns: Json }
       get_my_profile: {
@@ -431,6 +594,8 @@ export type Database = {
       }
       is_plan_member: { Args: { p_plan_id: string }; Returns: boolean }
       is_plan_organizer: { Args: { p_plan_id: string }; Returns: boolean }
+      option_plan_id: { Args: { p_option_id: string }; Returns: string }
+      poll_plan_id: { Args: { p_poll_id: string }; Returns: string }
       random_token: { Args: Record<PropertyKey, never>; Returns: string }
       remove_participant: {
         Args: { p_participant_id: string }
@@ -457,6 +622,10 @@ export type Database = {
           p_starts_at?: string
           p_title: string
         }
+        Returns: undefined
+      }
+      vote_poll: {
+        Args: { p_answer: string; p_option_id: string }
         Returns: undefined
       }
     }

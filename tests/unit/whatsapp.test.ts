@@ -79,3 +79,17 @@ describe("grupo de WhatsApp", () => {
     expect(extractWhatsAppGroupUrl("nada")).toBeNull();
   });
 });
+
+describe("avisos de votación", () => {
+  it("fecha fijada y a votar", () => {
+    expect(buildWhatsAppMessage("dateFixed", plan, { now, link: "L" }).split("\n")[0]).toBe(
+      "🎾 Fecha fijada · Pádel",
+    );
+    expect(
+      buildWhatsAppMessage("pollOpen", plan, {
+        link: "L",
+        poll: { question: "¿Qué día?", options: ["Sábado", "Domingo"] },
+      }),
+    ).toBe("🎾 ¡A votar! · Pádel\n🗳️ ¿Qué día?\n• Sábado\n• Domingo\n👉 Vota aquí: L");
+  });
+});

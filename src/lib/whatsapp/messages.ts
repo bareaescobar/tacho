@@ -21,13 +21,16 @@ export type MessagePlan = {
   whatsappGroupUrl?: string | null;
 };
 
-export type WhatsAppMessageType = "invite" | "placeChanged" | "timeChanged" | "reminder";
+export type WhatsAppMessageType =
+  "invite" | "placeChanged" | "timeChanged" | "reminder" | "dateFixed" | "pollOpen";
 
 export type MessageOptions = {
   /** Enlace para responder (personal `/i/…` o general `/p/…`). */
   link?: string | null;
   /** Nombre de la persona, para saludarla en un mensaje personal. */
   name?: string | null;
+  /** Para "pollOpen": la pregunta y las opciones ya en texto. */
+  poll?: { question: string; options: readonly string[] } | null;
   now?: Date;
 };
 
@@ -49,7 +52,7 @@ export function buildWhatsAppMessage(
   plan: MessagePlan,
   options: MessageOptions = {},
 ): string {
-  const { link, name, now } = options;
+  const { link, name, now, poll } = options;
   const lines: string[] = [];
   const hello = name ? `¡Hola, ${name}! ` : "";
 
@@ -70,6 +73,19 @@ export function buildWhatsAppMessage(
       lines.push(heading(plan, "Cambio de hora · "), whenLine(plan, now));
       if (plan.place) lines.push(placeLine(plan.place));
       if (link) lines.push(`👉 Toda la info: ${link}`);
+      break;
+    case "dateFixed":
+      lines.push(heading(plan, "Fecha fijada · "), whenLine(plan, now));
+      if (plan.place) lines.push(placeLine(plan.place));
+      if (link) lines.push(`👉 ¿Vas? Responde aquí: ${link}`);
+      break;
+    case "pollOpen":
+      lines.push(heading(plan, "¡A votar! · "));
+      if (poll) {
+        lines.push(`🗳️ ${poll.question}`);
+        for (const option of poll.options) lines.push(`• ${option}`);
+      }
+      if (link) lines.push(`👉 Vota aquí: ${link}`);
       break;
     case "reminder":
       lines.push(heading(plan, "Recordatorio · "), whenLine(plan, now));

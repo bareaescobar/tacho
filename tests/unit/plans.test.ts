@@ -219,6 +219,18 @@ describe("editar plan", () => {
       "Ana ha fijado la fecha: Sábado 12 dic · 21:00",
     );
     expect(describeEvent("plan_reactivated", "Ana", {}).tone).toBe("good");
+    expect(describeEvent("date_fixed", "Ana", { to: A }, now).tone).toBe("good");
+  });
+  it("historial de votaciones", () => {
+    expect(describeEvent("poll_created", "Ana", { kind: "date", question: "¿Qué día?" }).text).toBe(
+      "Ana ha abierto una votación de fecha: ¿Qué día?",
+    );
+    expect(describeEvent("poll_created", "Ana", { kind: "generic", question: "¿Pizza?" }).text).toBe(
+      "Ana ha abierto una votación: ¿Pizza?",
+    );
+    expect(
+      describeEvent("poll_closed", "Ana", { question: "¿Dónde cenamos?", winner: "Sushi" }).text,
+    ).toBe("Ana ha cerrado la votación «¿Dónde cenamos?»: Sushi");
   });
 });
 

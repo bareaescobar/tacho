@@ -78,9 +78,23 @@ export function describeEvent(
         text: toDate
           ? `${who} ha ${type === "date_fixed" ? "fijado la fecha" : "cambiado la fecha"}: ${when}`
           : `${who} ha quitado la fecha`,
-        tone: "alert",
+        tone: type === "date_fixed" && toDate ? "good" : "alert",
       };
     }
+    case "poll_created": {
+      const kind =
+        payload.kind === "date" ? " de fecha" : payload.kind === "place" ? " de sitio" : "";
+      const q = typeof payload.question === "string" ? `: ${payload.question}` : "";
+      return { text: `${who} ha abierto una votación${kind}${q}`, tone: "neutral" };
+    }
+    case "poll_closed":
+      return {
+        text:
+          typeof payload.winner === "string" && payload.winner
+            ? `${who} ha cerrado la votación «${String(payload.question ?? "")}»: ${payload.winner}`
+            : `${who} ha cerrado la votación «${String(payload.question ?? "")}»`,
+        tone: "neutral",
+      };
     default:
       return { text: `${who} ha actualizado el plan`, tone: "neutral" };
   }
