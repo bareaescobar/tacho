@@ -1,0 +1,106 @@
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
+
+import { formatPlanDate, inMadrid } from "@/lib/dates";
+import { mapLinks, type PlaceLike } from "@/lib/maps";
+import { phoneForWhatsApp } from "@/lib/profile/phone";
+
+/**
+ * Todos los mensajes que la app prepara para WhatsApp (PLAN.md §6.4).
+ * Siempre los envía una persona con un toque: aquí solo se redactan.
+ */
+
+export const WHATSAPP_GROUP_URL = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/;
+
+export type MessagePlan = {
+  title: string;
+  emoji?: string | null;
+  startsAt: string | null;
+  allDay: boolean;
+  place?: PlaceLike | null;
+  whatsappGroupUrl?: string | null;
+};
+
+export type WhatsAppMessageType = "invite" | "placeChanged" | "timeChanged" | "reminder";
+
+export type MessageOptions = {
+  /** Enlace para responder (personal `/i/…` o general `/p/…`). */
+  link?: string | null;
+  /** Nombre de la persona, para saludarla en un mensaje personal. */
+  name?: string | null;
+  now?: Date;
+};
+
+function heading(plan: MessagePlan, prefix: string): string {
+  return `${plan.emoji ?? "✨"} ${prefix}${plan.title}`;
+}
+
+function whenLine(plan: MessagePlan, now?: Date): string {
+  return `📅 ${formatPlanDate(plan.startsAt, { allDay: plan.allDay, now })}`;
+}
+
+function placeLine(place: PlaceLike): string {
+  const where = [place.name, place.address].filter(Boolean).join(", ");
+  return `📍 ${where} → ${mapLinks(place).google}`;
+}
+
+export function buildWhatsAppMessage(
+  type: WhatsAppMessageType,
+  plan: MessagePlan,
+  options: MessageOptions = {},
+): string {
+  const { link, name, now } = options;
+  const lines: string[] = [];
+  const hello = name ? `¡Hola, ${name}! ` : "";
+
+  switch (type) {
+    case "invite":
+      lines.push(heading(plan, `${hello}¡Plan! `), whenLine(plan, now));
+      if (plan.place) lines.push(placeLine(plan.place));
+      if (link) lines.push(`👉 ¿Te apuntas? Responde aquí: ${link}`);
+      if (plan.whatsappGroupUrl) lines.push(`💬 Grupo: ${plan.whatsappGroupUrl}`);
+      break;
+    case "placeChanged":
+      lines.push(heading(plan, "Cambio de sitio · "));
+      lines.push(plan.place ? placeLine(plan.place) : "📍 Sitio por decidir");
+      lines.push(whenLine(plan, now));
+      if (link) lines.push(`👉 Toda la info: ${link}`);
+      break;
+    case "timeChanged":
+      lines.push(heading(plan, "Cambio de hora · "), whenLine(plan, now));
+      if (plan.place) lines.push(placeLine(plan.place));
+      if (link) lines.push(`👉 Toda la info: ${link}`);
+      break;
+    case "reminder":
+      lines.push(heading(plan, "Recordatorio · "), whenLine(plan, now));
+      if (plan.place) lines.push(placeLine(plan.place));
+      if (link) lines.push(`👉 ¿Vas? Responde aquí: ${link}`);
+      break;
+  }
+  return lines.join("\n");
+}
+
+/** `https://wa.me/?text=` (elegir chat) o `https://wa.me/<tel>?text=` (una persona). */
+export function whatsappLink(text: string, phone?: string | null): string {
+  const to = phone ? phoneForWhatsApp(phone) : "";
+  return `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
+}
+
+/** Nombre sugerido para el grupo: "🎾 Pádel sáb 13". */
+export function suggestGroupName(plan: Pick<MessagePlan, "title" | "emoji" | "startsAt">): string {
+  const title = plan.title.length > 40 ? `${plan.title.slice(0, 39).trimEnd()}…` : plan.title;
+  const day = plan.startsAt
+    ? ` ${format(inMadrid(plan.startsAt), "EEE d", { locale: es }).replace(".", "")}`
+    : "";
+  return `${plan.emoji ? `${plan.emoji} ` : ""}${title}${day}`;
+}
+
+export function isWhatsAppGroupUrl(value: string | null | undefined): boolean {
+  return !!value && WHATSAPP_GROUP_URL.test(value.trim());
+}
+
+/** Se queda con el enlace de grupo aunque venga dentro de un texto pegado. */
+export function extractWhatsAppGroupUrl(value: string | null | undefined): string | null {
+  const match = value?.match(/https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+/);
+  return match ? match[0] : null;
+}
