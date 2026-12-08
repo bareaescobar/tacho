@@ -191,6 +191,19 @@ export async function getPlanDetail(planId: string): Promise<{
 export type KnownPerson = { id: string; name: string; avatarUrl: string | null };
 
 /** Personas con cuenta con las que ya he compartido planes (para "Quién"). */
+/** Invitados sin cuenta de mis planes (solo los que organizo), con teléfono. */
+export async function getPastGuests(): Promise<{ name: string; phone: string | null }[]> {
+  const { user } = await getSession();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_past_guests", { p_limit: 30 });
+  if (error) {
+    console.error("[plans] Invitados recordados:", error);
+    return [];
+  }
+  return Array.isArray(data) ? (data as { name: string; phone: string | null }[]) : [];
+}
+
 export async function getKnownPeople(limit = 24): Promise<KnownPerson[]> {
   const { user } = await getSession();
   if (!user) return [];

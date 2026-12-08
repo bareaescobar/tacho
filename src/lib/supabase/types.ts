@@ -1478,6 +1478,18 @@ export type Database = {
         }
         Returns: string
       }
+      edit_memory: {
+        Args: {
+          p_attended: string[]
+          p_new_guests?: Json
+          p_new_members?: string[]
+          p_place_address: string
+          p_place_name: string
+          p_plan_id: string
+          p_title: string
+        }
+        Returns: undefined
+      }
       finish_plan: { Args: { p_plan_id: string }; Returns: undefined }
       get_crew_invite: {
         Args: { p_token: string }
@@ -1512,6 +1524,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_past_guests: { Args: { p_limit?: number }; Returns: Json }
       is_crew_admin: { Args: { p_crew_id: string }; Returns: boolean }
       is_crew_member: { Args: { p_crew_id: string }; Returns: boolean }
       is_plan_member: { Args: { p_plan_id: string }; Returns: boolean }

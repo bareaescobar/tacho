@@ -22,7 +22,15 @@ function Save({ count }: { count: number }) {
   );
 }
 
-export function AddPeopleForm({ planId, known }: { planId: string; known: KnownPerson[] }) {
+export function AddPeopleForm({
+  planId,
+  known,
+  pastGuests = [],
+}: {
+  planId: string;
+  known: KnownPerson[];
+  pastGuests?: Guest[];
+}) {
   const [state, action] = useActionState<AddPeopleState, FormData>(addPeople, { status: "idle" });
   const [members, setMembers] = useState<string[]>([]);
   const [guests, setGuests] = useState<Guest[]>([]);
@@ -38,6 +46,7 @@ export function AddPeopleForm({ planId, known }: { planId: string; known: KnownP
       ))}
       <PeoplePicker
         known={known}
+        pastGuests={pastGuests}
         members={members}
         guests={guests}
         onChange={(next) => {

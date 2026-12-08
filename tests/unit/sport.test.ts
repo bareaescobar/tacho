@@ -49,7 +49,12 @@ describe("deporte", () => {
   });
 
   it("sube a los suplentes cuando se libera hueco", () => {
-    const people = [p("1", "going"), p("2", "not_going"), p("4", "going", true), p("3", "going", true)];
+    const people = [
+      p("1", "going"),
+      p("2", "not_going"),
+      p("4", "going", true),
+      p("3", "going", true),
+    ];
     expect(promotions(people, 2)).toEqual(["3"]);
     expect(promotions(people, 3)).toEqual(["3", "4"]);
     expect(promotions(people, 1)).toEqual([]);
@@ -87,9 +92,9 @@ describe("deporte: mensajes", () => {
     expect(text).toContain("🎾 ¡Falta uno! · Pádel");
     expect(text).toContain("Vamos 3/4");
     expect(text).toContain("https://x/p/abc");
-    expect(buildWhatsAppMessage("missing", plan, { missing: { count: 2, max: 4, playing: 2 } })).toContain(
-      "¡Faltan 2!",
-    );
+    expect(
+      buildWhatsAppMessage("missing", plan, { missing: { count: 2, max: 4, playing: 2 } }),
+    ).toContain("¡Faltan 2!");
   });
 
   it("historial", () => {
@@ -98,12 +103,25 @@ describe("deporte: mensajes", () => {
     expect(describeEvent("rsvp_changed", "Ana", { to: "going", substitute: true }).text).toContain(
       "de suplente",
     );
-    expect(describeEvent("plan_updated", "Ana", { capacity_to: 4 }).text).toBe("Ana ha puesto 4 plazas");
+    expect(describeEvent("plan_updated", "Ana", { capacity_to: 4 }).text).toBe(
+      "Ana ha puesto 4 plazas",
+    );
+    expect(describeEvent("plan_updated", "Ana", { memory: true, changes: ["title"] }).text).toBe(
+      "Ana ha corregido el recuerdo",
+    );
   });
 
   it("push: solo al suplente que entra", () => {
     const ctx: PushContext = {
-      plan: { id: "p", title: "Pádel", emoji: "🎾", status: "confirmed", starts_at: null, all_day: false, place: null },
+      plan: {
+        id: "p",
+        title: "Pádel",
+        emoji: "🎾",
+        status: "confirmed",
+        starts_at: null,
+        all_day: false,
+        place: null,
+      },
       participants: [
         { user_id: "a", name: "Ana", rsvp: "going", role: "organizer" },
         { user_id: "e", name: "Eva", rsvp: "going", role: "guest" },

@@ -73,13 +73,15 @@ export function describeEvent(
     case "plan_updated":
       return {
         text:
-          typeof payload.to === "string"
-            ? `${who} ha cambiado el título a «${payload.to}»`
-            : "capacity_to" in payload
-              ? payload.capacity_to
-                ? `${who} ha puesto ${String(payload.capacity_to)} plazas`
-                : `${who} ha quitado el límite de plazas`
-              : `${who} ha editado el plan`,
+          payload.memory === true
+            ? `${who} ha corregido el recuerdo`
+            : typeof payload.to === "string"
+              ? `${who} ha cambiado el título a «${payload.to}»`
+              : "capacity_to" in payload
+                ? payload.capacity_to
+                  ? `${who} ha puesto ${String(payload.capacity_to)} plazas`
+                  : `${who} ha quitado el límite de plazas`
+                : `${who} ha editado el plan`,
         tone: "neutral",
       };
     case "date_fixed":

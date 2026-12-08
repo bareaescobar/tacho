@@ -9,7 +9,7 @@ import { parseDay } from "@/lib/calendar";
 import { madridDateKey } from "@/lib/dates";
 import { CREATE_MODE_COOKIE, toCreateMode } from "@/lib/preferences/cookies";
 import { getMyCrews } from "@/server/crews";
-import { getKnownPeople } from "@/server/plans";
+import { getKnownPeople, getPastGuests } from "@/server/plans";
 import { sayLine } from "@/server/voice";
 
 export const metadata: Metadata = { title: "Nuevo plan" };
@@ -23,7 +23,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
   const saved = toCreateMode((await cookies()).get(CREATE_MODE_COOKIE)?.value);
   const mode = modo === "rapido" ? "quick" : modo === "tacho" ? "wizard" : saved;
 
-  const [known, myCrews, what, title, when, time, who, ready] = await Promise.all([
+  const [known, myCrews, what, title, when, time, who, ready, pastGuests] = await Promise.all([
     getKnownPeople(),
     getMyCrews(),
     sayLine("wizardWhat"),
@@ -32,6 +32,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
     sayLine("wizardTime"),
     sayLine("wizardWho"),
     sayLine("wizardReady"),
+    getPastGuests(),
   ]);
   const today = madridDateKey(new Date());
   const asked = parseDay(fecha);
@@ -70,6 +71,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
             initialCrewId={initialCrewId}
             initialMemberId={initialMemberId}
             initialDate={initialDate}
+            pastGuests={pastGuests}
           />
         ) : (
           <CreateWizard
@@ -79,6 +81,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
             initialCrewId={initialCrewId}
             initialMemberId={initialMemberId}
             initialDate={initialDate}
+            pastGuests={pastGuests}
             lines={{ what, title, when, time, who, ready }}
           />
         )}

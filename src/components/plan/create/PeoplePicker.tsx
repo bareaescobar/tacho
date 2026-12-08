@@ -8,7 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { applyCrew, removeCrew } from "@/lib/crews";
-import { uniqueGuests, type Guest } from "@/lib/plans/names";
+import {
+  hasGuest,
+  nameKey,
+  pastGuestSuggestions,
+  uniqueGuests,
+  type Guest,
+} from "@/lib/plans/names";
 import { cn } from "@/lib/utils";
 import type { KnownPerson } from "@/server/plans";
 
@@ -23,6 +29,7 @@ export function PeoplePicker({
   members,
   guests,
   crewId = null,
+  pastGuests = [],
   onChange,
 }: {
   known: KnownPerson[];
@@ -30,9 +37,25 @@ export function PeoplePicker({
   members: string[];
   guests: Guest[];
   crewId?: string | null;
+  /** Invitados sin cuenta de otros planes míos, para elegirlos de un toque. */
+  pastGuests?: Guest[];
   onChange: (next: { members: string[]; guests: Guest[]; crewId: string | null }) => void;
 }) {
   const [name, setName] = useState("");
+  const suggestions = pastGuestSuggestions(
+    pastGuests,
+    known.map((k) => k.name),
+  );
+
+  function togglePastGuest(g: Guest) {
+    onChange({
+      members,
+      crewId,
+      guests: hasGuest(guests, g.name)
+        ? guests.filter((x) => nameKey(x.name) !== nameKey(g.name))
+        : uniqueGuests([...guests, g]),
+    });
+  }
 
   function toggleMember(id: string) {
     onChange({
@@ -120,6 +143,39 @@ export function PeoplePicker({
               );
             })}
           </ul>
+        </div>
+      ) : null}
+
+      {suggestions.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold">Invitados de otros planes</p>
+          <ul className="flex flex-wrap gap-2">
+            {suggestions.map((g) => {
+              const selected = hasGuest(guests, g.name);
+              return (
+                <li key={g.name}>
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => togglePastGuest(g)}
+                    className={cn(
+                      "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1 text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                      selected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-dashed bg-card hover:bg-secondary",
+                    )}
+                  >
+                    {g.phone ? <Phone className="size-3.5" aria-label="con teléfono" /> : null}
+                    {g.name}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-xs text-muted-foreground">
+            Aún no tienen cuenta. Cuando abran su enlace y respondan, pasarán a «Con quien ya has
+            quedado».
+          </p>
         </div>
       ) : null}
 

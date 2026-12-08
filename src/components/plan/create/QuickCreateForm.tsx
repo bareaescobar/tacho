@@ -14,6 +14,7 @@ import { Chip } from "./Chip";
 import { draftWithCrew, type PlanDraft } from "./draft";
 import { HiddenFields } from "./HiddenFields";
 import { PeoplePicker, type CrewOption } from "./PeoplePicker";
+import type { Guest } from "@/lib/plans/names";
 import { ActionBar } from "@/components/layout/ActionBar";
 
 import { CreateSubmit } from "./SubmitButton";
@@ -26,6 +27,7 @@ export function QuickCreateForm({
   crews = [],
   initialCrewId,
   initialDate,
+  pastGuests = [],
   initialMemberId,
 }: {
   known: KnownPerson[];
@@ -33,6 +35,7 @@ export function QuickCreateForm({
   crews?: CrewOption[];
   initialCrewId?: string;
   initialDate?: string;
+  pastGuests?: Guest[];
   initialMemberId?: string;
 }) {
   const [draft, setDraft] = useState<PlanDraft>(() =>
@@ -114,6 +117,7 @@ export function QuickCreateForm({
         <p className="text-sm font-semibold">Quién</p>
         <PeoplePicker
           known={known}
+          pastGuests={pastGuests}
           crews={crews}
           crewId={draft.crewId}
           members={draft.members}

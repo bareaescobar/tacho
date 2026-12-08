@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 
 import { TachoSays } from "@/components/tacho/TachoSays";
 import type { TachoPose } from "@/components/tacho/poses";
+import type { Guest } from "@/lib/plans/names";
 import { ActionBar } from "@/components/layout/ActionBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,6 +52,7 @@ export function CreateWizard({
   crews = [],
   initialCrewId,
   initialDate,
+  pastGuests = [],
   initialMemberId,
 }: {
   known: KnownPerson[];
@@ -59,6 +61,7 @@ export function CreateWizard({
   crews?: CrewOption[];
   initialCrewId?: string;
   initialDate?: string;
+  pastGuests?: Guest[];
   initialMemberId?: string;
 }) {
   const [draft, setDraft] = useState<PlanDraft>(() =>
@@ -184,6 +187,7 @@ export function CreateWizard({
             ) : null}
             <PeoplePicker
               known={known}
+              pastGuests={pastGuests}
               crews={crews}
               crewId={draft.crewId}
               members={draft.members}

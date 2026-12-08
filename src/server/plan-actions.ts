@@ -339,3 +339,61 @@ export async function setPlanCapacity(
   revalidatePath(`/plan/${planId}`);
   return { ok: true };
 }
+
+export type EditMemoryState = { status: "idle" } | { status: "error"; message: string };
+
+const MEMORY_ERRORS: Record<string, string> = {
+  invalid_title: "El título tiene que tener entre 1 y 80 caracteres.",
+  plan_not_done: "Este plan aún no ha terminado: edítalo desde «Editar».",
+  not_organizer: "Solo quien organiza puede corregir el recuerdo.",
+};
+
+/** Corregir un plan terminado desde el diario: título, sitio y quién fue. */
+export async function editMemory(
+  _prev: EditMemoryState,
+  formData: FormData,
+): Promise<EditMemoryState> {
+  const planId = String(formData.get("planId") ?? "");
+  const title = String(formData.get("title") ?? "")
+    .trim()
+    .replace(/\s+/g, " ");
+  if (!title || title.length > 80) {
+    return { status: "error", message: MEMORY_ERRORS.invalid_title };
+  }
+  const placeName = String(formData.get("placeName") ?? "").slice(0, 120);
+  const placeAddress = String(formData.get("placeAddress") ?? "").slice(0, 300);
+  const attended = [...new Set(formData.getAll("attended").map(String))];
+  const members = [...new Set(formData.getAll("member").map(String))];
+  const guests = uniqueGuests(
+    formData
+      .getAll("guest")
+      .map((raw) => decodeGuest(String(raw)))
+      .filter((g) => g !== null),
+  );
+  const parsedGuests = guestSchema.array().max(50).safeParse(guests);
+  if (!parsedGuests.success) return { status: "error", message: "Revisa los nombres." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("edit_memory", {
+    p_plan_id: planId,
+    p_title: title,
+    p_place_name: placeName,
+    p_place_address: placeAddress,
+    p_attended: attended,
+    p_new_guests: parsedGuests.data,
+    p_new_members: members,
+  });
+  if (error) {
+    console.error("[plans] edit_memory:", error);
+    const known = Object.keys(MEMORY_ERRORS).find((k) => error.message?.includes(k));
+    return {
+      status: "error",
+      message: known
+        ? MEMORY_ERRORS[known]
+        : "No hemos podido guardar los cambios. Inténtalo otra vez.",
+    };
+  }
+  revalidatePath(`/plan/${planId}`);
+  revalidatePath("/diario");
+  redirect(withFlash(`/plan/${planId}`, "recuerdo"));
+}

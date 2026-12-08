@@ -319,3 +319,21 @@ describe("historial: gastos", () => {
     );
   });
 });
+
+describe("invitados recordados", () => {
+  it("sugiere invitados de otros planes sin repetir ni duplicar cuentas", async () => {
+    const { pastGuestSuggestions, hasGuest } = await import("@/lib/plans/names");
+    const past = [
+      { name: "Ana", phone: null },
+      { name: "ana ", phone: "+34600111222" },
+      { name: "Luis", phone: null },
+      { name: "Pepe", phone: null },
+    ];
+    expect(pastGuestSuggestions(past, ["Pepe"])).toEqual([
+      { name: "Ana", phone: "+34600111222" },
+      { name: "Luis", phone: null },
+    ]);
+    expect(hasGuest([{ name: "Álvaro", phone: null }], "alvaro")).toBe(true);
+    expect(hasGuest([], "Ana")).toBe(false);
+  });
+});

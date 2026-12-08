@@ -17,6 +17,34 @@ export function uniqueNames(names: readonly string[]): string[] {
 
 export type Guest = { name: string; phone: string | null };
 
+/** Clave para comparar nombres sin tildes ni mayúsculas. */
+export function nameKey(name: string): string {
+  return name
+    .trim()
+    .replace(/\s+/g, " ")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLocaleLowerCase("es-ES");
+}
+
+/**
+ * Invitados de otros planes que ofrecer como atajo: sin repetir y sin los que
+ * ya tienen cuenta con ese mismo nombre (esos salen como "con quien has quedado").
+ */
+export function pastGuestSuggestions(
+  past: readonly Guest[],
+  knownNames: readonly string[],
+): Guest[] {
+  const known = new Set(knownNames.map(nameKey));
+  return uniqueGuests(past).filter((g) => !known.has(nameKey(g.name)));
+}
+
+/** ¿Este invitado ya está en la lista? */
+export function hasGuest(guests: readonly Guest[], name: string): boolean {
+  const key = nameKey(name);
+  return guests.some((g) => nameKey(g.name) === key);
+}
+
 /** Quita invitados repetidos por nombre; si uno repetido trae teléfono, se conserva. */
 export function uniqueGuests(guests: readonly Guest[]): Guest[] {
   const byKey = new Map<string, Guest>();
