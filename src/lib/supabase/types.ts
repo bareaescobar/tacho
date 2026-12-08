@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      notification_prefs: {
+        Row: {
+          after_plan: boolean
+          changes: boolean
+          drops: boolean
+          invites: boolean
+          reminders: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          after_plan?: boolean
+          changes?: boolean
+          drops?: boolean
+          invites?: boolean
+          reminders?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          after_plan?: boolean
+          changes?: boolean
+          drops?: boolean
+          invites?: boolean
+          reminders?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_prefs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plan_events: {
         Row: {
           actor_id: string | null
@@ -491,6 +530,75 @@ export type Database = {
         }
         Relationships: []
       }
+      push_reminders_sent: {
+        Row: {
+          kind: string
+          plan_id: string
+          sent_at: string
+          starts_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          plan_id: string
+          sent_at?: string
+          starts_at: string
+        }
+        Update: {
+          kind?: string
+          plan_id?: string
+          sent_at?: string
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_reminders_sent_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -505,6 +613,8 @@ export type Database = {
         }
         Returns: number
       }
+      _push_notify: { Args: { p_body: Json }; Returns: undefined }
+      _push_secret_ok: { Args: { p_secret: string }; Returns: boolean }
       _refresh_plan_status: { Args: { p_plan_id: string }; Returns: undefined }
       _set_official_place: {
         Args: { p_actor: string; p_place_id: string }
@@ -571,6 +681,10 @@ export type Database = {
       delete_place: { Args: { p_place_id: string }; Returns: undefined }
       delete_plan: { Args: { p_plan_id: string }; Returns: undefined }
       delete_poll: { Args: { p_poll_id: string }; Returns: undefined }
+      delete_push_subscription: {
+        Args: { p_endpoint: string }
+        Returns: undefined
+      }
       get_invite: { Args: { p_token: string }; Returns: Json }
       get_invite_links: { Args: { p_plan_id: string }; Returns: Json }
       get_my_profile: {
@@ -596,6 +710,15 @@ export type Database = {
       is_plan_organizer: { Args: { p_plan_id: string }; Returns: boolean }
       option_plan_id: { Args: { p_option_id: string }; Returns: string }
       poll_plan_id: { Args: { p_poll_id: string }; Returns: string }
+      push_dispatch_context: {
+        Args: { p_plan_id: string; p_secret: string }
+        Returns: Json
+      }
+      push_due_reminders: { Args: Record<PropertyKey, never>; Returns: number }
+      push_forget_endpoints: {
+        Args: { p_endpoints: string[]; p_secret: string }
+        Returns: undefined
+      }
       random_token: { Args: Record<PropertyKey, never>; Returns: string }
       remove_participant: {
         Args: { p_participant_id: string }
@@ -604,6 +727,24 @@ export type Database = {
       respond_to_plan: {
         Args: { p_note?: string; p_plan_id: string; p_rsvp: string }
         Returns: string
+      }
+      save_push_subscription: {
+        Args: {
+          p_auth: string
+          p_endpoint: string
+          p_p256dh: string
+          p_user_agent?: string
+        }
+        Returns: undefined
+      }
+      set_notification_prefs: {
+        Args: {
+          p_changes: boolean
+          p_drops: boolean
+          p_invites: boolean
+          p_reminders: boolean
+        }
+        Returns: undefined
       }
       set_official_place: { Args: { p_place_id: string }; Returns: undefined }
       set_plan_cancelled: {
