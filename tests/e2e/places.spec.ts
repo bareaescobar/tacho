@@ -16,8 +16,9 @@ test("lugares, info clave y resumen del plan", async ({ page, context, browserNa
   // Sin sitio todavía → añadir pegando un enlace de Google Maps.
   await expect(page.getByText("Todavía no hay sitio.")).toBeVisible();
   await page.getByRole("link", { name: "Añadir lugar" }).click();
+  await page.getByText("¿Lo tienes en Google Maps? Pega el enlace").click();
   await page
-    .getByLabel(/Pega un enlace/)
+    .getByLabel("Enlace de Google Maps o Apple Maps")
     .fill(
       "https://www.google.com/maps/place/Club+Triana,+Calle+Betis+1,+Sevilla/@37.38,-6.0,17z/data=!3m1!4b1!8m2!3d37.3826!4d-5.9963",
     );
@@ -90,4 +91,44 @@ test("lugares, info clave y resumen del plan", async ({ page, context, browserNa
   await page.getByRole("button", { name: "Eliminar plan" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar" }).click();
   await expect(page).toHaveURL(/eliminado=1/);
+});
+
+test("buscar un sitio rellena nombre, dirección y coordenadas", async ({ page }) => {
+  await page.route("https://photon.komoot.io/api/**", (route) =>
+    route.fulfill({
+      json: {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            geometry: { type: "Point", coordinates: [-5.9963, 37.3826] },
+            properties: {
+              osm_type: "N",
+              osm_id: 1,
+              name: "Bodeguita Triana",
+              street: "Calle Pureza",
+              housenumber: "12",
+              city: "Sevilla",
+            },
+          },
+        ],
+      },
+    }),
+  );
+  const title = `Cañas e2e ${uid()}`;
+  await page.goto("/nuevo?modo=rapido");
+  await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Crear plan" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await page.getByRole("link", { name: "Añadir lugar" }).click();
+  await page.getByRole("combobox").fill("bodeguita");
+  await page.getByRole("option", { name: /Bodeguita Triana/ }).click();
+  await expect(page.getByLabel("Nombre")).toHaveValue("Bodeguita Triana");
+  await expect(page.getByLabel(/Dirección/)).toHaveValue(/Calle Pureza 12/);
+  await page.getByRole("button", { name: "Guardar lugar" }).click();
+  const official = page.getByRole("region", { name: "Lugar oficial" });
+  await expect(official.getByRole("link", { name: "Waze" })).toHaveAttribute(
+    "href",
+    /ll=37\.3826%2C-5\.9963/,
+  );
 });

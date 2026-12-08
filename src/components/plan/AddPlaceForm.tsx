@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Link2, Loader2 } from "lucide-react";
+import { Check, ChevronDown, Link2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -13,6 +13,7 @@ import { PLACE_KIND_LABEL, PLACE_KINDS, type PlaceKind } from "@/lib/plans/place
 import { addPlace, type FormState } from "@/server/place-actions";
 
 import { Chip } from "./create/Chip";
+import { PlaceSearch } from "./PlaceSearch";
 
 function Save({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -77,29 +78,47 @@ export function AddPlaceForm({
         </>
       ) : null}
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="place-link">
+      <PlaceSearch
+        onSelect={(found) => {
+          setName(found.name);
+          setAddress(found.address ?? "");
+          setCoords({ lat: found.lat, lng: found.lng });
+          setMapsUrl("");
+          setLinkNote(null);
+        }}
+      />
+
+      <details className="group rounded-2xl border bg-card px-4 py-2" open={mapsUrl !== ""}>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold">
           <Link2 className="size-4" aria-hidden />
-          Pega un enlace de Google Maps o Apple Maps
-          <span className="font-normal text-muted-foreground">(opcional)</span>
-        </Label>
-        <Input
-          id="place-link"
-          name="mapsUrl"
-          type="url"
-          inputMode="url"
-          autoComplete="off"
-          placeholder="https://maps.app.goo.gl/…"
-          value={mapsUrl}
-          onChange={(e) => onLink(e.target.value)}
-        />
-        {linkNote ? (
-          <p className="flex items-center gap-1.5 text-sm text-muted-foreground" role="status">
-            <Check className="size-4 text-going" aria-hidden />
-            {linkNote}
-          </p>
-        ) : null}
-      </div>
+          ¿Lo tienes en Google Maps? Pega el enlace
+          <ChevronDown
+            className="ml-auto size-4 transition-transform group-open:rotate-180"
+            aria-hidden
+          />
+        </summary>
+        <div className="flex flex-col gap-2 pb-2">
+          <Label htmlFor="place-link" className="sr-only">
+            Enlace de Google Maps o Apple Maps
+          </Label>
+          <Input
+            id="place-link"
+            name="mapsUrl"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            placeholder="https://maps.app.goo.gl/…"
+            value={mapsUrl}
+            onChange={(e) => onLink(e.target.value)}
+          />
+          {linkNote ? (
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground" role="status">
+              <Check className="size-4 text-going" aria-hidden />
+              {linkNote}
+            </p>
+          ) : null}
+        </div>
+      </details>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="place-name">Nombre</Label>

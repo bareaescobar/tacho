@@ -24,3 +24,9 @@ export const BRAND_COLORS = {
 } as const;
 
 export const APP_CREDITS = { madeBy: "Edu" } as const;
+
+/**
+ * Centro para priorizar resultados al buscar sitios (Sevilla). Solo ordena
+ * por cercanía: se encuentran sitios de cualquier lugar.
+ */
+export const MAP_SEARCH_BIAS = { lat: 37.389, lng: -5.984 } as const;
