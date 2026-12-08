@@ -35,6 +35,14 @@ test("lugares, info clave y resumen del plan", async ({ page, context, browserNa
   );
   await expect(official.getByText(/^Cambiado/)).toHaveCount(0);
 
+  // Mini mapa con teselas de OpenStreetMap, sin APIs de pago.
+  await expect(official.getByRole("link", { name: "Ver Club Triana en el mapa" })).toBeVisible();
+  await expect(official.getByTestId("mini-map").locator("div").first()).toHaveAttribute(
+    "style",
+    /tile\.openstreetmap\.org\/16\//,
+  );
+  await expect(official.getByRole("link", { name: "© OpenStreetMap" })).toBeVisible();
+
   // Segundo sitio escrito a mano, sin hacerlo oficial; luego se hace oficial.
   await page.getByRole("link", { name: "Añadir otro sitio" }).click();
   await page.getByLabel("Nombre").fill("Bar Manolo");

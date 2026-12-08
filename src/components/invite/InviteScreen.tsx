@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { MiniMap } from "@/components/plan/MiniMap";
 import { KeyInfoIcon } from "@/components/plan/KeyInfoIcon";
 import { PlanStatusBadge } from "@/components/plan/PlanStatusBadge";
 import { Tacho } from "@/components/tacho/Tacho";
@@ -129,6 +130,9 @@ export async function InviteScreen({ token, path }: { token: string; path: strin
                 {place.notes ? <p className="text-sm">{place.notes}</p> : null}
               </div>
             </div>
+            {place.lat !== null && place.lng !== null && links ? (
+              <MiniMap lat={place.lat} lng={place.lng} name={place.name} href={links.google} />
+            ) : null}
             <div className="grid grid-cols-3 gap-2">
               <Button asChild variant="outline" size="sm">
                 <a href={links.google} target="_blank" rel="noopener noreferrer">

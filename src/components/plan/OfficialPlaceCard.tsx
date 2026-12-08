@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { CopyButton } from "@/components/CopyButton";
 import { Badge } from "@/components/ui/badge";
+import { MiniMap } from "@/components/plan/MiniMap";
 import { Button } from "@/components/ui/button";
 import { mapLinks, placeQuery } from "@/lib/maps";
 import { PLACE_KIND_LABEL, type PlaceKind } from "@/lib/plans/place-schema";
@@ -73,6 +74,10 @@ export function OfficialPlaceCard({
           {place.notes ? <p className="text-sm">{place.notes}</p> : null}
         </div>
       </div>
+
+      {place.lat !== null && place.lng !== null ? (
+        <MiniMap lat={place.lat} lng={place.lng} name={place.name} href={links.google} />
+      ) : null}
 
       <div className="grid grid-cols-2 gap-2 2xl:grid-cols-4">
         <Button asChild variant="outline">
