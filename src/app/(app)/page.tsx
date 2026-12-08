@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PlanCard } from "@/components/plan/PlanCard";
+import { PushNudge } from "@/components/push/PushNudge";
 import { TachoSays } from "@/components/tacho/TachoSays";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,11 +12,12 @@ import { sayLine } from "@/server/voice";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const { eliminado } = await searchParams;
-  const [{ upcoming, pending }, emptyText, noPending, deletedLine] = await Promise.all([
+  const [{ upcoming, pending }, emptyText, noPending, deletedLine, nudgeLine] = await Promise.all([
     getHomePlans(),
     sayLine("emptyHome"),
     sayLine("emptyPending"),
     sayLine("planDeleted"),
+    sayLine("pushNudge"),
   ]);
 
   return (
@@ -37,6 +39,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <p role="status" className="mb-4 rounded-2xl border bg-card px-4 py-3 text-sm font-medium">
           {deletedLine}
         </p>
+      ) : null}
+      {upcoming.length > 0 ? (
+        <div className="mb-4">
+          <PushNudge line={nudgeLine} />
+        </div>
       ) : null}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
         <section aria-labelledby="proximos" className="order-2 flex flex-col gap-3 md:order-1">

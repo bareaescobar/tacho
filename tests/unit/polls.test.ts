@@ -37,14 +37,19 @@ describe("recuento", () => {
   });
 
   it("sin votos a favor no hay mejor", () => {
-    expect(bestOptionIds([{ id: "a", answers: ["no"] }, { id: "b", answers: [] }])).toEqual([]);
+    expect(
+      bestOptionIds([
+        { id: "a", answers: ["no"] },
+        { id: "b", answers: [] },
+      ]),
+    ).toEqual([]);
   });
 
   it("etiqueta de fecha en formato humano", () => {
     const now = new Date("2026-12-08T10:00:00Z");
-    expect(optionLabel({ label: null, starts_at: "2026-12-12T09:00:00Z", all_day: false }, now)).toBe(
-      "Sábado 12 dic · 10:00",
-    );
+    expect(
+      optionLabel({ label: null, starts_at: "2026-12-12T09:00:00Z", all_day: false }, now),
+    ).toBe("Sábado 12 dic · 10:00");
     expect(optionLabel({ label: "Playa", starts_at: null, all_day: false })).toBe("Playa");
   });
 });
@@ -91,9 +96,10 @@ describe("createPollSchema", () => {
   it("sitios: ids sin repetir", () => {
     const a = "6f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f";
     const b = "7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f";
-    expect(
-      createPollSchema.parse({ kind: "place", places: [a, b, a] }).options,
-    ).toEqual([{ place_id: a }, { place_id: b }]);
+    expect(createPollSchema.parse({ kind: "place", places: [a, b, a] }).options).toEqual([
+      { place_id: a },
+      { place_id: b },
+    ]);
     expect(createPollSchema.safeParse({ kind: "place", places: [a, a] }).success).toBe(false);
   });
 

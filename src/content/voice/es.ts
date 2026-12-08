@@ -387,6 +387,19 @@ export const voice = {
       "Invita a la gente: cada uno responde con su enlace.",
     ],
   },
+  // ---- H6 · Avisos ----
+  pushNudge: {
+    arte: [
+      "¿Te aviso si alguien se cae del plan? Que luego no te pille de sorpresa.",
+      "Activa los avisos y te chivo los cambios de sitio, quillo.",
+      "Yo te aviso de todo: caídas, cambios y recordatorios. ¿Hace?",
+    ],
+    normal: [
+      "Activa los avisos para enterarte de caídas y cambios.",
+      "Recibe avisos de cambios y recordatorios de tus planes.",
+      "Con los avisos activados no te pierdes ningún cambio.",
+    ],
+  },
 } as const satisfies Record<string, VoiceLine>;
 
 export type VoiceKey = keyof typeof voice;

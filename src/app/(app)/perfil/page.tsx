@@ -4,12 +4,14 @@ import { Heart, LogOut } from "lucide-react";
 import { GuestUpgrade } from "@/components/auth/GuestUpgrade";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ProfileForm } from "@/components/profile/ProfileForm";
+import { NotificationsCard } from "@/components/push/NotificationsCard";
 import { SaleroSelector, ThemeSelector } from "@/components/profile/PreferencesPanel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_CREDITS } from "@/config/app";
 import { requireOnboardedProfile } from "@/server/auth";
 import { signOut } from "@/server/auth-actions";
+import { getNotificationPrefs } from "@/server/push";
 import { sayLine } from "@/server/voice";
 
 export const metadata: Metadata = { title: "Perfil" };
@@ -17,11 +19,12 @@ export const metadata: Metadata = { title: "Perfil" };
 export default async function ProfilePage({ searchParams }: PageProps<"/perfil">) {
   const { user, profile } = await requireOnboardedProfile();
   const params = await searchParams;
-  const [savedLine, guestLine, sentLine, errorLine] = await Promise.all([
+  const [savedLine, guestLine, sentLine, errorLine, prefs] = await Promise.all([
     sayLine("profileSaved"),
     sayLine("guestUpgrade"),
     sayLine("magicLinkSent"),
     sayLine("loginError"),
+    getNotificationPrefs(),
   ]);
 
   return (
@@ -64,6 +67,18 @@ export default async function ProfilePage({ searchParams }: PageProps<"/perfil">
                 avatarUrl: profile.avatar_url,
               }}
             />
+          </CardContent>
+        </Card>
+
+        <Card id="avisos" className="scroll-mt-24">
+          <CardHeader>
+            <CardTitle>Avisos</CardTitle>
+            <CardDescription>
+              Te avisamos si alguien se cae, si cambia el sitio o la hora y antes de cada plan.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <NotificationsCard prefs={prefs} />
           </CardContent>
         </Card>
 

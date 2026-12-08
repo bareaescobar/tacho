@@ -225,9 +225,9 @@ describe("editar plan", () => {
     expect(describeEvent("poll_created", "Ana", { kind: "date", question: "¿Qué día?" }).text).toBe(
       "Ana ha abierto una votación de fecha: ¿Qué día?",
     );
-    expect(describeEvent("poll_created", "Ana", { kind: "generic", question: "¿Pizza?" }).text).toBe(
-      "Ana ha abierto una votación: ¿Pizza?",
-    );
+    expect(
+      describeEvent("poll_created", "Ana", { kind: "generic", question: "¿Pizza?" }).text,
+    ).toBe("Ana ha abierto una votación: ¿Pizza?");
     expect(
       describeEvent("poll_closed", "Ana", { question: "¿Dónde cenamos?", winner: "Sushi" }).text,
     ).toBe("Ana ha cerrado la votación «¿Dónde cenamos?»: Sushi");

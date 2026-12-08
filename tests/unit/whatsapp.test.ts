@@ -73,9 +73,9 @@ describe("grupo de WhatsApp", () => {
     expect(isWhatsAppGroupUrl("https://chat.whatsapp.com/AbC123")).toBe(true);
     expect(isWhatsAppGroupUrl("https://chat.whatsapp.com/")).toBe(false);
     expect(isWhatsAppGroupUrl("http://evil.com/chat.whatsapp.com/x")).toBe(false);
-    expect(
-      extractWhatsAppGroupUrl("Únete a mi grupo: https://chat.whatsapp.com/Zx9 ¡ven!"),
-    ).toBe("https://chat.whatsapp.com/Zx9");
+    expect(extractWhatsAppGroupUrl("Únete a mi grupo: https://chat.whatsapp.com/Zx9 ¡ven!")).toBe(
+      "https://chat.whatsapp.com/Zx9",
+    );
     expect(extractWhatsAppGroupUrl("nada")).toBeNull();
   });
 });
