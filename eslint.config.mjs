@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    "supabase/functions/*/.dist/**",
     "src/lib/supabase/types.ts",
   ]),
 ]);
