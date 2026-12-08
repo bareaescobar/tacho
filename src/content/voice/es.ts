@@ -18,7 +18,7 @@ export const voice = {
   welcomeIntro: {
     arte: [
       "¡Ey! Soy Tacho, de Triana de toda la vida. Yo me encargo de que no se os escape ni un plan.",
-      "¡Quillo, qué alegría verte! Soy Tacho y aquí montamos los planes sin volvernos locos.",
+      "¡{Compa}, qué alegría verte! Soy Tacho y aquí montamos los planes sin volvernos locos.",
       "Soy Tacho, de Triana. Tú dime cuándo y dónde, que del resto me encargo yo.",
     ],
     normal: [
@@ -43,7 +43,7 @@ export const voice = {
 
   emptyHome: {
     arte: [
-      "Aquí no hay ni un plan, quillo… ¿Una cervecita esta semana? 🍻",
+      "Aquí no hay ni un plan, {compa}… ¿Una cervecita esta semana? 🍻",
       "Ojú, qué tranquilo está esto. ¿Liamos a alguien para un café? ☕",
       "Ni un plan a la vista… ¡con lo bien que se está en una terraza! 🌞",
       "Esto está más parado que el Guadalquivir en agosto. ¿Montamos algo? 🙌",
@@ -59,7 +59,7 @@ export const voice = {
     arte: [
       "Tu diario está en blanco, pero ya verás qué pronto se llena de recuerdos. 📸",
       "Aquí irán tus planes pasados. De momento, ¡a hacer historia! ✨",
-      "Ni un recuerdo todavía, quillo. Eso lo arreglamos este finde. 😉",
+      "Ni un recuerdo todavía, {compa}. Eso lo arreglamos este finde. 😉",
     ],
     normal: [
       "Aquí aparecerán tus planes pasados, con fotos y valoraciones. 📸",
@@ -71,7 +71,7 @@ export const voice = {
   emptyPeople: {
     arte: [
       "Aquí irá tu gente: los del pádel, los del pueblo, los de siempre. 🫂",
-      "¿Y tu cuadrilla, quillo? Pronto la tendrás aquí bien apañá. 🫂",
+      "¿Y tu cuadrilla, {compa}? Pronto la tendrás aquí bien apañá. 🫂",
       "Con lo que a mí me gusta la gente… ¡esto se va a llenar en nada! 🙌",
     ],
     normal: [
@@ -83,7 +83,7 @@ export const voice = {
 
   comingSoon: {
     arte: [
-      "Esto lo estoy preparando con mucho mimo. ¡Prontito, quillo!",
+      "Esto lo estoy preparando con mucho mimo. ¡Prontito, {compa}!",
       "Ojú, aquí todavía estoy pintando las paredes. ¡Ya mismo está!",
       "Un poquito de paciencia, que esto va a quedar de lujo. ✨",
     ],
@@ -97,7 +97,7 @@ export const voice = {
   offline: {
     arte: [
       "Ojú, te has quedado sin cobertura. En cuanto vuelva, seguimos.",
-      "Sin conexión, quillo… Esto pasa hasta en los mejores barrios.",
+      "Sin conexión, {compa}… Esto pasa hasta en los mejores barrios.",
       "Se ha ido Internet. Yo te espero aquí, tranquilo.",
     ],
     normal: [
@@ -111,7 +111,7 @@ export const voice = {
     arte: [
       "Ojú, algo ha fallado. ¿Lo intentamos otra vez?",
       "Ay, que se me ha ido el santo al cielo. ¿Probamos de nuevo?",
-      "Esto no ha salido como esperaba, quillo. ¿Otra vez?",
+      "Esto no ha salido como esperaba, {compa}. ¿Otra vez?",
     ],
     normal: [
       "Vaya, algo ha fallado. ¿Lo intentamos otra vez?",
@@ -122,7 +122,7 @@ export const voice = {
 
   notFound: {
     arte: [
-      "Por aquí no hay nada, quillo. ¿Te has perdido por Triana?",
+      "Por aquí no hay nada, {compa}. ¿Te has perdido por Triana?",
       "Esta página no existe… ¡y mira que he buscado!",
       "Ojú, aquí no hay nada que ver. Volvamos a lo nuestro.",
     ],
@@ -158,7 +158,7 @@ export const voice = {
   magicLinkSent: {
     arte: [
       "¡Listo! Te he mandado un enlace al correo. Ábrelo desde este mismo móvil y para dentro.",
-      "Mira tu correo, quillo: ahí tienes tu enlace para entrar. Ábrelo en este dispositivo.",
+      "Mira tu correo, {compa}: ahí tienes tu enlace para entrar. Ábrelo en este dispositivo.",
       "Enlace enviado. Si no lo ves, échale un ojo al spam, que a veces se esconde.",
     ],
     normal: [
@@ -172,7 +172,7 @@ export const voice = {
     arte: [
       "Ojú, ese enlace no ha funcionado. Puede que haya caducado. ¿Te mando otro?",
       "Ay, no he podido dejarte entrar. ¿Lo intentamos otra vez?",
-      "Algo se ha torcido al entrar, quillo. ¿Probamos de nuevo?",
+      "Algo se ha torcido al entrar, {compa}. ¿Probamos de nuevo?",
     ],
     normal: [
       "Ese enlace no ha funcionado. Puede que haya caducado. Pide otro.",
@@ -197,7 +197,7 @@ export const voice = {
   profileSaved: {
     arte: [
       "¡Guardado! Qué bien te queda.",
-      "Hecho, quillo. ¡Perfil al día!",
+      "Hecho, {compa}. ¡Perfil al día!",
       "¡Apañao! Ya está guardado.",
     ],
     normal: ["Guardado.", "Perfil actualizado.", "Cambios guardados."],
@@ -218,7 +218,7 @@ export const voice = {
   // ---- H2 · Crear plan con Tacho (asistente) ----
   wizardWhat: {
     arte: [
-      "¿Qué nos liamos, quillo?",
+      "¿Qué nos liamos, {compa}?",
       "¿Qué te apetece montar hoy?",
       "Venga, ¿qué plan tienes en la cabeza?",
     ],
@@ -278,7 +278,7 @@ export const voice = {
     arte: [
       "¡Olé! Hoy es el mejor día de mi vida.",
       "¡Eso es! Ya cuento contigo.",
-      "¡Así me gusta, quillo!",
+      "¡Así me gusta, {compa}!",
     ],
     normal: ["¡Genial! Ya cuento contigo.", "¡Perfecto, apuntado!", "¡Qué bien que vengas!"],
   },
@@ -298,7 +298,7 @@ export const voice = {
     arte: [
       "Ojú, qué pena… otra vez será.",
       "Vaya por Dios. ¡La próxima no te escapas!",
-      "Te echaremos de menos, quillo.",
+      "Te echaremos de menos, {compa}.",
     ],
     normal: ["Qué pena. ¡Otra vez será!", "Vale, apuntado que no vas.", "Te echaremos de menos."],
   },
@@ -306,7 +306,7 @@ export const voice = {
     arte: [
       "¡Hoy es el mejor día de mi vida! Plan creado.",
       "¡Ya está montado! Ahora a liar a la gente.",
-      "¡Plan en marcha, quillo!",
+      "¡Plan en marcha, {compa}!",
     ],
     normal: ["¡Plan creado!", "Listo, plan creado.", "¡Ya está! Ahora invita a tu gente."],
   },
@@ -320,9 +320,9 @@ export const voice = {
   },
   planNotFound: {
     arte: [
-      "Ese plan no lo encuentro, quillo. Igual no estás invitado o ya no existe.",
+      "Ese plan no lo encuentro, {compa}. Igual no estás invitado o ya no existe.",
       "Ojú, este plan se ha esfumado. ¿Seguro que el enlace está bien?",
-      "Aquí no hay plan, quillo. Pide a quien organiza que te invite.",
+      "Aquí no hay plan, {compa}. Pide a quien organiza que te invite.",
     ],
     normal: [
       "No encuentro ese plan. Puede que no estés invitado o que ya no exista.",
@@ -333,7 +333,7 @@ export const voice = {
   planCancelledBanner: {
     arte: [
       "Ojú… este plan se ha cancelado. ¡Ya montaremos otro!",
-      "Plan cancelado, quillo. Otra vez será, que hay más días que longanizas.",
+      "Plan cancelado, {compa}. Otra vez será, que hay más días que longanizas.",
       "Se ha suspendido el plan. Qué pena, con lo bien que pintaba.",
     ],
     normal: [
@@ -354,7 +354,7 @@ export const voice = {
   inviteHello: {
     arte: [
       "¡Hoy es el mejor día de mi vida! Te han invitado a un plan.",
-      "¡Quillo, que te quieren en este plan! ¿Te vienes?",
+      "¡{Compa}, que te quieren en este plan! ¿Te vienes?",
       "Mira lo que se está liando… ¿te apuntas?",
     ],
     normal: [
@@ -367,7 +367,7 @@ export const voice = {
     arte: [
       "¡Apuntado! Ya sabes dónde está todo: aquí mismo.",
       "¡Ole! Respuesta guardada. Guárdate esta página.",
-      "¡Hecho, quillo! Aquí tienes toda la info del plan.",
+      "¡Hecho, {compa}! Aquí tienes toda la info del plan.",
     ],
     normal: [
       "Respuesta guardada. Aquí tienes toda la info del plan.",
@@ -391,7 +391,7 @@ export const voice = {
   pushNudge: {
     arte: [
       "¿Te aviso si alguien se cae del plan? Que luego no te pille de sorpresa.",
-      "Activa los avisos y te chivo los cambios de sitio, quillo.",
+      "Activa los avisos y te chivo los cambios de sitio, {compa}.",
       "Yo te aviso de todo: caídas, cambios y recordatorios. ¿Hace?",
     ],
     normal: [
@@ -405,7 +405,7 @@ export const voice = {
   howWasIt: {
     arte: [
       "¡Hoy es el mejor día de mi vida! ¿Y el tuyo qué tal fue? Cuéntamelo, que no se lo digo a nadie. 🤫",
-      "¿Qué tal fue, quillo? Esto queda entre tú y yo, palabrita de Triana.",
+      "¿Qué tal fue, {compa}? Esto queda entre tú y yo, palabrita de Triana.",
       "¡Qué arte! ¿Lo pasaste bien? Apúntalo aquí, que solo lo ves tú.",
     ],
     normal: [
@@ -432,7 +432,7 @@ export const voice = {
   crewCreated: {
     arte: [
       "¡Ya tenéis cuadrilla! Ahora manda el enlace al grupo, que esto sin gente no tiene gracia. 🫂",
-      "¡Qué bonita ha quedado! Pásales el enlace y que se vayan apuntando, quillo.",
+      "¡Qué bonita ha quedado! Pásales el enlace y que se vayan apuntando, {compa}.",
       "Cuadrilla montada. Ahora el enlace por WhatsApp y a quedar más que nunca. 🙌",
     ],
     normal: [
@@ -446,7 +446,7 @@ export const voice = {
   crewInviteHello: {
     arte: [
       "¡Te quieren en la cuadrilla! Pulsa y para dentro, que aquí se queda mucho. 🫂",
-      "Quillo, te están esperando. Únete y no te pierdes ni un plan.",
+      "{Compa}, te están esperando. Únete y no te pierdes ni un plan.",
       "¡Ole! Una cuadrilla te ha invitado. ¿Te vienes?",
     ],
     normal: [
@@ -458,7 +458,7 @@ export const voice = {
   /** Formulario "Me apetece…". */
   cravingIntro: {
     arte: [
-      "¿Qué te pide el cuerpo, quillo? Dilo y a ver quién se apunta. 🍺",
+      "¿Qué te pide el cuerpo, {compa}? Dilo y a ver quién se apunta. 🍺",
       "Sin agobios: lo lanzas y si alguien se anima, ¡plan al canto!",
       "Una cañita, un paseíto… Tú dilo, que la gente se apunta sola.",
     ],
@@ -474,7 +474,7 @@ export const voice = {
     arte: [
       "¡Hoy es el mejor día de mi vida! Ya sois dos o más: esto es un plan. 🎉",
       "¡Ole! Se ha apuntado gente, así que ya tenéis plan. ¡A disfrutar!",
-      "Dicho y hecho, quillo: ya es plan oficial.",
+      "Dicho y hecho, {compa}: ya es plan oficial.",
     ],
     normal: [
       "¡Ya es plan! Se ha apuntado gente.",
@@ -487,7 +487,7 @@ export const voice = {
     arte: [
       "¿Te apetece ver a {name}? Hace {ago} 🙂",
       "Oye, que a {name} no lo ves desde hace {ago}. ¿Montamos algo?",
-      "{name} te echa de menos, seguro. Hace {ago}, quillo. 🫶",
+      "{name} te echa de menos, seguro. Hace {ago}, {compa}. 🫶",
     ],
     normal: [
       "¿Te apetece ver a {name}? Hace {ago} 🙂",
@@ -500,7 +500,7 @@ export const voice = {
   goalNudgeNever: {
     arte: [
       "¿Te apetece ver a {name}? Todavía no habéis quedado por aquí 🙂",
-      "Con {name} aún no hay plan. ¿Lo estrenamos, quillo?",
+      "Con {name} aún no hay plan. ¿Lo estrenamos, {compa}?",
       "{name} está esperando su primer plan contigo. 😉",
     ],
     normal: [
@@ -514,7 +514,7 @@ export const voice = {
   yearAgo: {
     arte: [
       "¡Hace un año…! Mira qué ratito pasasteis. ✨",
-      "Tal día como hoy, hace un año. ¡Qué tiempos, quillo!",
+      "Tal día como hoy, hace un año. ¡Qué tiempos, {compa}!",
       "Un recuerdo de hace un año. ¿Repetimos?",
     ],
     normal: [

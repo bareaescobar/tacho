@@ -85,3 +85,29 @@ describe("contenido de voice/es.ts", () => {
     expect(voice.catchphrase.arte).toContain("¡Hoy es el mejor día de mi vida!");
   });
 });
+
+describe("vocativos sevillanos", () => {
+  it("rellena {compa} y {Compa} con la lista", async () => {
+    const { VOCATIVES, fillVocatives } = await import("@/lib/voice/pick");
+    expect(fillVocatives("Hola, {compa}.", () => 0)).toBe(`Hola, ${VOCATIVES[0]}.`);
+    expect(fillVocatives("{Compa}, ven.", () => 0.1)).toMatch(/^[A-ZÁÉÍÓÚ]/);
+    expect(fillVocatives("Sin hueco", () => 0.5)).toBe("Sin hueco");
+    expect(VOCATIVES).toContain("shurmano");
+  });
+
+  it("pickLine nunca deja huecos de vocativo sin rellenar", () => {
+    for (const entry of Object.values(voice)) {
+      for (const level of SALERO_LEVELS) {
+        for (let i = 0; i < 5; i++) {
+          expect(pickLine(entry, level, () => i / 5)).not.toMatch(/\{[cC]ompa\}/);
+        }
+      }
+    }
+  });
+
+  it("el nivel normal no usa vocativos", () => {
+    for (const entry of Object.values(voice)) {
+      for (const text of entry.normal) expect(text).not.toMatch(/\{[cC]ompa\}|quillo/i);
+    }
+  });
+});
