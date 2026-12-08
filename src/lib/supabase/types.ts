@@ -73,6 +73,105 @@ export type Database = {
           },
         ]
       }
+      craving_joins: {
+        Row: {
+          craving_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          craving_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          craving_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "craving_joins_craving_id_fkey"
+            columns: ["craving_id"]
+            isOneToOne: false
+            referencedRelation: "cravings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "craving_joins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cravings: {
+        Row: {
+          cancelled_at: string | null
+          created_at: string
+          created_by: string
+          crew_id: string
+          emoji: string | null
+          expires_at: string
+          id: string
+          place_hint: string | null
+          plan_id: string | null
+          starts_at: string
+          what: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string | null
+          created_at?: string
+          created_by: string
+          crew_id: string
+          emoji?: string | null
+          expires_at: string
+          id?: string
+          place_hint?: string | null
+          plan_id?: string | null
+          starts_at: string
+          what: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string
+          crew_id?: string
+          emoji?: string | null
+          expires_at?: string
+          id?: string
+          place_hint?: string | null
+          plan_id?: string | null
+          starts_at?: string
+          what?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cravings_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cravings_crew_id_fkey"
+            columns: ["crew_id"]
+            isOneToOne: false
+            referencedRelation: "crews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cravings_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crew_members: {
         Row: {
           created_at: string
@@ -1178,6 +1277,16 @@ export type Database = {
         Args: { p_option_id?: string; p_poll_id: string }
         Returns: undefined
       }
+      create_craving: {
+        Args: {
+          p_crew_id: string
+          p_emoji: string
+          p_starts_at: string
+          p_what: string
+          p_where: string
+        }
+        Returns: string
+      }
       create_crew: {
         Args: { p_emoji: string; p_name: string }
         Returns: string
@@ -1266,7 +1375,9 @@ export type Database = {
       is_crew_member: { Args: { p_crew_id: string }; Returns: boolean }
       is_plan_member: { Args: { p_plan_id: string }; Returns: boolean }
       is_plan_organizer: { Args: { p_plan_id: string }; Returns: boolean }
+      join_craving: { Args: { p_craving_id: string }; Returns: string }
       join_crew: { Args: { p_token: string }; Returns: string }
+      leave_craving: { Args: { p_craving_id: string }; Returns: undefined }
       option_plan_id: { Args: { p_option_id: string }; Returns: string }
       plan_end_at: {
         Args: { p_all_day: boolean; p_ends_at: string; p_starts_at: string }

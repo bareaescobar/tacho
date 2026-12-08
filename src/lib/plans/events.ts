@@ -28,7 +28,13 @@ export function describeEvent(
 
   switch (type) {
     case "plan_created":
-      return { text: `${who} ha creado el plan`, tone: "neutral" };
+      return {
+        text:
+          payload.from === "craving"
+            ? `${who} lanzó un «Me apetece…» y se convirtió en plan`
+            : `${who} ha creado el plan`,
+        tone: payload.from === "craving" ? "good" : "neutral",
+      };
     case "participant_dropped":
       return { text: `${who} se ha caído del plan${note}`, tone: "alert" };
     case "rsvp_changed":

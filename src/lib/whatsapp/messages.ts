@@ -147,6 +147,11 @@ export function buildWhatsAppMessage(
   return lines.join("\n");
 }
 
+/** "Me apetece…" para el grupo de la cuadrilla (PLAN.md §6.15). */
+export function cravingMessage(text: string, link: string): string {
+  return `${text}\n¿Quién se apunta? 👉 ${link}`;
+}
+
 /** Invitación a una cuadrilla (PLAN.md §6.13). */
 export function crewInviteMessage(crew: { name: string; emoji?: string | null }, link: string): string {
   return `${crew.emoji ?? "👥"} ¡Únete a «${crew.name}» en Tacho! Así quedamos sin perdernos nada.\n👉 ${link}`;

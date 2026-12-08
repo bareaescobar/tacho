@@ -455,6 +455,33 @@ export const voice = {
       "Una cuadrilla te espera. Únete con un toque.",
     ],
   },
+  /** Formulario "Me apetece…". */
+  cravingIntro: {
+    arte: [
+      "¿Qué te pide el cuerpo, quillo? Dilo y a ver quién se apunta. 🍺",
+      "Sin agobios: lo lanzas y si alguien se anima, ¡plan al canto!",
+      "Una cañita, un paseíto… Tú dilo, que la gente se apunta sola.",
+    ],
+    normal: [
+      "Di qué te apetece y tu cuadrilla podrá apuntarse.",
+      "Lánzalo sin compromiso: si alguien se apunta, se convierte en plan.",
+      "Un plan rápido para hoy. Si se apunta alguien más, hecho.",
+    ],
+  },
+
+  /** "Me apetece…" que se ha convertido en plan. */
+  cravingBecamePlan: {
+    arte: [
+      "¡Hoy es el mejor día de mi vida! Ya sois dos o más: esto es un plan. 🎉",
+      "¡Ole! Se ha apuntado gente, así que ya tenéis plan. ¡A disfrutar!",
+      "Dicho y hecho, quillo: ya es plan oficial.",
+    ],
+    normal: [
+      "¡Ya es plan! Se ha apuntado gente.",
+      "Hecho: con dos personas apuntadas, ya es un plan.",
+      "Plan confirmado. ¡Que lo disfrutéis!",
+    ],
+  },
 } as const satisfies Record<string, VoiceLine>;
 
 export type VoiceKey = keyof typeof voice;

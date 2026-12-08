@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PlanCard } from "@/components/plan/PlanCard";
@@ -7,18 +7,38 @@ import { PushNudge } from "@/components/push/PushNudge";
 import { TachoSays } from "@/components/tacho/TachoSays";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CravingCard } from "@/components/cravings/CravingCard";
+import { toCravingCard } from "@/server/craving-view";
+import { getCravings } from "@/server/cravings";
+import { getMyCrews } from "@/server/crews";
 import { getHomePlans } from "@/server/plans";
+import { getSiteUrl } from "@/server/site";
 import { sayLine } from "@/server/voice";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const { eliminado } = await searchParams;
-  const [{ upcoming, pending }, emptyText, noPending, deletedLine, nudgeLine] = await Promise.all([
+  const [
+    { upcoming, pending },
+    emptyText,
+    noPending,
+    deletedLine,
+    nudgeLine,
+    cravings,
+    crews,
+    siteUrl,
+  ] = await Promise.all([
     getHomePlans(),
     sayLine("emptyHome"),
     sayLine("emptyPending"),
     sayLine("planDeleted"),
     sayLine("pushNudge"),
+    getCravings(),
+    getMyCrews(),
+    getSiteUrl(),
   ]);
+  const now = new Date();
+  // Los que ya son plan aparecen en "Próximos planes".
+  const liveCravings = cravings.filter((c) => !c.planId).map((c) => toCravingCard(c, siteUrl, now));
 
   return (
     <>
@@ -80,6 +100,34 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </section>
 
         <aside aria-label="Pendientes" className="order-1 flex flex-col gap-4 md:order-2">
+          {crews.length > 0 ? (
+            <section aria-labelledby="me-apetece" className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 id="me-apetece" className="text-lg font-bold">
+                  Me apetece…
+                </h2>
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/me-apetece">
+                    <Sparkles aria-hidden />
+                    Lanzar
+                  </Link>
+                </Button>
+              </div>
+              {liveCravings.length > 0 ? (
+                <ul className="flex flex-col gap-3">
+                  {liveCravings.map((c) => (
+                    <li key={c.id}>
+                      <CravingCard craving={c} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  ¿Una caña, un café? Lánzalo a tu cuadrilla y a ver quién se apunta.
+                </p>
+              )}
+            </section>
+          ) : null}
           {pending.length > 0 ? (
             <section aria-labelledby="pendientes" className="flex flex-col gap-3">
               <h2 id="pendientes" className="text-lg font-bold">
