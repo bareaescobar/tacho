@@ -52,3 +52,8 @@ export function lineAt(line: VoiceLine, level: SaleroLevel, index: number): stri
   const i = ((Math.trunc(index) % variants.length) + variants.length) % variants.length;
   return variants[i];
 }
+
+/** Rellena huecos como {name} o {ago} en un texto de Tacho. */
+export function fillLine(text: string, vars: Readonly<Record<string, string>>): string {
+  return text.replace(/\{(\w+)\}/g, (match, key: string) => vars[key] ?? match);
+}

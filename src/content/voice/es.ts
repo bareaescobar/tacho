@@ -482,6 +482,47 @@ export const voice = {
       "Plan confirmado. ¡Que lo disfrutéis!",
     ],
   },
+  /** Frecuencia deseada: aviso suave en Inicio. {name} y {ago}. */
+  goalNudge: {
+    arte: [
+      "¿Te apetece ver a {name}? Hace {ago} 🙂",
+      "Oye, que a {name} no lo ves desde hace {ago}. ¿Montamos algo?",
+      "{name} te echa de menos, seguro. Hace {ago}, quillo. 🫶",
+    ],
+    normal: [
+      "¿Te apetece ver a {name}? Hace {ago} 🙂",
+      "Hace {ago} que no quedas con {name}.",
+      "¿Un plan con {name}? Hace {ago} de la última vez.",
+    ],
+  },
+
+  /** Frecuencia deseada sin planes todavía. {name}. */
+  goalNudgeNever: {
+    arte: [
+      "¿Te apetece ver a {name}? Todavía no habéis quedado por aquí 🙂",
+      "Con {name} aún no hay plan. ¿Lo estrenamos, quillo?",
+      "{name} está esperando su primer plan contigo. 😉",
+    ],
+    normal: [
+      "¿Te apetece ver a {name}? Aún no habéis quedado.",
+      "Todavía no tienes planes con {name}.",
+      "¿Un primer plan con {name}?",
+    ],
+  },
+
+  /** Tarjeta "Hace un año…" en Inicio. */
+  yearAgo: {
+    arte: [
+      "¡Hace un año…! Mira qué ratito pasasteis. ✨",
+      "Tal día como hoy, hace un año. ¡Qué tiempos, quillo!",
+      "Un recuerdo de hace un año. ¿Repetimos?",
+    ],
+    normal: [
+      "Hace un año…",
+      "Un recuerdo de hace un año.",
+      "Tal día como hoy, hace un año.",
+    ],
+  },
 } as const satisfies Record<string, VoiceLine>;
 
 export type VoiceKey = keyof typeof voice;

@@ -23,13 +23,15 @@ export function QuickCreateForm({
   today,
   crews = [],
   initialCrewId,
+  initialMemberId,
 }: {
   known: KnownPerson[];
   today: string;
   crews?: CrewOption[];
   initialCrewId?: string;
+  initialMemberId?: string;
 }) {
-  const [draft, setDraft] = useState<PlanDraft>(() => draftWithCrew(crews, initialCrewId));
+  const [draft, setDraft] = useState<PlanDraft>(() => draftWithCrew(crews, initialCrewId, initialMemberId));
   const [state, action] = useActionState<CreatePlanState, FormData>(createPlan, { status: "idle" });
   const template = getTemplate(draft.templateKey);
   const set = (patch: Partial<PlanDraft>) => setDraft((d) => ({ ...d, ...patch }));

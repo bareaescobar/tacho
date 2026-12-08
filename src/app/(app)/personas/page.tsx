@@ -98,12 +98,15 @@ export default async function PeoplePage() {
             </h2>
             <ul className="flex flex-col gap-2">
               {known.map((p) => (
-                <li
-                  key={p.id}
-                  className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card p-2 pr-3 text-card-foreground"
-                >
-                  <UserAvatar name={p.name} src={p.avatarUrl} />
-                  <span className="truncate font-semibold">{p.name}</span>
+                <li key={p.id}>
+                  <Link
+                    href={`/personas/${p.id}`}
+                    className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card p-2 pr-3 text-card-foreground transition-colors outline-none hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  >
+                    <UserAvatar name={p.name} src={p.avatarUrl} />
+                    <span className="flex-1 truncate font-semibold">{p.name}</span>
+                    <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -12,6 +12,11 @@ import { toCravingCard } from "@/server/craving-view";
 import { getCravings } from "@/server/cravings";
 import { getMyCrews } from "@/server/crews";
 import { getHomePlans } from "@/server/plans";
+import { getGoalNudges } from "@/server/people";
+import { getDiary } from "@/server/diary";
+import { aYearAgo, agoLabel } from "@/lib/people";
+import { formatPlanDate } from "@/lib/dates";
+import { fillLine } from "@/lib/voice/pick";
 import { getSiteUrl } from "@/server/site";
 import { sayLine } from "@/server/voice";
 
@@ -26,6 +31,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     cravings,
     crews,
     siteUrl,
+    nudges,
+    diary,
+    nudgeText,
+    nudgeNeverText,
+    yearAgoText,
   ] = await Promise.all([
     getHomePlans(),
     sayLine("emptyHome"),
@@ -35,7 +45,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     getCravings(),
     getMyCrews(),
     getSiteUrl(),
+    getGoalNudges(),
+    getDiary().catch(() => []),
+    sayLine("goalNudge"),
+    sayLine("goalNudgeNever"),
+    sayLine("yearAgo"),
   ]);
+  const memories = aYearAgo(diary).slice(0, 2);
   const now = new Date();
   // Los que ya son plan aparecen en "Próximos planes".
   const liveCravings = cravings.filter((c) => !c.planId).map((c) => toCravingCard(c, siteUrl, now));
@@ -100,6 +116,56 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </section>
 
         <aside aria-label="Pendientes" className="order-1 flex flex-col gap-4 md:order-2">
+          {memories.length > 0 ? (
+            <section
+              aria-labelledby="hace-un-ano"
+              className="flex flex-col gap-2 rounded-2xl border bg-card p-4 text-card-foreground"
+            >
+              <h2 id="hace-un-ano" className="font-bold">
+                Hace un año…
+              </h2>
+              <p className="text-sm text-muted-foreground">{yearAgoText}</p>
+              <ul className="flex flex-col gap-2">
+                {memories.map((m) => (
+                  <li key={m.planId}>
+                    <Link
+                      href={`/plan/${m.planId}`}
+                      className="flex min-h-14 items-center gap-3 overflow-hidden rounded-xl bg-secondary/60 pr-3 font-semibold underline-offset-4 hover:underline"
+                    >
+                      {m.coverUrl ? (
+                        <span
+                          aria-hidden
+                          className="size-14 shrink-0 bg-cover bg-center"
+                          style={{ backgroundImage: `url(${m.coverUrl})` }}
+                        />
+                      ) : (
+                        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center text-2xl">
+                          {m.emoji ?? "✨"}
+                        </span>
+                      )}
+                      <span className="min-w-0">
+                        <span className="block truncate">{m.title}</span>
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {formatPlanDate(m.startsAt, { allDay: m.allDay })}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {nudges.map((n) => (
+            <Link
+              key={n.personId}
+              href={`/personas/${n.personId}`}
+              className="rounded-2xl border border-dashed bg-card p-4 text-sm font-medium text-card-foreground transition-colors hover:bg-secondary"
+            >
+              {n.daysSince === null
+                ? fillLine(nudgeNeverText, { name: n.name })
+                : fillLine(nudgeText, { name: n.name, ago: agoLabel(n.daysSince) })}
+            </Link>
+          ))}
           {crews.length > 0 ? (
             <section aria-labelledby="me-apetece" className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">

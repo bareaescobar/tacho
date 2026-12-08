@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Nuevo plan" };
  * modo usado. `?modo=rapido|tacho` lo cambia en el momento.
  */
 export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">) {
-  const { modo, cuadrilla } = await searchParams;
+  const { modo, cuadrilla, con } = await searchParams;
   const saved = toCreateMode((await cookies()).get(CREATE_MODE_COOKIE)?.value);
   const mode = modo === "rapido" ? "quick" : modo === "tacho" ? "wizard" : saved;
 
@@ -40,6 +40,9 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
     memberIds: c.members.filter((m) => !m.isMe).map((m) => m.userId),
   }));
   const initialCrewId = typeof cuadrilla === "string" ? cuadrilla : undefined;
+  // "Nuevo plan con X" desde su ficha: solo si es alguien conocido.
+  const initialMemberId =
+    typeof con === "string" && known.some((k) => k.id === con) ? con : undefined;
 
   return (
     <div className="mx-auto w-full max-w-xl">
@@ -47,7 +50,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
         title="Nuevo plan"
         action={
           <Link
-            href={`/nuevo?modo=${mode === "quick" ? "tacho" : "rapido"}${initialCrewId ? `&cuadrilla=${initialCrewId}` : ""}`}
+            href={`/nuevo?modo=${mode === "quick" ? "tacho" : "rapido"}${initialCrewId ? `&cuadrilla=${initialCrewId}` : ""}${initialMemberId ? `&con=${initialMemberId}` : ""}`}
             className="flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
           >
             {mode === "quick" ? "Crear con Tacho" : "Modo rápido"}
@@ -61,6 +64,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
             today={today}
             crews={crews}
             initialCrewId={initialCrewId}
+            initialMemberId={initialMemberId}
           />
         ) : (
           <CreateWizard
@@ -68,6 +72,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
             today={today}
             crews={crews}
             initialCrewId={initialCrewId}
+            initialMemberId={initialMemberId}
             lines={{ what, title, when, time, who, ready }}
           />
         )}

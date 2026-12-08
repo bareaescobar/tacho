@@ -46,8 +46,12 @@ export const TIME_SUGGESTIONS = ["10:00", "14:00", "18:00", "20:00", "21:30"] as
 export function draftWithCrew(
   crews: readonly { id: string; memberIds: string[] }[],
   crewId?: string,
+  memberId?: string,
 ): PlanDraft {
   const draft = emptyDraft();
   const crew = crewId ? crews.find((c) => c.id === crewId) : undefined;
-  return crew ? { ...draft, crewId: crew.id, members: [...crew.memberIds] } : draft;
+  const withCrew = crew ? { ...draft, crewId: crew.id, members: [...crew.memberIds] } : draft;
+  return memberId && !withCrew.members.includes(memberId)
+    ? { ...withCrew, members: [...withCrew.members, memberId] }
+    : withCrew;
 }

@@ -49,14 +49,16 @@ export function CreateWizard({
   today,
   crews = [],
   initialCrewId,
+  initialMemberId,
 }: {
   known: KnownPerson[];
   lines: WizardLines;
   today: string;
   crews?: CrewOption[];
   initialCrewId?: string;
+  initialMemberId?: string;
 }) {
-  const [draft, setDraft] = useState<PlanDraft>(() => draftWithCrew(crews, initialCrewId));
+  const [draft, setDraft] = useState<PlanDraft>(() => draftWithCrew(crews, initialCrewId, initialMemberId));
   const [history, setHistory] = useState<Step[]>(["what"]);
   const [state, action] = useActionState<CreatePlanState, FormData>(createPlan, { status: "idle" });
   const step = history[history.length - 1];

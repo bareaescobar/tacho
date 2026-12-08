@@ -467,6 +467,43 @@ export type Database = {
           },
         ]
       }
+      person_goals: {
+        Row: {
+          created_at: string
+          every_days: number
+          owner_id: string
+          person_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          every_days: number
+          owner_id: string
+          person_id: string
+        }
+        Update: {
+          created_at?: string
+          every_days?: number
+          owner_id?: string
+          person_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "person_goals_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "person_goals_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plan_events: {
         Row: {
           actor_id: string | null
@@ -1563,6 +1600,10 @@ export type Database = {
         Returns: undefined
       }
       set_official_place: { Args: { p_place_id: string }; Returns: undefined }
+      set_person_goal: {
+        Args: { p_every_days: number; p_person_id: string }
+        Returns: undefined
+      }
       set_plan_cancelled: {
         Args: { p_cancelled: boolean; p_plan_id: string }
         Returns: undefined
