@@ -107,3 +107,13 @@ export function attendanceSummary(items: readonly { rsvp: Rsvp }[]): string {
   if (g.pending.length) parts.push(`${g.pending.length} sin responder`);
   return parts.join(" · ");
 }
+
+/** ¿Ya ha empezado? (para cerrarlo a mano o valorarlo). */
+export function hasStarted(
+  startsAt: string | null,
+  status: PlanStatus,
+  now: Date = new Date(),
+): boolean {
+  if (status === "cancelled" || !startsAt) return false;
+  return status === "done" || new Date(startsAt).getTime() <= now.getTime();
+}

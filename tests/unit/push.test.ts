@@ -91,6 +91,22 @@ describe("planPushes", () => {
   });
 });
 
+describe("plan terminado", () => {
+  it("«¿Qué tal fue?» solo a los que fueron y respetando after_plan", () => {
+    const done = { ...ctx, plan: { ...ctx.plan, status: "done" } };
+    const out = planPushes(ev("plan_done", null), done, now);
+    expect(users(out)).toEqual(["ana", "org"]);
+    expect(out[0].message.title).toBe("¿Qué tal fue Pádel? 📸");
+    const off = {
+      ...done,
+      prefs: [{ user_id: "ana", invites: true, drops: true, changes: true, reminders: true, after_plan: false }],
+    };
+    expect(users(planPushes(ev("plan_done", null), off, now))).toEqual(["org"]);
+    // Un plan terminado no manda otros avisos.
+    expect(planPushes(ev("time_changed", "org"), done, now)).toEqual([]);
+  });
+});
+
 describe("isPushEvent", () => {
   it("valida el cuerpo que manda la base de datos", () => {
     expect(isPushEvent({ type: "date_fixed", plan_id: "x", actor_id: null, payload: {} })).toBe(

@@ -95,6 +95,18 @@ export function describeEvent(
             : `${who} ha cerrado la votación «${String(payload.question ?? "")}»`,
         tone: "neutral",
       };
+    case "photo_added": {
+      const n = typeof payload.count === "number" ? payload.count : 1;
+      return {
+        text: n === 1 ? `${who} ha subido una foto` : `${who} ha subido ${n} fotos`,
+        tone: "neutral",
+      };
+    }
+    case "plan_done":
+      return {
+        text: actorName ? `${who} ha dado el plan por terminado` : "El plan ha terminado",
+        tone: "good",
+      };
     case "module_added":
       return {
         text:

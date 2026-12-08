@@ -9,6 +9,9 @@ import { KeyInfoSection } from "@/components/plan/KeyInfoSection";
 import { OfficialPlaceCard } from "@/components/plan/OfficialPlaceCard";
 import { OtherPlaces } from "@/components/plan/OtherPlaces";
 import { PlanHistory } from "@/components/plan/PlanHistory";
+import { FinishPlanButton } from "@/components/plan/FinishPlanButton";
+import { ReviewCard } from "@/components/diary/ReviewCard";
+import { PhotosSection } from "@/components/photos/PhotosSection";
 import { PlanOrganizerActions } from "@/components/plan/PlanOrganizerActions";
 import { PollsSection } from "@/components/poll/PollsSection";
 import { PlanStatusBadge } from "@/components/plan/PlanStatusBadge";
@@ -21,9 +24,15 @@ import { formatPlanDate, recentChangeLabel } from "@/lib/dates";
 import { planPermissions } from "@/lib/plans/manage";
 import { planSummaryText } from "@/lib/plans/summary";
 import { getTemplate } from "@/lib/plans/templates";
-import { acceptsResponses, attendanceSummary, type PlanStatus } from "@/lib/plans/status";
+import {
+  acceptsResponses,
+  attendanceSummary,
+  hasStarted,
+  type PlanStatus,
+} from "@/lib/plans/status";
 import { getSession } from "@/server/auth";
 import { getInviteLinks } from "@/server/invites";
+import { getMyReview } from "@/server/diary";
 import { getPlanDetail } from "@/server/plans";
 import { getPlanPolls } from "@/server/polls";
 import { getPlanModules } from "@/server/modules";
@@ -86,11 +95,24 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   const permissions = planPermissions(me?.role ?? null, plan.created_by === user?.id, status);
   const isOrganizer = !!me && me.role !== "guest";
   const official = places.find((p) => p.is_official) ?? null;
-  const [links, polls, modules] = await Promise.all([
+  const done = status === "done";
+  const started = hasStarted(plan.starts_at, status);
+  const [links, polls, modules, myReview, howWasIt] = await Promise.all([
     isOrganizer ? getInviteLinks(plan.id) : null,
     getPlanPolls(plan.id),
     getPlanModules(plan.id),
+    done && me ? getMyReview(plan.id) : null,
+    done && me ? sayLine("howWasIt") : "",
   ]);
+  const photos = (
+    <PhotosSection
+      planId={plan.id}
+      myUserId={user?.id ?? null}
+      isOrganizer={isOrganizer}
+      canUpload={!!me && status !== "cancelled"}
+      highlight={done}
+    />
+  );
   const people = participants.map((p) => ({ id: p.id, name: p.name }));
   const shareLink = links ? `${siteUrl}/p/${links.shareToken}` : null;
   const messagePlan = {
@@ -146,7 +168,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
         >
           {cancelledLine}
         </TachoSays>
-      ) : nuevo ? (
+      ) : nuevo && open ? (
         <TachoSays
           pose="celebra"
           size="md"
@@ -175,7 +197,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
         >
           {created}
         </TachoSays>
-      ) : respondido ? (
+      ) : respondido && open ? (
         <TachoSays pose="celebra" size="md" layout="inline" className="rounded-3xl bg-tiles p-4">
           {respondedLine}
         </TachoSays>
@@ -212,6 +234,8 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
+          {done && me ? <ReviewCard planId={plan.id} initial={myReview} intro={howWasIt} /> : null}
+          {done ? photos : null}
           <div className="flex flex-col gap-3">
             <OfficialPlaceCard
               planId={plan.id}
@@ -346,6 +370,8 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               </Link>
             </Button>
           ) : null}
+          {done ? null : photos}
+          {isOrganizer && started && open ? <FinishPlanButton planId={plan.id} /> : null}
           <PlanHistory events={events} />
           <PlanOrganizerActions planId={plan.id} title={plan.title} permissions={permissions} />
         </aside>

@@ -271,3 +271,26 @@ describe("inviteResponseSchema", () => {
     expect(inviteResponseSchema.safeParse({ ...base, who: "otro" }).success).toBe(false);
   });
 });
+
+describe("historial: fotos y fin del plan", () => {
+  it("describe photo_added, plan_done y module_added", () => {
+    expect(describeEvent("photo_added", "Ana", { count: 3 }).text).toBe("Ana ha subido 3 fotos");
+    expect(describeEvent("photo_added", "Ana", { count: 1 }).text).toBe("Ana ha subido una foto");
+    expect(describeEvent("plan_done", null, {})).toEqual({ text: "El plan ha terminado", tone: "good" });
+    expect(describeEvent("plan_done", "Edu", {}).text).toBe("Edu ha dado el plan por terminado");
+    expect(describeEvent("module_added", "Edu", { module: "bring_list" }).text).toBe(
+      "Edu ha añadido «Quién trae qué»",
+    );
+  });
+});
+
+describe("hasStarted", () => {
+  it("solo si tiene fecha pasada y no está cancelado", async () => {
+    const { hasStarted } = await import("@/lib/plans/status");
+    const now = new Date("2026-12-10T12:00:00Z");
+    expect(hasStarted("2026-12-10T11:00:00Z", "confirmed", now)).toBe(true);
+    expect(hasStarted("2026-12-10T13:00:00Z", "confirmed", now)).toBe(false);
+    expect(hasStarted(null, "draft", now)).toBe(false);
+    expect(hasStarted("2026-12-10T11:00:00Z", "cancelled", now)).toBe(false);
+  });
+});

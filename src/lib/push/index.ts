@@ -14,6 +14,7 @@ export const PUSH_EVENT_TYPES = [
   "date_fixed",
   "reminder_24h",
   "reminder_2h",
+  "plan_done",
 ] as const;
 export type PushEventType = (typeof PUSH_EVENT_TYPES)[number];
 
@@ -30,6 +31,7 @@ export type PushPrefs = {
   drops: boolean;
   changes: boolean;
   reminders: boolean;
+  after_plan?: boolean;
 };
 
 export type PushContext = {
@@ -57,7 +59,7 @@ export type PushMessage = {
 
 export type PushDelivery = { userId: string; message: PushMessage };
 
-type PrefKey = "invites" | "drops" | "changes" | "reminders";
+type PrefKey = "invites" | "drops" | "changes" | "reminders" | "after_plan";
 
 const PREF_FOR: Record<PushEventType, PrefKey> = {
   invite: "invites",
@@ -67,6 +69,7 @@ const PREF_FOR: Record<PushEventType, PrefKey> = {
   date_fixed: "changes",
   reminder_24h: "reminders",
   reminder_2h: "reminders",
+  plan_done: "after_plan",
 };
 
 export function isPushEvent(value: unknown): value is PushEvent {
@@ -90,7 +93,8 @@ export function planPushes(
   now: Date = new Date(),
 ): PushDelivery[] {
   const { plan, participants } = ctx;
-  if (plan.status === "cancelled" || plan.status === "done") return [];
+  if (plan.status === "cancelled") return [];
+  if (plan.status === "done" && event.type !== "plan_done") return [];
 
   const payload = event.payload ?? {};
   const actorName =
@@ -190,6 +194,18 @@ export function planPushes(
         {
           title: `${emoji} ${plan.title} en 2 horas`,
           body: plan.place ? `Te esperan en ${plan.place}.` : "¡Que no se te pase!",
+          url,
+          tag,
+        },
+      );
+      break;
+    case "plan_done":
+      // Solo a quienes fueron (PLAN.md §6.14).
+      out = to(
+        participants.filter((p) => attending(p.rsvp)),
+        {
+          title: `¿Qué tal fue ${plan.title}? 📸`,
+          body: "Sube alguna foto y apunta cómo fue en tu diario.",
           url,
           tag,
         },

@@ -307,6 +307,45 @@ export type Database = {
           },
         ]
       }
+      plan_photos: {
+        Row: {
+          caption: string | null
+          created_at: string
+          id: string
+          plan_id: string
+          storage_path: string
+          taken_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          plan_id: string
+          storage_path: string
+          taken_at?: string | null
+          user_id: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          id?: string
+          plan_id?: string
+          storage_path?: string
+          taken_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_photos_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plan_places: {
         Row: {
           address: string | null
@@ -364,6 +403,45 @@ export type Database = {
           },
           {
             foreignKeyName: "plan_places_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_reviews: {
+        Row: {
+          created_at: string
+          note: string | null
+          plan_id: string
+          rating: number
+          tags: string[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          note?: string | null
+          plan_id: string
+          rating: number
+          tags?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          note?: string | null
+          plan_id?: string
+          rating?: number
+          tags?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_reviews_plan_id_fkey"
             columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "plans"
@@ -753,6 +831,14 @@ export type Database = {
         }
         Returns: string
       }
+      add_plan_photos: {
+        Args: { p_paths: string[]; p_plan_id: string }
+        Returns: number
+      }
+      advance_plan_statuses: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       claim_invite: {
         Args: { p_name?: string; p_participant_id?: string; p_token: string }
         Returns: string
@@ -786,11 +872,13 @@ export type Database = {
       delete_key_info: { Args: { p_id: string }; Returns: undefined }
       delete_place: { Args: { p_place_id: string }; Returns: undefined }
       delete_plan: { Args: { p_plan_id: string }; Returns: undefined }
+      delete_plan_photo: { Args: { p_photo_id: string }; Returns: string }
       delete_poll: { Args: { p_poll_id: string }; Returns: undefined }
       delete_push_subscription: {
         Args: { p_endpoint: string }
         Returns: undefined
       }
+      finish_plan: { Args: { p_plan_id: string }; Returns: undefined }
       get_invite: { Args: { p_token: string }; Returns: Json }
       get_invite_links: { Args: { p_plan_id: string }; Returns: Json }
       get_my_profile: {
@@ -815,6 +903,10 @@ export type Database = {
       is_plan_member: { Args: { p_plan_id: string }; Returns: boolean }
       is_plan_organizer: { Args: { p_plan_id: string }; Returns: boolean }
       option_plan_id: { Args: { p_option_id: string }; Returns: string }
+      plan_end_at: {
+        Args: { p_all_day: boolean; p_ends_at: string; p_starts_at: string }
+        Returns: string
+      }
       poll_plan_id: { Args: { p_poll_id: string }; Returns: string }
       push_dispatch_context: {
         Args: { p_plan_id: string; p_secret: string }
@@ -838,6 +930,15 @@ export type Database = {
         Args: { p_note?: string; p_plan_id: string; p_rsvp: string }
         Returns: string
       }
+      save_plan_review: {
+        Args: {
+          p_note: string
+          p_plan_id: string
+          p_rating: number
+          p_tags: string[]
+        }
+        Returns: undefined
+      }
       save_push_subscription: {
         Args: {
           p_auth: string
@@ -853,6 +954,7 @@ export type Database = {
       }
       set_notification_prefs: {
         Args: {
+          p_after_plan?: boolean
           p_changes: boolean
           p_drops: boolean
           p_invites: boolean

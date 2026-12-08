@@ -400,6 +400,34 @@ export const voice = {
       "Con los avisos activados no te pierdes ningún cambio.",
     ],
   },
+
+  /** Ficha de un plan terminado: "¿Qué tal fue?". Aquí sí va la frase de Tacho. */
+  howWasIt: {
+    arte: [
+      "¡Hoy es el mejor día de mi vida! ¿Y el tuyo qué tal fue? Cuéntamelo, que no se lo digo a nadie. 🤫",
+      "¿Qué tal fue, quillo? Esto queda entre tú y yo, palabrita de Triana.",
+      "¡Qué arte! ¿Lo pasaste bien? Apúntalo aquí, que solo lo ves tú.",
+    ],
+    normal: [
+      "¿Qué tal fue? Tu valoración es privada: solo la ves tú.",
+      "Apunta cómo fue el plan. Nadie más lo verá.",
+      "¿Lo pasaste bien? Guárdalo en tu diario privado.",
+    ],
+  },
+
+  /** Álbum vacío. */
+  emptyPhotos: {
+    arte: [
+      "Ni una foto todavía. ¡Que alguien saque el móvil, por favor! 📸",
+      "Aquí van las fotos del plan. Sin fotos no ha pasado, ¿eh?",
+      "El álbum está más vacío que la Alameda un lunes. ¡Sube alguna!",
+    ],
+    normal: [
+      "Todavía no hay fotos. Sube las tuyas y las verá todo el plan.",
+      "Aquí irán las fotos del plan. ¡Sube la primera!",
+      "Comparte tus fotos del plan con los demás.",
+    ],
+  },
 } as const satisfies Record<string, VoiceLine>;
 
 export type VoiceKey = keyof typeof voice;

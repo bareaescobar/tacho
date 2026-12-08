@@ -17,6 +17,7 @@ const PREF_LABELS: { key: keyof NotificationPrefs; label: string; hint: string }
   { key: "drops", label: "Caídas", hint: "Si alguien se cae de un plan al que vas" },
   { key: "changes", label: "Cambios", hint: "Cambio de sitio u hora y fecha fijada" },
   { key: "reminders", label: "Recordatorios", hint: "El día antes y 2 h antes" },
+  { key: "after_plan", label: "Después del plan", hint: "«¿Qué tal fue?» y las fotos" },
 ];
 
 const noop = () => () => {};
