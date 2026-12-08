@@ -59,12 +59,16 @@ test.describe("AppShell", () => {
         "aria-current",
         "page",
       );
-      await bottomNav.getByRole("link", { name: "Nuevo plan" }).click();
-      await expect(page.getByRole("heading", { name: "Nuevo plan", level: 1 })).toBeVisible();
-
       // Los objetivos táctiles miden al menos 44 px.
       const box = await bottomNav.getByRole("link", { name: "Perfil" }).boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
+
+      // En los formularios la barra se esconde y se sale con el botón de atrás.
+      await bottomNav.getByRole("link", { name: "Nuevo plan" }).click();
+      await expect(page.getByRole("heading", { name: "Nuevo plan", level: 1 })).toBeVisible();
+      await expect(bottomNav).toBeHidden();
+      await page.getByRole("link", { name: "Volver a Inicio" }).click();
+      await expect(bottomNav).toBeVisible();
     } else {
       await expect(bottomNav).toBeHidden();
       await expect(sidebar).toBeVisible();
