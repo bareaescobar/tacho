@@ -34,9 +34,10 @@ test.describe("AppShell", () => {
     await skipWelcome(page, baseURL);
   });
 
-  test("Inicio: próximos planes o Tacho durmiendo si no hay", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Próximos planes" })).toBeVisible();
+  test("Planes: la lista de planes o Tacho durmiendo si no hay", async ({ page }) => {
+    await page.goto("/?vista=lista");
+    await expect(page.getByRole("heading", { level: 1, name: "Planes" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Lista" })).toHaveAttribute("aria-checked", "true");
     const cards = page.locator('a[href^="/plan/"]');
     if ((await cards.count()) === 0) {
       await expect(page.locator('img[data-pose="duerme"]')).toBeVisible();
@@ -67,7 +68,7 @@ test.describe("AppShell", () => {
       await bottomNav.getByRole("link", { name: "Nuevo plan" }).click();
       await expect(page.getByRole("heading", { name: "Nuevo plan", level: 1 })).toBeVisible();
       await expect(bottomNav).toBeHidden();
-      await page.getByRole("link", { name: "Volver a Inicio" }).click();
+      await page.getByRole("link", { name: "Volver a Planes" }).click();
       await expect(bottomNav).toBeVisible();
     } else {
       await expect(bottomNav).toBeHidden();

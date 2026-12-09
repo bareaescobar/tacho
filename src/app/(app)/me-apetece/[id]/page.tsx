@@ -26,7 +26,7 @@ export default async function CravingDetailPage({
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-5">
-      <PageHeader title="Me apetece…" back={{ href: "/", label: "a Inicio" }} />
+      <PageHeader title="Me apetece…" back={{ href: "/", label: "a Planes" }} />
       {craving.planId ? (
         <TachoSays pose="celebra">{await sayLine("cravingBecamePlan")}</TachoSays>
       ) : nuevo ? (

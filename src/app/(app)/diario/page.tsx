@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { TachoSays } from "@/components/tacho/TachoSays";
 import { formatPlanDate } from "@/lib/dates";
 import { groupByMonth, ratingFace, REVIEW_TAGS } from "@/lib/diary";
+import { aYearAgo } from "@/lib/people";
 import { getDiary } from "@/server/diary";
 import { sayLine } from "@/server/voice";
 
@@ -26,6 +27,7 @@ export default async function DiaryPage() {
     );
   }
 
+  const memories = aYearAgo(entries).slice(0, 2);
   return (
     <>
       <PageHeader
@@ -34,6 +36,44 @@ export default async function DiaryPage() {
         tacho={await sayLine("tipDiary")}
       />
       <div className="flex flex-col gap-8">
+        {memories.length > 0 ? (
+          <section
+            aria-labelledby="hace-un-ano"
+            className="flex flex-col gap-2 rounded-2xl border bg-card p-4 text-card-foreground"
+          >
+            <h2 id="hace-un-ano" className="font-bold">
+              Hace un año…
+            </h2>
+            <p className="text-sm text-muted-foreground">{await sayLine("yearAgo")}</p>
+            <ul className="flex flex-col gap-2 md:flex-row">
+              {memories.map((m) => (
+                <li key={m.planId} className="md:flex-1">
+                  <Link
+                    href={`/plan/${m.planId}`}
+                    className="flex min-h-14 items-center gap-3 overflow-hidden rounded-xl bg-secondary/60 pr-3 font-semibold underline-offset-4 hover:underline"
+                  >
+                    {m.coverUrl ? (
+                      <img src={m.coverUrl} alt="" className="size-14 shrink-0 object-cover" />
+                    ) : (
+                      <span
+                        aria-hidden
+                        className="flex size-14 shrink-0 items-center justify-center text-2xl"
+                      >
+                        {m.emoji ?? "✨"}
+                      </span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate">{m.title}</span>
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {formatPlanDate(m.startsAt, { allDay: m.allDay })}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         {groupByMonth(entries).map((group) => (
           <section
             key={group.key}

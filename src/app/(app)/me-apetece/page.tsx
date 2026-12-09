@@ -22,7 +22,7 @@ export default async function CravingPage({ searchParams }: PageProps<"/me-apete
   return (
     <div className="mx-auto w-full max-w-xl">
       <PageHeader
-        back={{ href: "/", label: "a Inicio" }}
+        back={{ href: "/", label: "a Planes" }}
         title="Me apetece…"
         description="Un plan rápido, sin compromiso."
       />

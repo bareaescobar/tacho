@@ -9,13 +9,23 @@ import { TachoSays } from "@/components/tacho/TachoSays";
 import { getSession } from "@/server/auth";
 import { getMyCrews } from "@/server/crews";
 import { getFriends } from "@/server/contacts";
+import { getGoalNudges } from "@/server/people";
+import { agoLabel } from "@/lib/people";
+import { fillLine } from "@/lib/voice/pick";
 import { sayLine } from "@/server/voice";
 
 export const metadata: Metadata = { title: "Personas" };
 
 /** Personas (PLAN.md §6.13): cuadrillas y gente con la que quedas. */
 export default async function PeoplePage() {
-  const [{ user }, crews, friends] = await Promise.all([getSession(), getMyCrews(), getFriends()]);
+  const [{ user }, crews, friends, nudges, nudgeText, nudgeNeverText] = await Promise.all([
+    getSession(),
+    getMyCrews(),
+    getFriends(),
+    getGoalNudges(),
+    sayLine("goalNudge"),
+    sayLine("goalNudgeNever"),
+  ]);
   const isGuest = user?.isAnonymous ?? true;
   const empty = crews.length === 0 && friends.length === 0;
 
@@ -32,6 +42,21 @@ export default async function PeoplePage() {
         </TachoSays>
       ) : null}
 
+      {nudges.length > 0 ? (
+        <div className="mb-6 flex flex-col gap-2 md:flex-row">
+          {nudges.map((n) => (
+            <Link
+              key={n.personId}
+              href={`/personas/${n.personId}`}
+              className="rounded-2xl border border-dashed bg-card p-4 text-sm font-medium text-card-foreground transition-colors hover:bg-secondary md:flex-1"
+            >
+              {n.daysSince === null
+                ? fillLine(nudgeNeverText, { name: n.name })
+                : fillLine(nudgeText, { name: n.name, ago: agoLabel(n.daysSince) })}
+            </Link>
+          ))}
+        </div>
+      ) : null}
       <div className="grid gap-6 md:grid-cols-2 md:items-start">
         {friends.length > 0 || !isGuest ? (
           <section aria-labelledby="friends-title" className="flex flex-col gap-3">

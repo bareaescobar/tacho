@@ -11,3 +11,6 @@ export type CreateMode = "wizard" | "quick";
 export function toCreateMode(value: string | undefined): CreateMode {
   return value === "quick" ? "quick" : "wizard";
 }
+
+/** Vista de Planes (Lista o Calendario): se queda hasta que la cambies. */
+export const PLANS_VIEW_COOKIE = "tacho_plans_view";

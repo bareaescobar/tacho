@@ -22,10 +22,15 @@ test("calendario: el plan sale en su día y «Plan este día» trae la fecha", a
   await page.getByRole("button", { name: "Crear plan" }).click();
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
-  // Desde Inicio al calendario.
+  // En Planes, la pestaña Calendario se queda elegida.
+  await page.goto("/?vista=lista");
+  await page.getByRole("radio", { name: "Calendario" }).click();
+  await expect(page).toHaveURL(/vista=calendario/);
   await page.goto("/");
-  await page.getByRole("link", { name: "Calendario", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Calendario" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
   if (!day.startsWith(inDays(0).slice(0, 7))) {
     await page.getByRole("link", { name: "Mes siguiente" }).click();
   }
@@ -46,7 +51,7 @@ test("editar: atrás arriba, guardar abajo y aviso de guardado", async ({ page }
     // En los formularios la barra inferior se oculta.
     await expect(page.getByRole("navigation", { name: "Navegación principal" })).toBeHidden();
   }
-  await expect(page.getByRole("link", { name: "Volver a Inicio" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Volver a Planes" })).toBeVisible();
   await page.getByLabel("Qué").fill(title);
   await page.getByRole("button", { name: "Crear plan" }).click();
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
@@ -62,7 +67,7 @@ test("editar: atrás arriba, guardar abajo y aviso de guardado", async ({ page }
   await expect(page).not.toHaveURL(/hecho=/);
 
   await page.getByRole("link", { name: "Volver a mis planes" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Inicio" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Planes" })).toBeVisible();
 });
 
 test("invitados recordados y editar el recuerdo de un plan terminado", async ({ page }) => {

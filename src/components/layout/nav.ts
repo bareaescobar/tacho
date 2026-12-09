@@ -1,10 +1,10 @@
-import { BookHeart, CircleUser, House, Plus, Users, type LucideIcon } from "lucide-react";
+import { BookHeart, CalendarCheck, CircleUser, Plus, Users, type LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon };
 
 /** Secciones principales (PLAN.md §7). */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Inicio", icon: House },
+  { href: "/", label: "Planes", icon: CalendarCheck },
   { href: "/diario", label: "Diario", icon: BookHeart },
   { href: "/personas", label: "Personas", icon: Users },
   { href: "/perfil", label: "Perfil", icon: CircleUser },
@@ -13,7 +13,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
 export const NEW_PLAN_ITEM: NavItem = { href: "/nuevo", label: "Nuevo plan", icon: Plus };
 
 export function isActive(pathname: string, href: string): boolean {
-  // El calendario es otra vista de Inicio.
+  // El calendario es otra vista de Planes.
   if (href === "/") return pathname === "/" || pathname.startsWith("/calendario");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
