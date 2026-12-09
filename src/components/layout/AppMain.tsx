@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { WaTestBanner } from "@/components/feedback/WaTestGuard";
 import { cn } from "@/lib/utils";
 
 import { isFocusRoute } from "./nav";
@@ -18,6 +19,7 @@ export function AppMain({ children }: { children: ReactNode }) {
         focus ? "pb-6" : "pb-28",
       )}
     >
+      <WaTestBanner />
       {children}
     </main>
   );

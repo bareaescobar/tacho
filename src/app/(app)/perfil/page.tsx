@@ -4,6 +4,7 @@ import { Heart, LogOut } from "lucide-react";
 import { GuestUpgrade } from "@/components/auth/GuestUpgrade";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ProfileForm } from "@/components/profile/ProfileForm";
+import { WaTestCard } from "@/components/profile/WaTestCard";
 import { NotificationsCard } from "@/components/push/NotificationsCard";
 import { SaleroSelector, ThemeSelector } from "@/components/profile/PreferencesPanel";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { APP_CREDITS } from "@/config/app";
 import { requireOnboardedProfile } from "@/server/auth";
 import { signOut } from "@/server/auth-actions";
+import { getWaTest } from "@/server/contacts";
 import { getNotificationPrefs } from "@/server/push";
 import { sayLine } from "@/server/voice";
 
@@ -19,12 +21,13 @@ export const metadata: Metadata = { title: "Perfil" };
 export default async function ProfilePage({ searchParams }: PageProps<"/perfil">) {
   const { user, profile } = await requireOnboardedProfile();
   const params = await searchParams;
-  const [savedLine, guestLine, sentLine, errorLine, prefs] = await Promise.all([
+  const [savedLine, guestLine, sentLine, errorLine, prefs, waTest] = await Promise.all([
     sayLine("profileSaved"),
     sayLine("guestUpgrade"),
     sayLine("magicLinkSent"),
     sayLine("loginError"),
     getNotificationPrefs(),
+    getWaTest(),
   ]);
 
   return (
@@ -102,6 +105,18 @@ export default async function ProfilePage({ searchParams }: PageProps<"/perfil">
           </CardHeader>
           <CardContent>
             <SaleroSelector />
+          </CardContent>
+        </Card>
+
+        <Card id="pruebas" className="scroll-mt-24">
+          <CardHeader>
+            <CardTitle>Modo pruebas de WhatsApp</CardTitle>
+            <CardDescription>
+              Para probar Tacho sin mandar mensajes a nadie por error.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <WaTestCard defaults={waTest} myPhone={profile.phone} />
           </CardContent>
         </Card>
 

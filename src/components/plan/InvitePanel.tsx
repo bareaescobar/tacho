@@ -1,5 +1,6 @@
 "use client";
 
+import { useWaTest } from "@/components/feedback/WaTestGuard";
 import { Link2, MessageCircle, Phone, Share2 } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 
@@ -39,11 +40,13 @@ export function InvitePanel({
   const [message, setMessage] = useState(() =>
     buildWhatsAppMessage("invite", plan, { link: shareLink }),
   );
-  const canShare = useSyncExternalStore(
-    noop,
-    () => typeof navigator.share === "function",
-    () => false,
-  );
+  const waTest = useWaTest();
+  const canShare =
+    useSyncExternalStore(
+      noop,
+      () => typeof navigator.share === "function",
+      () => false,
+    ) && !waTest.on;
 
   async function share() {
     try {
