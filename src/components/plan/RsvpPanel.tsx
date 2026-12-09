@@ -28,7 +28,7 @@ const OPTIONS: { value: RsvpAnswer; icon: LucideIcon; active: string }[] = [
 
 type Lines = { going: string; maybe: string; notGoing: string };
 
-/** Mi respuesta: botones grandes y nota opcional (PLAN.md §6.6). */
+/** Mi respuesta: cuatro botones en una fila y nota opcional (PLAN.md §6.6). */
 export function RsvpPanel({
   planId,
   rsvp,
@@ -78,7 +78,7 @@ export function RsvpPanel({
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label="¿Vas?" className="grid grid-cols-2 gap-2 2xl:grid-cols-4">
+      <div role="group" aria-label="¿Vas?" className="grid grid-cols-4 gap-1.5">
         {OPTIONS.map(({ value, icon: Icon, active }) => {
           const selected = optimistic.rsvp === value;
           return (
@@ -89,7 +89,7 @@ export function RsvpPanel({
               disabled={pending}
               onClick={() => choose(value)}
               className={cn(
-                "flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 bg-card px-3 text-base font-bold whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-wait",
+                "flex min-h-14 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl border-2 bg-card px-1 py-1.5 text-sm leading-tight font-bold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-wait md:flex-row md:gap-2 md:text-base",
                 selected ? active : "border-border hover:bg-secondary",
               )}
             >
@@ -100,7 +100,9 @@ export function RsvpPanel({
         })}
       </div>
 
-      {seatHint ? <p className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{seatHint}</p> : null}
+      {seatHint ? (
+        <p className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{seatHint}</p>
+      ) : null}
 
       {showNote ? (
         <form

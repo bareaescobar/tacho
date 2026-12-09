@@ -62,7 +62,9 @@ test.describe("planes", () => {
 
     await expect(page).toHaveURL(/\/plan\/[0-9a-f-]{36}\?nuevo=1$/);
     await expect(page.getByRole("heading", { level: 1, name: "Cañas" })).toBeVisible();
-    await expect(page.locator("header").getByText("Fecha por decidir").first()).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Cuándo" }).getByText("Fecha por decidir"),
+    ).toBeVisible();
     await expect(page.locator('img[data-pose="celebra"]')).toBeVisible();
   });
 
@@ -103,7 +105,9 @@ test.describe("planes", () => {
     await page.getByRole("button", { name: "Guardar cambios" }).click();
     await expect(page).toHaveURL(planUrl);
     await expect(page.getByRole("heading", { level: 1, name: `${title} editado` })).toBeVisible();
-    await expect(page.locator("header").getByText("Mañana · 19:30")).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Cuándo" }).getByText("Mañana · 19:30"),
+    ).toBeVisible();
     await expect(page.locator("header").getByText("Confirmado")).toBeVisible();
     await page.getByText("Historial").click();
     await expect(page.getByText(/ha fijado la fecha: Mañana · 19:30/)).toBeVisible();

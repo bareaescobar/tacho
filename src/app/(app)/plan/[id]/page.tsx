@@ -1,4 +1,14 @@
-import { CalendarDays, ChevronDown, Pencil, Plus, UserPlus } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronDown,
+  MapPin,
+  Pencil,
+  Plus,
+  Sparkles,
+  UserPlus,
+  Users,
+  Wallet,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -20,6 +30,8 @@ import { PollsSection } from "@/components/poll/PollsSection";
 import { PlanStatusBadge } from "@/components/plan/PlanStatusBadge";
 import { RsvpPanel } from "@/components/plan/RsvpPanel";
 import { CapacityCard } from "@/components/plan/CapacityCard";
+import { BlockAction } from "@/components/plan/BlockAction";
+import { BlockCard, PlanBlock } from "@/components/plan/PlanBlock";
 import { capacity, capacityLabel } from "@/lib/sport";
 import { buildWhatsAppMessage, whatsappLink } from "@/lib/whatsapp/messages";
 import { WhatsAppGroupCard } from "@/components/plan/WhatsAppGroupCard";
@@ -28,7 +40,6 @@ import { TachoTip } from "@/components/tacho/TachoTip";
 import { BackButton } from "@/components/layout/BackButton";
 import { planTipKey } from "@/lib/plans/tips";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatPlanDate, inMadrid, madridDateKey, recentChangeLabel } from "@/lib/dates";
 import { planPermissions } from "@/lib/plans/manage";
 import { planSummaryText } from "@/lib/plans/summary";
@@ -185,6 +196,17 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
           }),
         )
       : null;
+  const openDatePoll = polls.some((p) => p.kind === "date" && !p.isClosed);
+  const pollProps = {
+    planId: plan.id,
+    polls,
+    people,
+    myParticipantId: me?.id ?? null,
+    isOrganizer,
+    open,
+    messagePlan,
+    shareLink,
+  };
   const summary = planSummaryText({
     title: plan.title,
     emoji: plan.emoji,
@@ -279,10 +301,6 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
           </h1>
           <div className="flex flex-wrap items-center gap-2">
             <PlanStatusBadge status={plan.status} />
-            <span className="flex items-center gap-1.5 text-base font-semibold">
-              <CalendarDays className="size-5 text-primary" aria-hidden />
-              {formatPlanDate(plan.starts_at, { allDay: plan.all_day })}
-            </span>
             {crew ? (
               <Link
                 href={`/personas/cuadrilla/${crew.id}`}
@@ -293,39 +311,62 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               </Link>
             ) : null}
           </div>
-          <CopyButton
-            variant="ghost"
-            size="sm"
-            className="-ml-2 w-fit"
-            text={summary}
-            label="Copiar resumen del plan"
-            copiedLabel="Resumen copiado"
-          />
         </div>
       </header>
+
+      {me && open ? (
+        <section aria-label="Tu respuesta">
+          <RsvpPanel
+            planId={plan.id}
+            rsvp={me.rsvp}
+            note={me.rsvpNote}
+            lines={{ going, maybe, notGoing }}
+            seatHint={seatHint}
+          />
+        </section>
+      ) : null}
       {tipLine && !nuevo && !respondido ? <TachoTip>{tipLine}</TachoTip> : null}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-6">
-          {me && open ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>¿Vas?</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <RsvpPanel
-                  planId={plan.id}
-                  rsvp={me.rsvp}
-                  note={me.rsvpNote}
-                  lines={{ going, maybe, notGoing }}
-                  seatHint={seatHint}
-                />
-              </CardContent>
-            </Card>
-          ) : null}
           {done && me ? <ReviewCard planId={plan.id} initial={myReview} intro={howWasIt} /> : null}
           {done ? photos : null}
-          <div className="flex flex-col gap-3">
+
+          <PlanBlock
+            id="cuando"
+            icon={CalendarDays}
+            label="Cuándo"
+            action={
+              permissions.canEdit ? (
+                <BlockAction href={`/plan/${plan.id}/editar`} label="Cambiar cuándo" />
+              ) : null
+            }
+          >
+            <BlockCard>
+              <p className="text-lg font-bold">
+                {formatPlanDate(plan.starts_at, { allDay: plan.all_day })}
+              </p>
+              {!plan.starts_at && isOrganizer && open && !openDatePoll ? (
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={`/plan/${plan.id}/editar`}>Elegir fecha</Link>
+                  </Button>
+                  <Button asChild size="sm">
+                    <Link href={`/plan/${plan.id}/votacion?tipo=fecha`}>Que voten</Link>
+                  </Button>
+                </div>
+              ) : null}
+            </BlockCard>
+            <PollsSection
+              {...pollProps}
+              kinds={["date"]}
+              create={[]}
+              heading={null}
+              sectionId="votaciones-fecha"
+            />
+          </PlanBlock>
+
+          <PlanBlock id="donde" icon={MapPin} label="Dónde">
             <OfficialPlaceCard
               planId={plan.id}
               place={official}
@@ -349,83 +390,27 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
               canAdd={!!me && open}
               hasOfficial={!!official}
             />
-          </div>
-
-          {links && shareLink && open ? (
-            <details
-              id="invitar"
-              open={!!(nuevo || invitar)}
-              className="group scroll-mt-24 rounded-2xl border bg-card text-card-foreground"
-            >
-              <summary className="flex cursor-pointer list-none items-center gap-3 p-4 font-bold [&::-webkit-details-marker]:hidden">
-                <UserPlus className="size-5 text-primary" aria-hidden />
-                <span className="flex-1">Invitar</span>
-                <ChevronDown
-                  className="size-5 text-muted-foreground transition-transform group-open:rotate-180"
-                  aria-hidden
-                />
-              </summary>
-              <div className="flex flex-col gap-4 px-4 pb-4">
-                <InvitePanel
-                  plan={messagePlan}
-                  shareLink={shareLink}
-                  hint={inviteHint}
-                  people={links.people
-                    .filter((p) => p.id !== me?.id)
-                    .map((p) => ({
-                      id: p.id,
-                      name: p.name,
-                      phone: p.phone,
-                      link: `${siteUrl}/i/${p.inviteToken}`,
-                      rsvp: p.rsvp,
-                      claimed: p.claimed,
-                    }))}
-                />
-                <Button asChild variant="outline" className="w-fit">
-                  <Link href={`/plan/${plan.id}/personas`}>
-                    <UserPlus aria-hidden />
-                    Añadir personas
-                  </Link>
-                </Button>
-              </div>
-            </details>
-          ) : null}
-
-          {open ? (
-            <WhatsAppGroupCard
-              planId={plan.id}
-              plan={messagePlan}
-              groupUrl={plan.whatsapp_group_url}
-              isOrganizer={isOrganizer}
-              infoLink={shareLink ?? `${siteUrl}/plan/${plan.id}`}
-              placeChanged={!!recentChangeLabel(plan.place_changed_at)}
+            <PollsSection
+              {...pollProps}
+              kinds={["place"]}
+              create={["place"]}
+              heading={null}
+              sectionId="votaciones-sitio"
             />
-          ) : null}
+          </PlanBlock>
 
-          <PollsSection
-            planId={plan.id}
-            polls={polls}
-            people={people}
-            myParticipantId={me?.id ?? null}
-            isOrganizer={isOrganizer}
-            open={open}
-            messagePlan={messagePlan}
-            shareLink={shareLink}
-          />
-
-          <KeyInfoSection
-            planId={plan.id}
-            items={keyInfo}
-            canEdit={isOrganizer && open}
-            suggestions={getTemplate(plan.template_key).keyInfo ?? []}
-          />
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Asistencia</CardTitle>
-              <p className="text-sm text-muted-foreground">{attendanceSummary(participants)}</p>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
+          <PlanBlock
+            id="quien"
+            icon={Users}
+            label="Quién"
+            action={
+              isOrganizer && open ? (
+                <BlockAction href={`/plan/${plan.id}/personas`} label="Añadir personas" />
+              ) : null
+            }
+          >
+            <BlockCard>
+              <p className="font-semibold">{attendanceSummary(participants)}</p>
               {showSeats ? (
                 <CapacityCard
                   planId={plan.id}
@@ -437,68 +422,134 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
                 />
               ) : null}
               <Attendance participants={participants} />
-            </CardContent>
-          </Card>
+            </BlockCard>
+            {links && shareLink && open ? (
+              <details
+                id="invitar"
+                open={!!(nuevo || invitar)}
+                className="group scroll-mt-24 rounded-2xl border bg-card text-card-foreground"
+              >
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 p-4 font-bold [&::-webkit-details-marker]:hidden">
+                  <UserPlus className="size-5 text-primary" aria-hidden />
+                  <span className="flex-1">Invitar por WhatsApp</span>
+                  <ChevronDown
+                    className="size-5 text-muted-foreground transition-transform group-open:rotate-180"
+                    aria-hidden
+                  />
+                </summary>
+                <div className="flex flex-col gap-4 px-4 pb-4">
+                  <InvitePanel
+                    plan={messagePlan}
+                    shareLink={shareLink}
+                    hint={inviteHint}
+                    people={links.people
+                      .filter((p) => p.id !== me?.id)
+                      .map((p) => ({
+                        id: p.id,
+                        name: p.name,
+                        phone: p.phone,
+                        link: `${siteUrl}/i/${p.inviteToken}`,
+                        rsvp: p.rsvp,
+                        claimed: p.claimed,
+                      }))}
+                  />
+                </div>
+              </details>
+            ) : null}
+            {open ? (
+              <WhatsAppGroupCard
+                planId={plan.id}
+                plan={messagePlan}
+                groupUrl={plan.whatsapp_group_url}
+                isOrganizer={isOrganizer}
+                infoLink={shareLink ?? `${siteUrl}/plan/${plan.id}`}
+                placeChanged={!!recentChangeLabel(plan.place_changed_at)}
+              />
+            ) : null}
+          </PlanBlock>
         </div>
 
         <aside className="flex flex-col gap-6" aria-label="Más del plan">
-          {modules.includes("bring_list") ? (
-            <BringListSection
-              planId={plan.id}
-              templateKey={plan.template_key}
-              people={people}
-              myParticipantId={me?.id ?? null}
-              myUserId={user?.id ?? null}
-              isOrganizer={isOrganizer}
-              open={open}
-              expensesEnabled={modules.includes("expenses") && status !== "cancelled"}
-            />
-          ) : null}
           {modules.includes("expenses") ? (
-            <ExpensesSection
+            <PlanBlock id="gastos" icon={Wallet} label="Gastos">
+              <ExpensesSection
+                planId={plan.id}
+                people={peopleRsvp}
+                myParticipantId={me?.id ?? null}
+                myUserId={user?.id ?? null}
+                isOrganizer={isOrganizer}
+                canEdit={!!me && status !== "cancelled"}
+                messagePlan={messagePlan}
+                planLink={`${siteUrl}/plan/${plan.id}`}
+                initialDescription={typeof gasto === "string" ? gasto.slice(0, 80) : undefined}
+              />
+            </PlanBlock>
+          ) : null}
+
+          <PlanBlock id="extras" icon={Sparkles} label="Extras">
+            {modules.includes("bring_list") ? (
+              <BringListSection
+                planId={plan.id}
+                templateKey={plan.template_key}
+                people={people}
+                myParticipantId={me?.id ?? null}
+                myUserId={user?.id ?? null}
+                isOrganizer={isOrganizer}
+                open={open}
+                expensesEnabled={modules.includes("expenses") && status !== "cancelled"}
+              />
+            ) : null}
+            {modules.includes("raffle") ? (
+              <RaffleSection
+                planId={plan.id}
+                people={peopleRsvp}
+                canEdit={!!me && status !== "cancelled"}
+                messagePlan={messagePlan}
+                planLink={`${siteUrl}/plan/${plan.id}`}
+              />
+            ) : null}
+            {modules.includes("car_rides") ? (
+              <CarRidesSection
+                planId={plan.id}
+                people={peopleRsvp}
+                myParticipantId={me?.id ?? null}
+                isOrganizer={isOrganizer}
+                canEdit={!!me && open}
+                startsAt={plan.starts_at}
+                messagePlan={messagePlan}
+                planLink={`${siteUrl}/plan/${plan.id}`}
+              />
+            ) : null}
+            <PollsSection {...pollProps} kinds={["generic"]} create={["other"]} heading={null} />
+            <KeyInfoSection
               planId={plan.id}
-              people={peopleRsvp}
-              myParticipantId={me?.id ?? null}
-              myUserId={user?.id ?? null}
-              isOrganizer={isOrganizer}
-              canEdit={!!me && status !== "cancelled"}
-              messagePlan={messagePlan}
-              planLink={`${siteUrl}/plan/${plan.id}`}
-              initialDescription={typeof gasto === "string" ? gasto.slice(0, 80) : undefined}
+              items={keyInfo}
+              canEdit={isOrganizer && open}
+              suggestions={getTemplate(plan.template_key).keyInfo ?? []}
             />
-          ) : null}
-          {modules.includes("raffle") ? (
-            <RaffleSection
-              planId={plan.id}
-              people={peopleRsvp}
-              canEdit={!!me && status !== "cancelled"}
-              messagePlan={messagePlan}
-              planLink={`${siteUrl}/plan/${plan.id}`}
-            />
-          ) : null}
-          {modules.includes("car_rides") ? (
-            <CarRidesSection
-              planId={plan.id}
-              people={peopleRsvp}
-              myParticipantId={me?.id ?? null}
-              isOrganizer={isOrganizer}
-              canEdit={!!me && open}
-              startsAt={plan.starts_at}
-              messagePlan={messagePlan}
-              planLink={`${siteUrl}/plan/${plan.id}`}
-            />
-          ) : null}
-          {isOrganizer && open ? (
-            <Button asChild variant="outline" className="w-full border-dashed">
-              <Link href={`/plan/${plan.id}/modulos`}>
-                <Plus aria-hidden />
-                Añadir al plan
-              </Link>
-            </Button>
-          ) : null}
-          {done ? null : photos}
+            {done ? null : photos}
+            {isOrganizer && open ? (
+              <Button asChild variant="outline" className="w-full border-dashed">
+                <Link href={`/plan/${plan.id}/modulos`}>
+                  <Plus aria-hidden />
+                  Añadir al plan
+                </Link>
+              </Button>
+            ) : null}
+          </PlanBlock>
+
           {isOrganizer && started && open ? <FinishPlanButton planId={plan.id} /> : null}
-          <PlanHistory events={events} />
+          <div className="flex flex-col gap-2">
+            <PlanHistory events={events} />
+            <CopyButton
+              variant="ghost"
+              size="sm"
+              className="w-fit"
+              text={summary}
+              label="Copiar resumen del plan"
+              copiedLabel="Resumen copiado"
+            />
+          </div>
           <PlanOrganizerActions planId={plan.id} title={plan.title} permissions={permissions} />
         </aside>
       </div>

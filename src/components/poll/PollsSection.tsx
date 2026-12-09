@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { buildWhatsAppMessage, whatsappLink, type MessagePlan } from "@/lib/whatsapp/messages";
 import type { PollView } from "@/server/polls";
+import type { PollKind } from "@/lib/polls";
 
 import { PollCard } from "./PollCard";
 
@@ -17,6 +18,10 @@ export function PollsSection({
   open,
   messagePlan,
   shareLink,
+  kinds,
+  create = ["date", "place", "other"],
+  heading = "Votaciones",
+  sectionId = "votaciones",
 }: {
   planId: string;
   polls: PollView[];
@@ -26,21 +31,34 @@ export function PollsSection({
   open: boolean;
   messagePlan: MessagePlan;
   shareLink: string | null;
+  /** Solo estas votaciones (p. ej. las de fecha en «Cuándo»). */
+  kinds?: PollKind[];
+  /** Qué botones de crear votación enseñar a quien organiza. */
+  create?: ("date" | "place" | "other")[];
+  heading?: string | null;
+  sectionId?: string;
 }) {
-  const canCreate = isOrganizer && open;
+  const allPolls = polls;
+  polls = kinds ? polls.filter((p) => kinds.includes(p.kind)) : polls;
+  const canCreate = isOrganizer && open && create.length > 0;
   if (polls.length === 0 && !canCreate) return null;
-  const openDate = polls.some((p) => !p.isClosed && p.kind === "date");
-  const openPlace = polls.some((p) => !p.isClosed && p.kind === "place");
+  const openDate =
+    !create.includes("date") || allPolls.some((p) => !p.isClosed && p.kind === "date");
+  const openPlace =
+    !create.includes("place") || allPolls.some((p) => !p.isClosed && p.kind === "place");
 
   return (
     <section
-      id="votaciones"
-      aria-labelledby="votaciones-title"
+      id={sectionId}
+      aria-labelledby={heading ? `${sectionId}-title` : undefined}
+      aria-label={heading ? undefined : "Votaciones"}
       className="flex scroll-mt-24 flex-col gap-3"
     >
-      <h2 id="votaciones-title" className="px-1 text-sm font-bold text-muted-foreground">
-        Votaciones
-      </h2>
+      {heading ? (
+        <h2 id={`${sectionId}-title`} className="px-1 text-sm font-bold text-muted-foreground">
+          {heading}
+        </h2>
+      ) : null}
 
       {polls.map((poll) => (
         <PollCard
@@ -82,12 +100,14 @@ export function PollsSection({
               </Link>
             </Button>
           )}
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/plan/${planId}/votacion?tipo=otra`}>
-              <ListChecks aria-hidden />
-              Otra votación
-            </Link>
-          </Button>
+          {create.includes("other") ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/plan/${planId}/votacion?tipo=otra`}>
+                <ListChecks aria-hidden />
+                Otra votación
+              </Link>
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </section>
