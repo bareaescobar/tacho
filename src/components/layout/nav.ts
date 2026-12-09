@@ -25,6 +25,7 @@ export function isActive(pathname: string, href: string): boolean {
 const FOCUS_ROUTES = [
   /^\/nuevo\/?$/,
   /^\/plan\/[^/]+\/(editar|lugar|personas|modulos|votacion|recuerdo)\/?$/,
+  /^\/personas\/contacto\/nuevo\/?$/,
 ];
 
 export function isFocusRoute(pathname: string): boolean {

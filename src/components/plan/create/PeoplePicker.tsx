@@ -148,7 +148,7 @@ export function PeoplePicker({
 
       {suggestions.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-semibold">Invitados de otros planes</p>
+          <p className="text-sm font-semibold">Tus amigos</p>
           <ul className="flex flex-wrap gap-2">
             {suggestions.map((g) => {
               const selected = hasGuest(guests, g.name);

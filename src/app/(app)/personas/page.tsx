@@ -3,33 +3,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CreateCrewForm } from "@/components/crews/CrewForm";
+import { FriendsList } from "@/components/people/FriendsList";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { UserAvatar } from "@/components/profile/UserAvatar";
 import { TachoSays } from "@/components/tacho/TachoSays";
-import { Button } from "@/components/ui/button";
 import { getSession } from "@/server/auth";
 import { getMyCrews } from "@/server/crews";
-import { getKnownPeople } from "@/server/plans";
+import { getFriends } from "@/server/contacts";
 import { sayLine } from "@/server/voice";
 
 export const metadata: Metadata = { title: "Personas" };
 
 /** Personas (PLAN.md §6.13): cuadrillas y gente con la que quedas. */
 export default async function PeoplePage() {
-  const [{ user }, crews, known] = await Promise.all([
-    getSession(),
-    getMyCrews(),
-    getKnownPeople(),
-  ]);
+  const [{ user }, crews, friends] = await Promise.all([getSession(), getMyCrews(), getFriends()]);
   const isGuest = user?.isAnonymous ?? true;
-  const empty = crews.length === 0 && known.length === 0;
+  const empty = crews.length === 0 && friends.length === 0;
 
   return (
     <>
       <PageHeader
         title="Personas"
-        description="Tus cuadrillas y la gente con la que más quedas."
-        tacho={empty ? undefined : await sayLine("tipPeople")}
+        description="Tus cuadrillas y tus amigos: la gente que añades a tus planes."
+        tacho={empty ? undefined : await sayLine(friends.length > 0 ? "tipFriends" : "tipPeople")}
       />
       {empty ? (
         <TachoSays pose="saluda" className="py-6">
@@ -38,6 +33,17 @@ export default async function PeoplePage() {
       ) : null}
 
       <div className="grid gap-6 md:grid-cols-2 md:items-start">
+        {friends.length > 0 || !isGuest ? (
+          <section aria-labelledby="friends-title" className="flex flex-col gap-3">
+            <h2 id="friends-title" className="text-lg font-bold">
+              Amigos{" "}
+              <span className="text-base font-normal text-muted-foreground">
+                ({friends.length})
+              </span>
+            </h2>
+            <FriendsList friends={friends} canEdit={!isGuest} />
+          </section>
+        ) : null}
         <section aria-labelledby="crews-title" className="flex flex-col gap-3">
           <h2 id="crews-title" className="text-lg font-bold">
             Cuadrillas
@@ -83,7 +89,7 @@ export default async function PeoplePage() {
           ) : (
             <details
               className="group rounded-2xl border bg-card p-4 text-card-foreground shadow-sm"
-              open={crews.length === 0}
+              open={crews.length === 0 && friends.length === 0}
             >
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold">
                 <Plus className="size-5 text-primary" aria-hidden />
@@ -95,31 +101,6 @@ export default async function PeoplePage() {
             </details>
           )}
         </section>
-
-        {known.length > 0 ? (
-          <section aria-labelledby="known-title" className="flex flex-col gap-3">
-            <h2 id="known-title" className="text-lg font-bold">
-              Gente con la que quedas
-            </h2>
-            <ul className="flex flex-col gap-2">
-              {known.map((p) => (
-                <li key={p.id}>
-                  <Link
-                    href={`/personas/${p.id}`}
-                    className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card p-2 pr-3 text-card-foreground transition-colors outline-none hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                  >
-                    <UserAvatar name={p.name} src={p.avatarUrl} />
-                    <span className="flex-1 truncate font-semibold">{p.name}</span>
-                    <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Button asChild variant="outline">
-              <Link href="/nuevo">Nuevo plan</Link>
-            </Button>
-          </section>
-        ) : null}
       </div>
     </>
   );

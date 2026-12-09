@@ -48,3 +48,14 @@ for (const { crew_id } of crews ?? []) {
   if (leaveError) console.error("cuadrilla", crew_id, leaveError.message);
 }
 console.log(`cuadrillas: ${(crews ?? []).length}`);
+
+// Amigos del usuario de pruebas y modo pruebas de WhatsApp apagado.
+const { data: contacts } = await sb.from("contacts").select("id").eq("owner_id", auth.user.id);
+for (const { id } of contacts ?? []) {
+  const { error: cError } = await sb.rpc("delete_contact", { p_id: id });
+  if (cError) console.error("contacto", id, cError.message);
+}
+await sb.from("contacts").delete().eq("owner_id", auth.user.id);
+const { error: waError } = await sb.rpc("set_wa_test", { p_on: false, p_phones: [] });
+if (waError) console.error("modo pruebas", waError.message);
+console.log(`amigos: ${(contacts ?? []).length}`);

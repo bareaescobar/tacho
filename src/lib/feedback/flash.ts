@@ -11,6 +11,9 @@ export const FLASH_KEYS = {
   personas: "peopleAddedToast",
   recuerdo: "memoryUpdatedToast",
   perfil: "profileSaved",
+  amigo: "contactSavedToast",
+  fusionado: "contactsMergedToast",
+  quitado: "removedToast",
 } as const;
 
 export type FlashKey = keyof typeof FLASH_KEYS;

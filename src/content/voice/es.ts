@@ -799,6 +799,49 @@ export const voice = {
     ],
     normal: ["Aún no hay sitio.", "Falta elegir el lugar.", "Añade dónde quedáis."],
   },
+  contactSavedToast: {
+    arte: [
+      "Apuntado en tus amigos, {compa}. 📇",
+      "¡Fichado! Ya lo tengo a mano para el próximo plan.",
+      "Hecho. Ahora sí que sé a quién escribirle.",
+    ],
+    normal: ["Contacto guardado.", "Amigo guardado.", "Listo, contacto actualizado."],
+  },
+
+  contactsMergedToast: {
+    arte: [
+      "¡Dos en uno, {compa}! Ya es la misma persona. 🤝",
+      "Fusionados. Ni que fueran gemelos.",
+      "Juntitos quedan. Así no te lías.",
+    ],
+    normal: ["Contactos fusionados.", "Ya es un solo contacto.", "Listo, fusionados."],
+  },
+
+  tipFriends: {
+    arte: [
+      "Aquí está tu gente, {compa}. Toca a alguien para apuntarle el WhatsApp.",
+      "Si ves a alguien repetido, fusiónalo y listo.",
+      "Cuanta más gente apuntada, más rápido montas el siguiente plan.",
+    ],
+    normal: [
+      "Toca a alguien para editar su WhatsApp.",
+      "Si alguien sale dos veces, puedes fusionarlo.",
+      "Aquí aparece la gente que añades a tus planes.",
+    ],
+  },
+
+  waTestBlocked: {
+    arte: [
+      "Quieto parao, {compa}: estás en modo pruebas. Este mensaje no sale. 🧪",
+      "Modo pruebas: este lo guardo yo y no lo mando a nadie.",
+      "Ojú, casi se escapa. En pruebas solo escribo a los números permitidos.",
+    ],
+    normal: [
+      "Modo pruebas: este mensaje no se envía.",
+      "Estás en modo pruebas. WhatsApp no se abre para este número.",
+      "Modo pruebas activado: solo se abren los números permitidos.",
+    ],
+  },
 } as const satisfies Record<string, VoiceLine>;
 
 export type VoiceKey = keyof typeof voice;

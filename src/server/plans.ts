@@ -190,20 +190,27 @@ export async function getPlanDetail(planId: string): Promise<{
 
 export type KnownPerson = { id: string; name: string; avatarUrl: string | null };
 
-/** Personas con cuenta con las que ya he compartido planes (para "Quién"). */
-/** Invitados sin cuenta de mis planes (solo los que organizo), con teléfono. */
+/** Mis amigos sin cuenta (agenda privada), con su WhatsApp, para invitarlos otra vez. */
 export async function getPastGuests(): Promise<{ name: string; phone: string | null }[]> {
   const { user } = await getSession();
-  if (!user) return [];
+  if (!user || user.isAnonymous) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("get_past_guests", { p_limit: 30 });
+  const { data, error } = await supabase
+    .from("contacts")
+    .select("name, phone")
+    .eq("owner_id", user.id)
+    .is("linked_user_id", null)
+    .eq("hidden", false)
+    .order("updated_at", { ascending: false })
+    .limit(60);
   if (error) {
-    console.error("[plans] Invitados recordados:", error);
+    console.error("[plans] Amigos sin cuenta:", error);
     return [];
   }
-  return Array.isArray(data) ? (data as { name: string; phone: string | null }[]) : [];
+  return data ?? [];
 }
 
+/** Personas con cuenta con las que ya he compartido planes (para "Quién"). */
 export async function getKnownPeople(limit = 24): Promise<KnownPerson[]> {
   const { user } = await getSession();
   if (!user) return [];

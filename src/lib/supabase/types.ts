@@ -163,6 +163,55 @@ export type Database = {
           },
         ]
       }
+      contacts: {
+        Row: {
+          created_at: string
+          hidden: boolean
+          id: string
+          linked_user_id: string | null
+          name: string
+          owner_id: string
+          phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          linked_user_id?: string | null
+          name: string
+          owner_id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          linked_user_id?: string | null
+          name?: string
+          owner_id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contacts_linked_user_id_fkey"
+            columns: ["linked_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contacts_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       craving_joins: {
         Row: {
           craving_id: string
@@ -637,6 +686,7 @@ export type Database = {
       }
       plan_participants: {
         Row: {
+          contact_id: string | null
           created_at: string
           guest_name: string | null
           guest_phone: string | null
@@ -653,6 +703,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          contact_id?: string | null
           created_at?: string
           guest_name?: string | null
           guest_phone?: string | null
@@ -668,6 +719,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          contact_id?: string | null
           created_at?: string
           guest_name?: string | null
           guest_phone?: string | null
@@ -683,6 +735,13 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "plan_participants_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "plan_participants_plan_id_fkey"
             columns: ["plan_id"]
@@ -1081,6 +1140,8 @@ export type Database = {
           onboarded_at: string | null
           phone: string | null
           updated_at: string
+          wa_test_mode: boolean
+          wa_test_phones: string[]
         }
         ComputedFields: never
         Insert: {
@@ -1092,6 +1153,8 @@ export type Database = {
           onboarded_at?: string | null
           phone?: string | null
           updated_at?: string
+          wa_test_mode?: boolean
+          wa_test_phones?: string[]
         }
         Update: {
           avatar_url?: string | null
@@ -1102,6 +1165,8 @@ export type Database = {
           onboarded_at?: string | null
           phone?: string | null
           updated_at?: string
+          wa_test_mode?: boolean
+          wa_test_phones?: string[]
         }
         Relationships: []
       }
@@ -1327,10 +1392,16 @@ export type Database = {
       }
       _assert_plan_open: { Args: { p_plan_id: string }; Returns: undefined }
       _fill_spots: { Args: { p_plan_id: string }; Returns: number }
+      _knows_person: { Args: { p_user_id: string }; Returns: boolean }
+      _match_contact: {
+        Args: { p_name: string; p_owner: string; p_phone: string }
+        Returns: string
+      }
       _my_participant_id: { Args: { p_plan_id: string }; Returns: string }
       _push_notify: { Args: { p_body: Json }; Returns: undefined }
       _push_secret_ok: { Args: { p_secret: string }; Returns: boolean }
       _refresh_plan_status: { Args: { p_plan_id: string }; Returns: undefined }
+      _require_account: { Args: Record<PropertyKey, never>; Returns: string }
       _set_official_place: {
         Args: { p_actor: string; p_place_id: string }
         Returns: undefined
@@ -1454,6 +1525,10 @@ export type Database = {
       }
       delete_bring_item: { Args: { p_item_id: string }; Returns: undefined }
       delete_car_ride: { Args: { p_ride_id: string }; Returns: undefined }
+      delete_contact: {
+        Args: { p_id?: string; p_user_id?: string }
+        Returns: undefined
+      }
       delete_expense: { Args: { p_expense_id: string }; Returns: undefined }
       delete_key_info: { Args: { p_id: string }; Returns: undefined }
       delete_place: { Args: { p_place_id: string }; Returns: undefined }
@@ -1491,6 +1566,7 @@ export type Database = {
         Returns: undefined
       }
       finish_plan: { Args: { p_plan_id: string }; Returns: undefined }
+      get_contact_plans: { Args: { p_contact_id: string }; Returns: Json }
       get_crew_invite: {
         Args: { p_token: string }
         Returns: {
@@ -1516,6 +1592,8 @@ export type Database = {
           onboarded_at: string | null
           phone: string | null
           updated_at: string
+          wa_test_mode: boolean
+          wa_test_phones: string[]
         }[]
         SetofOptions: {
           from: "*"
@@ -1525,6 +1603,7 @@ export type Database = {
         }
       }
       get_past_guests: { Args: { p_limit?: number }; Returns: Json }
+      get_wa_test: { Args: Record<PropertyKey, never>; Returns: Json }
       is_crew_admin: { Args: { p_crew_id: string }; Returns: boolean }
       is_crew_member: { Args: { p_crew_id: string }; Returns: boolean }
       is_plan_member: { Args: { p_plan_id: string }; Returns: boolean }
@@ -1540,6 +1619,10 @@ export type Database = {
         Returns: undefined
       }
       leave_craving: { Args: { p_craving_id: string }; Returns: undefined }
+      merge_contacts: {
+        Args: { p_from: string; p_into?: string; p_into_user?: string }
+        Returns: string
+      }
       move_stop: {
         Args: { p_direction: number; p_place_id: string }
         Returns: undefined
@@ -1578,6 +1661,15 @@ export type Database = {
       }
       respond_to_plan: {
         Args: { p_note?: string; p_plan_id: string; p_rsvp: string }
+        Returns: string
+      }
+      save_contact: {
+        Args: {
+          p_id: string
+          p_linked_user_id?: string
+          p_name: string
+          p_phone: string
+        }
         Returns: string
       }
       save_plan_review: {
@@ -1631,6 +1723,10 @@ export type Database = {
       }
       set_stop_time: {
         Args: { p_place_id: string; p_visit_at: string }
+        Returns: undefined
+      }
+      set_wa_test: {
+        Args: { p_on: boolean; p_phones: string[] }
         Returns: undefined
       }
       set_whatsapp_group: {

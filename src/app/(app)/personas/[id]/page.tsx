@@ -4,12 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ContactForm } from "@/components/people/ContactForm";
+import { FriendActions } from "@/components/people/FriendActions";
 import { GoalPicker } from "@/components/people/GoalPicker";
 import { UserAvatar } from "@/components/profile/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { formatPlanDate } from "@/lib/dates";
 import { RATING_FACES } from "@/lib/diary";
 import { getTemplate } from "@/lib/plans/templates";
+import { getSession } from "@/server/auth";
+import { getContactForUser, getFriends } from "@/server/contacts";
 import { getPersonCard } from "@/server/people";
 
 export const metadata: Metadata = { title: "Persona" };
@@ -18,8 +22,15 @@ export const metadata: Metadata = { title: "Persona" };
 export default async function PersonPage({ params }: PageProps<"/personas/[id]">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const person = await getPersonCard(id);
+  const [person, { user }, friends, contact] = await Promise.all([
+    getPersonCard(id),
+    getSession(),
+    getFriends(),
+    getContactForUser(id),
+  ]);
   if (!person) notFound();
+  const canEdit = !!user && !user.isAnonymous;
+  const self = friends.find((f) => f.userId === id);
   const { stats } = person;
   const face = stats.avgRating
     ? RATING_FACES.find((f) => f.value === Math.round(stats.avgRating!))
@@ -114,6 +125,21 @@ export default async function PersonPage({ params }: PageProps<"/personas/[id]">
             </Link>
           </Button>
         </section>
+
+        {canEdit ? (
+          <section aria-labelledby="contacto" className="flex flex-col gap-3">
+            <h2 id="contacto" className="text-lg font-bold">
+              Contacto
+            </h2>
+            <ContactForm
+              contactId={contact?.id ?? null}
+              userId={contact ? null : person.id}
+              defaults={{ name: contact?.name ?? person.name, phone: contact?.phone ?? "" }}
+              submitLabel={self ? "Guardar" : "Añadir a Amigos"}
+            />
+          </section>
+        ) : null}
+        {canEdit && self ? <FriendActions self={self} friends={friends} /> : null}
       </div>
     </div>
   );
