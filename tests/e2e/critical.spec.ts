@@ -22,11 +22,13 @@ test("crear → invitar → responder sin cuenta → cambiar lugar → aviso en 
   const title = `Crítico ${uid()}`;
   await page.goto("/nuevo?modo=rapido");
   await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByRole("button", { name: "Mañana", exact: true }).click();
   await page.getByLabel(/Hora/).fill("21:00");
   await page.getByLabel("Añadir por nombre").fill("Rocío");
   await page.getByRole("button", { name: "Añadir", exact: true }).click();
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await addPlace(page, "Bar Uno");
   const planUrl = page.url().replace(/\?.*$/, "");

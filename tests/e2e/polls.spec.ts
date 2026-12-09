@@ -5,10 +5,12 @@ const uid = () => Math.random().toString(36).slice(2, 7);
 async function createPlan(page: Page, title: string, opts: { noDate?: boolean } = {}) {
   await page.goto("/nuevo?modo=rapido");
   await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   if (opts.noDate) await page.getByRole("button", { name: "Aún no sé" }).click();
   await page.getByLabel("Añadir por nombre").fill("Ana");
   await page.getByRole("button", { name: "Añadir", exact: true }).click();
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 }
 

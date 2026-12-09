@@ -22,7 +22,9 @@ test("me apetece: lanzarlo a la cuadrilla, compartir y cancelar", async ({ page 
   await page.getByRole("button", { name: "Lanzar a la cuadrilla" }).click();
   await page.waitForURL(/\/me-apetece\/[0-9a-f-]{36}\?nuevo=1/, { timeout: 15_000 });
 
-  const card = page.getByRole("article", { name: /☕ Me apetece un café (hoy|mañana) sobre las \d\d:\d\d por Triana/ });
+  const card = page.getByRole("article", {
+    name: /☕ Me apetece un café (hoy|mañana) sobre las \d\d:\d\d por Triana/,
+  });
   await expect(card).toBeVisible();
   await expect(card.getByText("De momento, solo Prueba E2E")).toBeVisible();
   await expect(card.getByRole("link", { name: "Mandar al grupo" })).toHaveAttribute(
@@ -33,7 +35,9 @@ test("me apetece: lanzarlo a la cuadrilla, compartir y cancelar", async ({ page 
   // En Inicio, con su crew.
   await page.goto("/");
   const home = page.getByRole("region", { name: "Me apetece…" });
-  const mine = home.getByRole("article", { name: /un café .* por Triana/ }).filter({ hasText: crew });
+  const mine = home
+    .getByRole("article", { name: /un café .* por Triana/ })
+    .filter({ hasText: crew });
   await expect(mine).toBeVisible();
   await mine.getByRole("button", { name: "Cancelar" }).click();
   await expect(mine).toHaveCount(0, { timeout: 15_000 });

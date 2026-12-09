@@ -40,16 +40,14 @@ test("cuadrillas: crear, invitar y montar un plan con ella", async ({ page, brow
   await page.getByRole("link", { name: `Nuevo plan con ${name}` }).click();
   await page.waitForURL(/\/nuevo\?cuadrilla=/);
   await expect(page.getByRole("heading", { level: 1, name: "Nuevo plan" })).toBeVisible();
-  if ((await page.getByRole("link", { name: "Modo rápido" }).count()) > 0) {
-    await page.getByRole("link", { name: "Modo rápido" }).click();
-    await page.waitForURL(/modo=rapido&cuadrilla=/);
-  }
+  await page.getByLabel("Qué").fill(`Partido ${name}`);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   await expect(page.getByRole("button", { name: new RegExp(name) })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await page.getByLabel("Qué").fill(`Partido ${name}`);
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: `Partido ${name}` })).toBeVisible({
     timeout: 15_000,
   });

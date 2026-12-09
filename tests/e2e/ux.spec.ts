@@ -11,15 +11,17 @@ function inDays(n: number): string {
 test("calendario: el plan sale en su día y «Plan este día» trae la fecha", async ({ page }) => {
   const title = `Cumple ${uid()}`;
   const day = inDays(9);
-  await page.goto(`/nuevo?modo=rapido&fecha=${day}`);
+  await page.goto(`/nuevo?fecha=${day}`);
+  await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   // La fecha llega ya elegida desde el calendario.
   await expect(page.getByRole("button", { name: "Elegir fecha" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await expect(page.getByLabel("Fecha")).toHaveValue(day);
-  await page.getByLabel("Qué").fill(title);
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
   // En Planes, la pestaña Calendario se queda elegida.
@@ -53,7 +55,9 @@ test("editar: atrás arriba, guardar abajo y aviso de guardado", async ({ page }
   }
   await expect(page.getByRole("link", { name: "Volver a Planes" })).toBeVisible();
   await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
   const fullUrl = page.url();
@@ -90,15 +94,19 @@ test("invitados recordados y editar el recuerdo de un plan terminado", async ({ 
   const guest = `Remedios ${uid()}`;
   await page.goto("/nuevo?modo=rapido");
   await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByRole("button", { name: "Hoy", exact: true }).click();
   await page.getByLabel(/Hora/).fill("00:00");
   await page.getByLabel("Añadir por nombre").fill(guest);
   await page.getByRole("button", { name: "Añadir", exact: true }).click();
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
   // En otro plan, el invitado sale para elegirlo de un toque.
   await page.goto("/nuevo?modo=rapido");
+  await page.getByLabel("Qué").fill(`Otro ${title}`);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   const chip = page.getByRole("button", { name: guest, exact: true });
   await expect(chip).toHaveAttribute("aria-pressed", "false");
   await chip.click();

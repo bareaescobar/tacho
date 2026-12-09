@@ -7,9 +7,11 @@ test("lugares, info clave y resumen del plan", async ({ page, context, browserNa
   await page.goto("/nuevo?modo=rapido");
   await page.getByRole("button", { name: "Partido" }).click();
   await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByRole("button", { name: "Mañana", exact: true }).click();
   await page.getByLabel(/Hora/).fill("10:00");
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   const planUrl = page.url().replace(/\?.*$/, "");
 
@@ -132,7 +134,9 @@ test.describe("buscador de sitios", () => {
     const title = `Cañas e2e ${uid()}`;
     await page.goto("/nuevo?modo=rapido");
     await page.getByLabel("Qué").fill(title);
+    await page.getByRole("button", { name: "Siguiente" }).click();
     await page.getByRole("button", { name: "Crear plan" }).click();
+    await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await page.getByRole("link", { name: "Añadir lugar" }).click();
     await page.getByRole("combobox").fill("bodeguita");

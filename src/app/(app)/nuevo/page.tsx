@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import Link from "next/link";
 
-import { PageHeader } from "@/components/layout/PageHeader";
-import { CreateWizard } from "@/components/plan/create/CreateWizard";
-import { QuickCreateForm } from "@/components/plan/create/QuickCreateForm";
+import { CreatePlanFlow } from "@/components/plan/create/CreatePlanFlow";
 import { parseDay } from "@/lib/calendar";
 import { madridDateKey } from "@/lib/dates";
-import { CREATE_MODE_COOKIE, toCreateMode } from "@/lib/preferences/cookies";
 import { getMyCrews } from "@/server/crews";
 import { getKnownPeople, getPastGuests } from "@/server/plans";
 import { sayLine } from "@/server/voice";
@@ -15,24 +10,17 @@ import { sayLine } from "@/server/voice";
 export const metadata: Metadata = { title: "Nuevo plan" };
 
 /**
- * Crear plan (PLAN.md §6.1). La primera vez, con Tacho; después, el último
- * modo usado. `?modo=rapido|tacho` lo cambia en el momento.
+ * Crear plan (PLAN.md §6.1): un solo modo, en dos pasos. `?cuadrilla=`,
+ * `?con=` y `?fecha=` llegan ya rellenos.
  */
 export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">) {
-  const { modo, cuadrilla, con, fecha } = await searchParams;
-  const saved = toCreateMode((await cookies()).get(CREATE_MODE_COOKIE)?.value);
-  const mode = modo === "rapido" ? "quick" : modo === "tacho" ? "wizard" : saved;
-
-  const [known, myCrews, what, title, when, time, who, ready, pastGuests] = await Promise.all([
+  const { cuadrilla, con, fecha } = await searchParams;
+  const [known, myCrews, pastGuests, what, rest] = await Promise.all([
     getKnownPeople(),
     getMyCrews(),
-    sayLine("wizardWhat"),
-    sayLine("wizardTitle"),
-    sayLine("wizardWhen"),
-    sayLine("wizardTime"),
-    sayLine("wizardWho"),
-    sayLine("wizardReady"),
     getPastGuests(),
+    sayLine("tipNewPlan"),
+    sayLine("newPlanRest"),
   ]);
   const today = madridDateKey(new Date());
   const asked = parseDay(fecha);
@@ -49,43 +37,15 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
     typeof con === "string" && known.some((k) => k.id === con) ? con : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-xl">
-      <PageHeader
-        back={{ href: "/", label: "a Planes" }}
-        title="Nuevo plan"
-        action={
-          <Link
-            href={`/nuevo?modo=${mode === "quick" ? "tacho" : "rapido"}${initialCrewId ? `&cuadrilla=${initialCrewId}` : ""}${initialMemberId ? `&con=${initialMemberId}` : ""}`}
-            className="flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            {mode === "quick" ? "Crear con Tacho" : "Modo rápido"}
-          </Link>
-        }
-      />
-      <div className="rounded-3xl border bg-card/60 p-4 md:p-6">
-        {mode === "quick" ? (
-          <QuickCreateForm
-            known={known}
-            today={today}
-            crews={crews}
-            initialCrewId={initialCrewId}
-            initialMemberId={initialMemberId}
-            initialDate={initialDate}
-            pastGuests={pastGuests}
-          />
-        ) : (
-          <CreateWizard
-            known={known}
-            today={today}
-            crews={crews}
-            initialCrewId={initialCrewId}
-            initialMemberId={initialMemberId}
-            initialDate={initialDate}
-            pastGuests={pastGuests}
-            lines={{ what, title, when, time, who, ready }}
-          />
-        )}
-      </div>
-    </div>
+    <CreatePlanFlow
+      known={known}
+      today={today}
+      crews={crews}
+      initialCrewId={initialCrewId}
+      initialMemberId={initialMemberId}
+      initialDate={initialDate}
+      pastGuests={pastGuests}
+      tacho={{ what, rest }}
+    />
   );
 }

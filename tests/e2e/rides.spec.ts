@@ -18,11 +18,13 @@ test("viaje: coches e itinerario con paradas", async ({ page }) => {
   await page.goto("/nuevo?modo=rapido");
   await page.getByRole("button", { name: "Viaje o escapada" }).click();
   await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByRole("button", { name: "Mañana", exact: true }).click();
   await page.getByLabel(/Hora/).fill("10:00");
   await page.getByLabel("Añadir por nombre").fill("Ana");
   await page.getByRole("button", { name: "Añadir", exact: true }).click();
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   const planUrl = page.url().replace(/\?.*$/, "");
 
@@ -35,7 +37,9 @@ test("viaje: coches e itinerario con paradas", async ({ page }) => {
   await rides.getByLabel("Desde (opcional)").fill("Triana");
   await rides.getByRole("button", { name: "Poner mi coche" }).click();
   const car = rides.getByRole("listitem", { name: "Coche de Prueba E2E" });
-  await expect(car).toContainText("Desde Triana · Sale a las 09:00 · 2 libres", { timeout: 15_000 });
+  await expect(car).toContainText("Desde Triana · Sale a las 09:00 · 2 libres", {
+    timeout: 15_000,
+  });
   await expect(rides.getByText("1 coche · 2 plazas libres")).toBeVisible();
   await car.getByLabel("Subir a alguien al coche de Prueba E2E").selectOption({ label: "Ana" });
   await expect(car.getByRole("list", { name: "Van con Prueba E2E" })).toContainText("Ana", {
@@ -66,7 +70,7 @@ test("viaje: coches e itinerario con paradas", async ({ page }) => {
   await itinerary.getByLabel("Hora de Alhambra").blur();
   await page.waitForTimeout(1500);
   await page.reload();
-  await expect(page.getByRole("region", { name: "Itinerario" }).getByLabel("Hora de Alhambra")).toHaveValue(
-    "11:30",
-  );
+  await expect(
+    page.getByRole("region", { name: "Itinerario" }).getByLabel("Hora de Alhambra"),
+  ).toHaveValue("11:30");
 });

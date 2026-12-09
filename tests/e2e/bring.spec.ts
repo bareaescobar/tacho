@@ -6,7 +6,9 @@ async function createPlan(page: import("@playwright/test").Page, title: string, 
   await page.goto("/nuevo?modo=rapido");
   if (template) await page.getByRole("button", { name: template }).click();
   await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 }
 

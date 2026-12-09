@@ -1,16 +1,10 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 
 import { resolveWhen } from "@/lib/dates";
 import { withFlash } from "@/lib/feedback/flash";
-import {
-  CREATE_MODE_COOKIE,
-  PREFERENCE_COOKIE_MAX_AGE,
-  toCreateMode,
-} from "@/lib/preferences/cookies";
 import {
   createPlanSchema,
   decodeGuest,
@@ -98,22 +92,34 @@ export async function createPlan(
     if (capError) console.error("[plans] set_plan_capacity:", capError);
   }
 
-  // Módulos que trae la plantilla (PLAN.md §5). Si falla, el plan sigue creado.
-  for (const key of templateModules(v.templateKey)) {
+  // Dónde (opcional): queda como lugar oficial.
+  const placeName = String(formData.get("placeName") ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .slice(0, 120);
+  if (placeName) {
+    const placeAddress = String(formData.get("placeAddress") ?? "")
+      .trim()
+      .slice(0, 300);
+    const { error: placeError } = await supabase.rpc("add_place", {
+      p_plan_id: planId,
+      p_name: placeName,
+      p_address: placeAddress || undefined,
+      p_make_official: true,
+    });
+    if (placeError) console.error("[plans] add_place al crear:", placeError);
+  }
+
+  // Módulos de la plantilla (PLAN.md §5), solo si el tipo se eligió a mano:
+  // el deducido del título solo pone el emoji. Si falla, el plan sigue creado.
+  const modules = formData.get("templateChosen") === "1" ? templateModules(v.templateKey) : [];
+  for (const key of modules) {
     const { error: modError } = await supabase.rpc("add_module", {
       p_plan_id: planId,
       p_module_key: key,
     });
     if (modError) console.error("[plans] add_module:", key, modError);
   }
-
-  const store = await cookies();
-  store.set(CREATE_MODE_COOKIE, toCreateMode(String(formData.get("mode") ?? "")), {
-    path: "/",
-    maxAge: PREFERENCE_COOKIE_MAX_AGE,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  });
 
   revalidatePath("/");
   // replace: el botón Atrás no vuelve al formulario ya enviado.

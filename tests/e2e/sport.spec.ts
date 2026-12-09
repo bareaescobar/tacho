@@ -26,10 +26,12 @@ test("deporte: plazas, suplentes y hueco libre", async ({ page, browser }) => {
   await page.goto("/nuevo?modo=rapido");
   await page.getByRole("button", { name: "Partido" }).click();
   await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByRole("button", { name: "Tenis · 2" }).click();
   await page.getByLabel("Añadir por nombre").fill("Ana");
   await page.getByRole("button", { name: "Añadir", exact: true }).click();
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
   await expect(page.getByLabel("Plazas: 1/2 · falta uno")).toBeVisible();
@@ -48,7 +50,9 @@ test("deporte: plazas, suplentes y hueco libre", async ({ page, browser }) => {
   await expect(ana.page.getByLabel("Plazas: 2/2 · completo")).toBeVisible();
   const luis = await guestAnswers(browser, sharePath, "Luis", true);
   await expect(luis.page.getByText("Estás de suplente (n.º 1)")).toBeVisible();
-  await expect(luis.page.getByRole("region", { name: /^Suplentes/ }).getByText("Luis")).toBeVisible();
+  await expect(
+    luis.page.getByRole("region", { name: /^Suplentes/ }).getByText("Luis"),
+  ).toBeVisible();
 
   // Ana se cae: Luis sube solo.
   await ana.page.getByRole("button", { name: "No voy" }).click();

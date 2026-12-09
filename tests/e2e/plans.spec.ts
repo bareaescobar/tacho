@@ -9,12 +9,14 @@ test.describe("planes", () => {
 
     await page.getByRole("button", { name: "Comida o cena" }).click();
     await page.getByLabel("Qué").fill(title);
+    await page.getByRole("button", { name: "Siguiente" }).click();
     await page.getByRole("button", { name: "Mañana", exact: true }).click();
     await page.getByLabel(/Hora/).fill("21:00");
     await page.getByLabel("Añadir por nombre").fill("Ana");
     await page.getByRole("button", { name: "Añadir", exact: true }).click();
     await expect(page.getByRole("button", { name: "Quitar a Ana" })).toBeVisible();
     await page.getByRole("button", { name: "Crear plan" }).click();
+    await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
 
     await expect(page).toHaveURL(/\/plan\/[0-9a-f-]{36}\?nuevo=1$/);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
@@ -51,19 +53,31 @@ test.describe("planes", () => {
     await expect(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
   });
 
-  test("con Tacho: una pregunta por pantalla", async ({ page }) => {
-    await page.goto("/nuevo?modo=tacho");
-    await page.getByRole("button", { name: "Rápido" }).click();
-    await page.getByRole("button", { name: "Cañas" }).click();
-    await page.getByRole("button", { name: "Aún no sé" }).click();
-    await page.getByRole("button", { name: "Ya invitaré luego" }).click();
-    await expect(page.getByText("🍺 Cañas")).toBeVisible();
-    await page.getByRole("button", { name: "Crear plan" }).click();
+  test("crear en dos pasos: el título sube arriba y el emoji se adivina", async ({ page }) => {
+    const title = `Cañas con Tati ${Math.random().toString(36).slice(2, 7)}`;
+    await page.goto("/nuevo");
+    await expect(page.getByRole("heading", { level: 1, name: "Nuevo plan" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Crear ya" })).toBeDisabled();
+    await page.getByLabel("Qué").fill(title);
+    await page.getByRole("button", { name: "Siguiente" }).click();
+    // El título sustituye a «Nuevo plan», con el emoji deducido.
+    await expect(page.getByRole("heading", { level: 1, name: `🍺 ${title}` })).toBeVisible();
+    await page.getByLabel("Sitio").fill("Bar Las Columnas");
+    await page.getByLabel(/Dirección/).fill("Calle Argote de Molina 1, Sevilla");
+    await page.getByRole("button", { name: "Cambiar" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Nuevo plan" })).toBeVisible();
+    await page.getByRole("button", { name: "Crear ya" }).click();
+    await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
 
     await expect(page).toHaveURL(/\/plan\/[0-9a-f-]{36}\?nuevo=1$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Cañas" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(
       page.getByRole("region", { name: "Cuándo" }).getByText("Fecha por decidir"),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Lugar oficial" })
+        .getByRole("heading", { name: "Bar Las Columnas" }),
     ).toBeVisible();
     await expect(page.locator('img[data-pose="celebra"]')).toBeVisible();
   });
@@ -71,13 +85,7 @@ test.describe("planes", () => {
   test("ninguna pantalla desborda en horizontal", async ({ page }) => {
     await page.goto("/");
     const firstPlan = await page.locator('a[href^="/plan/"]').first().getAttribute("href");
-    for (const path of [
-      "/",
-      "/nuevo?modo=rapido",
-      "/nuevo?modo=tacho",
-      "/perfil",
-      ...(firstPlan ? [firstPlan] : []),
-    ]) {
+    for (const path of ["/", "/nuevo?modo=rapido", "/perfil", ...(firstPlan ? [firstPlan] : [])]) {
       await page.goto(path);
       const [scroll, width] = await page.evaluate(() => [
         document.documentElement.scrollWidth,
@@ -91,8 +99,10 @@ test.describe("planes", () => {
     const title = `Pádel e2e ${uid()}`;
     await page.goto("/nuevo?modo=rapido");
     await page.getByLabel("Qué").fill(title);
+    await page.getByRole("button", { name: "Siguiente" }).click();
     await page.getByRole("button", { name: "Aún no sé" }).click();
     await page.getByRole("button", { name: "Crear plan" }).click();
+    await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     const planUrl = page.url().replace(/\?.*$/, "");
 
@@ -136,9 +146,11 @@ test.describe("planes", () => {
   });
 
   test("el título es obligatorio", async ({ page }) => {
-    await page.goto("/nuevo?modo=rapido");
-    await page.getByRole("button", { name: "Crear plan" }).click();
-    await expect(page.locator("#create-error")).toHaveText("Ponle un título al plan.");
+    await page.goto("/nuevo");
+    await expect(page.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Crear ya" })).toBeDisabled();
+    await page.getByLabel("Qué").fill("   ");
+    await expect(page.getByRole("button", { name: "Siguiente" })).toBeDisabled();
   });
 
   test("un plan al que no tienes acceso", async ({ page }) => {

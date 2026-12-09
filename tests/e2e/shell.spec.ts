@@ -37,7 +37,10 @@ test.describe("AppShell", () => {
   test("Planes: la lista de planes o Tacho durmiendo si no hay", async ({ page }) => {
     await page.goto("/?vista=lista");
     await expect(page.getByRole("heading", { level: 1, name: "Planes" })).toBeVisible();
-    await expect(page.getByRole("radio", { name: "Lista" })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("radio", { name: "Lista" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
     const cards = page.locator('a[href^="/plan/"]');
     if ((await cards.count()) === 0) {
       await expect(page.locator('img[data-pose="duerme"]')).toBeVisible();

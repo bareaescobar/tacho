@@ -7,11 +7,13 @@ test("ruleta: sorteo verificable y equipos", async ({ page }) => {
   await page.goto("/nuevo?modo=rapido");
   await page.getByRole("button", { name: "Partido" }).click();
   await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   for (const n of ["Ana", "Luis", "Eva"]) {
     await page.getByLabel("Añadir por nombre").fill(n);
     await page.getByRole("button", { name: "Añadir", exact: true }).click();
   }
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
   const card = page.getByRole("region", { name: "Ruleta" });

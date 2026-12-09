@@ -842,6 +842,18 @@ export const voice = {
       "Modo pruebas activado: solo se abren los números permitidos.",
     ],
   },
+  newPlanRest: {
+    arte: [
+      "¿Cuándo, dónde y con quién, {compa}? Lo que sepas; lo demás, luego.",
+      "Rellena lo que tengas claro. Si no, ¡a crearlo y ya se verá!",
+      "Esto va tomando forma. ¿A quién liamos?",
+    ],
+    normal: [
+      "Cuándo, dónde y quién. Todo es opcional.",
+      "Completa lo que sepas; lo demás puede esperar.",
+      "Añade fecha, sitio y gente si los tienes.",
+    ],
+  },
 } as const satisfies Record<string, VoiceLine>;
 
 export type VoiceKey = keyof typeof voice;

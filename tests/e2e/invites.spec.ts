@@ -10,9 +10,11 @@ test("crear plan → invitar por WhatsApp, vincular el grupo y abrir el enlace p
   await page.goto("/nuevo?modo=rapido");
   await page.getByRole("button", { name: "Partido" }).click();
   await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByLabel("Añadir por nombre").fill("Lucía");
   await page.getByRole("button", { name: "Añadir", exact: true }).click();
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
   // Confirmación de creado con salida a Mis planes.

@@ -6,9 +6,11 @@ async function planWithGuest(page: import("@playwright/test").Page, guest: strin
   const title = `Amigos ${uid()}`;
   await page.goto("/nuevo?modo=rapido");
   await page.getByLabel("Qué").fill(title);
+  await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByLabel("Añadir por nombre").fill(guest);
   await page.getByRole("button", { name: "Añadir", exact: true }).click();
   await page.getByRole("button", { name: "Crear plan" }).click();
+  await page.waitForURL(/\/plan\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   return title;
 }
@@ -24,9 +26,7 @@ test("amigos: quien añades a un plan sale en Amigos y se edita, fusiona y borra
   // Sale sola en Amigos, sin WhatsApp.
   await page.goto("/personas");
   const friends = page.getByRole("list", { name: "Amigos" });
-  await expect(friends.getByRole("link", { name: new RegExp(name) })).toContainText(
-    "Sin WhatsApp",
-  );
+  await expect(friends.getByRole("link", { name: new RegExp(name) })).toContainText("Sin WhatsApp");
   await friends.getByRole("link", { name: new RegExp(name) }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expect(page.getByRole("link", { name: new RegExp(title) })).toBeVisible();
