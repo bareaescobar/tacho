@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { withFlash } from "@/lib/feedback/flash";
-import { redirect } from "next/navigation";
+import { RedirectType, redirect } from "next/navigation";
 
 import { guessKeyInfoIcon, keyInfoHref, toKeyInfoIcon } from "@/lib/plans/key-info";
 import { keyInfoFormSchema, placeFormSchema } from "@/lib/plans/place-schema";
@@ -52,7 +52,7 @@ export async function addPlace(_prev: FormState, formData: FormData): Promise<Fo
   });
   if (error) return { status: "error", message: friendly("add_place", error) };
   revalidatePath(`/plan/${planId}`);
-  redirect(withFlash(`/plan/${planId}`, "lugar"));
+  redirect(withFlash(`/plan/${planId}`, "lugar"), RedirectType.replace);
 }
 
 export async function setOfficialPlace(planId: string, placeId: string): Promise<ActionResult> {

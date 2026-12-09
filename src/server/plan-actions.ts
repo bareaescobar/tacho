@@ -200,7 +200,7 @@ export async function updatePlan(
   }
   revalidatePath(`/plan/${planId}`);
   revalidatePath("/");
-  redirect(withFlash(`/plan/${planId}`, "guardado"));
+  redirect(withFlash(`/plan/${planId}`, "guardado"), RedirectType.replace);
 }
 
 export type PlanActionResult = { ok: true } | { ok: false; message: string };

@@ -56,16 +56,31 @@ test("editar: atrás arriba, guardar abajo y aviso de guardado", async ({ page }
   await page.getByRole("button", { name: "Crear plan" }).click();
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
+  const fullUrl = page.url();
+  const planUrl = fullUrl.replace(/\?.*$/, "");
+  // Editar abre una hoja sobre la ficha; Escape la cierra sin cambiar nada.
+  await page.getByRole("link", { name: "Cambiar cuándo" }).click();
+  const sheet = page.getByRole("dialog", { name: "Editar plan" });
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL(fullUrl);
+
   await page.getByRole("link", { name: "Editar", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Editar plan" })).toBeVisible();
-  await expect(page.getByTestId("tacho-tip")).toBeVisible();
-  await page.getByLabel("Título").fill(`${title} bis`);
-  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByTestId("tacho-tip")).toBeVisible();
+  await sheet.getByLabel("Título").fill(`${title} bis`);
+  await sheet.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(sheet).toBeHidden();
   await expect(page.getByRole("heading", { level: 1, name: `${title} bis` })).toBeVisible();
   await expect(page.locator("[data-sonner-toast]")).toBeVisible();
   // El aviso no se repite al recargar: se limpia de la URL.
   await expect(page).not.toHaveURL(/hecho=/);
 
+  // Con el enlace directo, la edición es una página completa.
+  await page.goto(`${planUrl}/editar`);
+  await expect(page.getByRole("heading", { level: 1, name: "Editar plan" })).toBeVisible();
+  await page.getByRole("link", { name: "Volver al plan" }).click();
   await page.getByRole("link", { name: "Volver a mis planes" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Planes" })).toBeVisible();
 });
