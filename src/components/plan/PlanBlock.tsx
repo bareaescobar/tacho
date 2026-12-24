@@ -3,6 +3,15 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+/** Cada bloque con su color (tokens del tema, también en modo oscuro). */
+const TONE: Record<string, string> = {
+  cuando: "bg-azulejo/15 text-azulejo",
+  donde: "bg-primary/15 text-primary",
+  quien: "bg-going/20 text-going",
+  gastos: "bg-maybe/25 text-maybe-foreground dark:text-maybe",
+  extras: "bg-accent text-accent-foreground",
+};
+
 /**
  * Un bloque de la ficha del plan (Cuándo, Dónde, Quién, Gastos, Extras):
  * etiqueta pequeña con icono, acción opcional a la derecha y su contenido.
@@ -36,7 +45,14 @@ export function PlanBlock({
           id={`${id}-label`}
           className="flex items-center gap-1.5 text-sm font-bold tracking-wide text-muted-foreground uppercase"
         >
-          <Icon className="size-4 text-primary" aria-hidden />
+          <span
+            className={cn(
+              "flex size-7 items-center justify-center rounded-lg",
+              TONE[id] ?? "bg-primary/15 text-primary",
+            )}
+          >
+            <Icon className="size-4" aria-hidden />
+          </span>
           {label}
         </h2>
         {action}

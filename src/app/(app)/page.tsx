@@ -23,6 +23,13 @@ import { sayLine } from "@/server/voice";
 export const metadata: Metadata = { title: "Planes" };
 
 /** Planes: lo primero que ves. En lista o en calendario, como lo dejaras. */
+const GROUP_EMOJI: Record<string, string> = {
+  today: "☀️",
+  week: "🗓️",
+  later: "🔭",
+  undated: "🤔",
+};
+
 export default async function PlansPage({ searchParams }: PageProps<"/">) {
   const { eliminado, vista, mes, dia } = await searchParams;
   const saved = toPlansView((await cookies()).get(PLANS_VIEW_COOKIE)?.value);
@@ -108,7 +115,10 @@ async function PlansList() {
 
       {pending.length > 0 ? (
         <section aria-labelledby="te-toca" className="flex flex-col gap-3">
-          <h2 id="te-toca" className="text-lg font-bold">
+          <h2 id="te-toca" className="flex items-center gap-2 text-lg font-bold">
+            <span aria-hidden className="motion-safe:animate-wiggle">
+              👋
+            </span>
             Te toca responder
           </h2>
           <ul className="flex flex-col gap-3">
@@ -123,7 +133,8 @@ async function PlansList() {
 
       {liveCravings.length > 0 ? (
         <section aria-labelledby="me-apetece" className="flex flex-col gap-3">
-          <h2 id="me-apetece" className="text-lg font-bold">
+          <h2 id="me-apetece" className="flex items-center gap-2 text-lg font-bold">
+            <span aria-hidden>🍻</span>
             Me apetece…
           </h2>
           <ul className="flex flex-col gap-3">
@@ -138,12 +149,17 @@ async function PlansList() {
 
       {groups.map((g) => (
         <section key={g.key} aria-labelledby={`planes-${g.key}`} className="flex flex-col gap-3">
-          <h2 id={`planes-${g.key}`} className="text-lg font-bold">
+          <h2 id={`planes-${g.key}`} className="flex items-center gap-2 text-lg font-bold">
+            <span aria-hidden>{GROUP_EMOJI[g.key]}</span>
             {g.title}
           </h2>
           <ul className="flex flex-col gap-3 md:grid md:grid-cols-2">
-            {g.plans.map((s) => (
-              <li key={s.plan.id}>
+            {g.plans.map((s, i) => (
+              <li
+                key={s.plan.id}
+                className="motion-safe:animate-rise"
+                style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
+              >
                 <PlanCard summary={s} />
               </li>
             ))}

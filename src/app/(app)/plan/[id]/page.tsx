@@ -300,7 +300,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
 
       <header className="flex items-start gap-4">
         <span
-          className="flex size-16 shrink-0 items-center justify-center rounded-3xl bg-secondary text-4xl md:size-20 md:text-5xl"
+          className="flex size-16 shrink-0 items-center justify-center rounded-3xl bg-linear-to-br from-primary/25 via-maybe/20 to-azulejo/20 text-4xl shadow-sm ring-1 ring-border motion-safe:animate-wiggle md:size-20 md:text-5xl"
           aria-hidden
         >
           {plan.emoji ?? "✨"}

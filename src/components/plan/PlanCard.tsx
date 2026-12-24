@@ -10,6 +10,19 @@ import type { PlanSummary } from "@/server/plans";
 import { PlanStatusBadge } from "./PlanStatusBadge";
 
 /** Tarjeta de plan para Inicio: emoji, título, fecha y asistencia. */
+/** Cada plan con su color de fondo (tokens del tema), estable por id. */
+const TILE_TONES = [
+  "bg-linear-to-br from-primary/20 to-maybe/20",
+  "bg-linear-to-br from-azulejo/20 to-going/15",
+  "bg-linear-to-br from-going/20 to-maybe/20",
+  "bg-linear-to-br from-maybe/25 to-primary/15",
+];
+function tileTone(id: string): string {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TILE_TONES[h % TILE_TONES.length];
+}
+
 export function PlanCard({
   summary,
   highlight = false,
@@ -28,7 +41,10 @@ export function PlanCard({
       )}
     >
       <span
-        className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-2xl transition-transform duration-300 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-6"
+        className={cn(
+          "flex size-12 shrink-0 items-center justify-center rounded-2xl text-2xl transition-transform duration-300 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-6",
+          tileTone(plan.id),
+        )}
         aria-hidden
       >
         {plan.emoji ?? "✨"}

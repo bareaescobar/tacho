@@ -18,7 +18,11 @@ function Tab({ item, active }: { item: NavItem; active: boolean }) {
         active ? "text-primary" : "text-muted-foreground hover:text-foreground",
       )}
     >
-      <Icon className="size-6" strokeWidth={active ? 2.4 : 2} aria-hidden />
+      <Icon
+        className={cn("size-6", active && "motion-safe:animate-pop")}
+        strokeWidth={active ? 2.4 : 2}
+        aria-hidden
+      />
       {item.label}
     </Link>
   );
@@ -44,7 +48,7 @@ export function BottomNav() {
             href={NEW_PLAN_ITEM.href}
             aria-label={NEW_PLAN_ITEM.label}
             aria-current={isActive(pathname, NEW_PLAN_ITEM.href) ? "page" : undefined}
-            className="-mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-transform active:scale-95"
+            className="-mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-transform active:scale-95 motion-safe:hover:rotate-90"
           >
             <NewIcon className="size-7" strokeWidth={2.5} aria-hidden />
           </Link>

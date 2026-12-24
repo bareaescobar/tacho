@@ -116,6 +116,76 @@
 }
 
 @theme inline {
+  /* Movimiento con gracia (siempre con motion-safe: respeta «reducir movimiento»). */
+  --animate-pop: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-wiggle: wiggle 700ms ease-in-out;
+  --animate-burst: burst 900ms ease-out forwards;
+  --animate-rise: rise 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes pop {
+    0% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.12);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-4px) rotate(-2deg);
+    }
+  }
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+    20% {
+      transform: rotate(-12deg) scale(1.08);
+    }
+    40% {
+      transform: rotate(10deg) scale(1.08);
+    }
+    60% {
+      transform: rotate(-6deg);
+    }
+    80% {
+      transform: rotate(4deg);
+    }
+  }
+  @keyframes burst {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.4);
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--burst-x, 0), var(--burst-y, -48px)) scale(1.1)
+        rotate(var(--burst-r, 0deg));
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);

@@ -34,11 +34,18 @@ export function TachoSays({
         className,
       )}
     >
-      <Tacho pose={pose} size={size} decorative />
+      <span
+        className={cn(
+          "shrink-0",
+          pose === "celebra" ? "motion-safe:animate-wiggle" : "motion-safe:animate-float",
+        )}
+      >
+        <Tacho pose={pose} size={size} decorative />
+      </span>
       <div className={cn("flex flex-col gap-4", inline ? "items-start" : "items-center")}>
         <p
           role="status"
-          className="relative max-w-xs rounded-2xl border bg-card px-4 py-3 text-base font-medium text-balance text-card-foreground shadow-sm"
+          className="relative max-w-xs rounded-2xl border bg-card px-4 py-3 text-base font-medium text-balance text-card-foreground shadow-sm motion-safe:animate-in motion-safe:duration-500 motion-safe:zoom-in-95 motion-safe:fade-in"
         >
           {children}
         </p>
