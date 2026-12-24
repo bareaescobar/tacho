@@ -6,8 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CREW_EMOJIS } from "@/lib/crews";
+import type { PickableFriend } from "@/lib/people/contacts";
 import { cn } from "@/lib/utils";
 import { createCrew, updateCrew, type CrewState } from "@/server/crew-actions";
+
+import { FriendChips, FriendHiddenInputs } from "./FriendChips";
 
 function EmojiPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
@@ -34,12 +37,13 @@ function EmojiPicker({ value, onChange }: { value: string; onChange: (v: string)
   );
 }
 
-/** Crear una cuadrilla (nombre + icono). */
-export function CreateCrewForm() {
+/** Crear una cuadrilla (nombre + icono + gente de Amigos). */
+export function CreateCrewForm({ friends = [] }: { friends?: PickableFriend[] }) {
   const [state, action, pending] = useActionState<CrewState, FormData>(createCrew, {
     status: "idle",
   });
   const [emoji, setEmoji] = useState<string>(CREW_EMOJIS[0]);
+  const [picked, setPicked] = useState<string[]>([]);
   return (
     <form action={action} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
@@ -48,13 +52,26 @@ export function CreateCrewForm() {
       </div>
       <EmojiPicker value={emoji} onChange={setEmoji} />
       <input type="hidden" name="emoji" value={emoji} />
+      <FriendChips
+        friends={friends}
+        selected={picked}
+        label="¿Quién está en la cuadrilla?"
+        onToggle={(f) =>
+          setPicked((p) => (p.includes(f.key) ? p.filter((k) => k !== f.key) : [...p, f.key]))
+        }
+      />
+      <FriendHiddenInputs friends={friends} selected={picked} />
       {state.status === "error" ? (
         <p role="alert" className="text-sm font-medium text-destructive">
           {state.message}
         </p>
       ) : null}
       <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Creando…" : "Crear cuadrilla"}
+        {pending
+          ? "Creando…"
+          : picked.length
+            ? `Crear cuadrilla (${picked.length + 1})`
+            : "Crear cuadrilla"}
       </Button>
     </form>
   );
@@ -99,7 +116,10 @@ export function EditCrewForm({
       {message ? (
         <p
           role={message.ok ? "status" : "alert"}
-          className={cn("text-sm font-medium", message.ok ? "text-muted-foreground" : "text-destructive")}
+          className={cn(
+            "text-sm font-medium",
+            message.ok ? "text-muted-foreground" : "text-destructive",
+          )}
         >
           {message.text}
         </p>

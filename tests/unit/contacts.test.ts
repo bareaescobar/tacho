@@ -4,8 +4,10 @@ import {
   buildFriends,
   canMerge,
   countDuplicates,
+  friendsOutsideCrew,
   likelyDuplicates,
   mergeStep,
+  toPickable,
   type Contact,
 } from "@/lib/people/contacts";
 
@@ -125,5 +127,30 @@ describe("mergeStep", () => {
 
   it("no fusiona dos personas con cuenta", () => {
     expect(mergeStep(get("Tatiana"), get("Bea"))).toBeNull();
+  });
+});
+
+describe("cuadrillas con amigos", () => {
+  const friends = buildFriends(
+    [c("1", "Tati", { linkedUserId: "u1", phone: "+34600111222" }), c("2", "Ána"), c("3", "Luis")],
+    [{ id: "u2", name: "Bea", avatarUrl: null }],
+  );
+
+  it("quita a quien ya es miembro o invitado (sin tildes ni mayúsculas)", () => {
+    const out = friendsOutsideCrew(friends, ["u1"], ["ana"]);
+    expect(out.map((f) => f.name)).toEqual(["Bea", "Luis"]);
+  });
+
+  it("toPickable no expone el teléfono, solo si lo tiene", () => {
+    const tati = toPickable(friends.find((f) => f.name === "Tati")!);
+    expect(tati).toEqual({
+      key: "c:1",
+      name: "Tati",
+      avatarUrl: null,
+      contactId: "1",
+      userId: "u1",
+      hasPhone: true,
+    });
+    expect("phone" in tati).toBe(false);
   });
 });

@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { TachoSays } from "@/components/tacho/TachoSays";
 import { getSession } from "@/server/auth";
 import { getMyCrews } from "@/server/crews";
+import { toPickable } from "@/lib/people/contacts";
 import { getFriends } from "@/server/contacts";
 import { getGoalNudges } from "@/server/people";
 import { agoLabel } from "@/lib/people";
@@ -121,7 +122,7 @@ export default async function PeoplePage() {
                 Nueva cuadrilla
               </summary>
               <div className="pt-3">
-                <CreateCrewForm />
+                <CreateCrewForm friends={friends.map(toPickable)} />
               </div>
             </details>
           )}

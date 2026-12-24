@@ -30,11 +30,24 @@ export async function createCrew(_prev: CrewState, formData: FormData): Promise<
         : "No hemos podido crear la cuadrilla. Inténtalo otra vez.",
     };
   }
+  const contactIds = formData.getAll("contact").map(String).filter(isUuid);
+  const userIds = formData.getAll("user").map(String).filter(isUuid);
+  if (contactIds.length || userIds.length) {
+    const { error: addError } = await supabase.rpc("add_crew_people", {
+      p_crew_id: data,
+      p_contact_ids: contactIds,
+      p_user_ids: userIds,
+    });
+    if (addError) console.error("[crews] add_crew_people al crear:", addError);
+  }
   revalidatePath("/personas");
   redirect(`/personas/cuadrilla/${data}?nueva=1`);
 }
 
-export async function updateCrew(crewId: string, input: { name: string; emoji: string }): Promise<CrewResult> {
+export async function updateCrew(
+  crewId: string,
+  input: { name: string; emoji: string },
+): Promise<CrewResult> {
   const parsed = crewSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const supabase = await createClient();
@@ -56,7 +69,10 @@ export async function updateCrew(crewId: string, input: { name: string; emoji: s
 export async function removeCrewMember(crewId: string, userId: string): Promise<CrewResult> {
   const { user } = await getSession();
   const supabase = await createClient();
-  const { error } = await supabase.rpc("remove_crew_member", { p_crew_id: crewId, p_user_id: userId });
+  const { error } = await supabase.rpc("remove_crew_member", {
+    p_crew_id: crewId,
+    p_user_id: userId,
+  });
   if (error) {
     console.error("[crews] remove_crew_member:", error);
     return { ok: false, message: "No hemos podido hacerlo. Inténtalo otra vez." };
@@ -90,4 +106,43 @@ export async function attachPlanCrew(planId: string, crewId: string): Promise<vo
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_plan_crew", { p_plan_id: planId, p_crew_id: crewId });
   if (error) console.error("[crews] set_plan_crew:", error);
+}
+
+const isUuid = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
+
+/** Añadir gente de Amigos a la cuadrilla (con cuenta → miembro; sin cuenta → invitado). */
+export async function addCrewPeople(
+  crewId: string,
+  people: { contactIds: string[]; userIds: string[] },
+): Promise<CrewResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_crew_people", {
+    p_crew_id: crewId,
+    p_contact_ids: people.contactIds.filter(isUuid),
+    p_user_ids: people.userIds.filter(isUuid),
+  });
+  if (error) {
+    console.error("[crews] add_crew_people:", error);
+    return {
+      ok: false,
+      message: error.message.includes("too_many")
+        ? "Son demasiadas personas de golpe."
+        : "Ojú, no hemos podido añadirlos. ¿Lo intentamos otra vez?",
+    };
+  }
+  revalidatePath(`/personas/cuadrilla/${crewId}`);
+  revalidatePath("/personas");
+  return { ok: true };
+}
+
+/** Quitar a alguien sin cuenta de la cuadrilla. */
+export async function removeCrewGuest(crewId: string, guestId: string): Promise<CrewResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_crew_guest", { p_guest_id: guestId });
+  if (error) {
+    console.error("[crews] remove_crew_guest:", error);
+    return { ok: false, message: "No hemos podido quitarlo. Inténtalo otra vez." };
+  }
+  revalidatePath(`/personas/cuadrilla/${crewId}`);
+  return { ok: true };
 }

@@ -30,6 +30,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/nuevo">)
     name: c.name,
     emoji: c.emoji,
     memberIds: c.members.filter((m) => !m.isMe).map((m) => m.userId),
+    guests: c.guests.map((g) => ({ name: g.name, phone: g.phone })),
   }));
   const initialCrewId = typeof cuadrilla === "string" ? cuadrilla : undefined;
   // "Nuevo plan con X" desde su ficha: solo si es alguien conocido.

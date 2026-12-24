@@ -15,7 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { removeCrewMember } from "@/server/crew-actions";
+import { removeCrewGuest, removeCrewMember } from "@/server/crew-actions";
 
 /** "Salir de la cuadrilla" o "Quitar a X" (admin), con confirmación. */
 export function CrewMemberAction({
@@ -24,9 +24,12 @@ export function CrewMemberAction({
   name,
   self,
   crewName,
+  guestId,
 }: {
   crewId: string;
-  userId: string;
+  userId: string | null;
+  /** Persona sin cuenta de la cuadrilla. */
+  guestId?: string;
   name: string;
   self: boolean;
   crewName: string;
@@ -71,7 +74,11 @@ export function CrewMemberAction({
               onClick={() =>
                 startTransition(async () => {
                   setError(null);
-                  const r = await removeCrewMember(crewId, userId);
+                  const r = guestId
+                    ? await removeCrewGuest(crewId, guestId)
+                    : userId
+                      ? await removeCrewMember(crewId, userId)
+                      : null;
                   if (r && !r.ok) setError(r.message);
                 })
               }

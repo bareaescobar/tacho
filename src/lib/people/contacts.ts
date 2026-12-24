@@ -115,3 +115,35 @@ export function mergeStep(self: Friend, other: Friend): MergeStep | null {
   if (!other.contactId) return null;
   return { fromContactId: other.contactId, into: keep(self) };
 }
+
+/** Amigo listo para elegirlo en un selector (sin el teléfono, solo si lo tiene). */
+export type PickableFriend = {
+  key: string;
+  name: string;
+  avatarUrl: string | null;
+  contactId: string | null;
+  userId: string | null;
+  hasPhone: boolean;
+};
+
+export function toPickable(f: Friend): PickableFriend {
+  return {
+    key: f.key,
+    name: f.name,
+    avatarUrl: f.avatarUrl,
+    contactId: f.contactId,
+    userId: f.userId,
+    hasPhone: !!f.phone,
+  };
+}
+
+/** Amigos que aún no están en la cuadrilla (ni como miembro ni como invitado). */
+export function friendsOutsideCrew(
+  friends: readonly Friend[],
+  memberIds: readonly string[],
+  guestNames: readonly string[],
+): Friend[] {
+  const members = new Set(memberIds);
+  const guests = new Set(guestNames.map(nameKey));
+  return friends.filter((f) => (f.userId ? !members.has(f.userId) : !guests.has(nameKey(f.name))));
+}

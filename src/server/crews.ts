@@ -13,11 +13,21 @@ export type CrewMember = {
   isMe: boolean;
 };
 
+export type CrewGuest = {
+  id: string;
+  name: string;
+  /** Solo si lo añadí yo (el teléfono vive en mi agenda). */
+  phone: string | null;
+  addedByMe: boolean;
+};
+
 export type CrewView = {
   id: string;
   name: string;
   emoji: string | null;
   members: CrewMember[];
+  /** Gente sin cuenta de la cuadrilla. */
+  guests: CrewGuest[];
   amAdmin: boolean;
 };
 
@@ -37,12 +47,16 @@ export const getMyCrews = cache(async (): Promise<CrewView[]> => {
   }
   const ids = (mine ?? []).map((r) => r.crew_id);
   if (!ids.length) return [];
-  const { data: members, error: mError } = await supabase
-    .from("crew_members")
-    .select("crew_id, user_id, role, created_at, profile:profiles(display_name, avatar_url)")
-    .in("crew_id", ids)
-    .order("created_at", { ascending: true });
+  const [{ data: members, error: mError }, { data: guests, error: gError }] = await Promise.all([
+    supabase
+      .from("crew_members")
+      .select("crew_id, user_id, role, created_at, profile:profiles(display_name, avatar_url)")
+      .in("crew_id", ids)
+      .order("created_at", { ascending: true }),
+    supabase.rpc("get_my_crew_guests"),
+  ]);
   if (mError) console.error("[crews] Miembros:", mError);
+  if (gError) console.error("[crews] Invitados:", gError);
   return (mine ?? []).flatMap((r) => {
     if (!r.crew) return [];
     const list: CrewMember[] = (members ?? [])
@@ -60,13 +74,23 @@ export const getMyCrews = cache(async (): Promise<CrewView[]> => {
         name: r.crew.name,
         emoji: r.crew.emoji,
         members: list,
+        guests: (guests ?? [])
+          .filter((g) => g.crew_id === r.crew_id)
+          .map((g) => ({
+            id: g.id,
+            name: g.name,
+            phone: g.phone ?? null,
+            addedByMe: !!g.added_by_me,
+          })),
         amAdmin: list.some((m) => m.isMe && m.role === "admin"),
       },
     ];
   });
 });
 
-export async function getCrew(crewId: string): Promise<(CrewView & { inviteToken: string | null }) | null> {
+export async function getCrew(
+  crewId: string,
+): Promise<(CrewView & { inviteToken: string | null }) | null> {
   const crew = (await getMyCrews()).find((c) => c.id === crewId);
   if (!crew) return null;
   const supabase = await createClient();
