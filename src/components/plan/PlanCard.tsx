@@ -22,13 +22,13 @@ export function PlanCard({
     <Link
       href={`/plan/${plan.id}`}
       className={cn(
-        "group flex items-center gap-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+        "group flex items-center gap-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm transition-all duration-200 hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-md motion-safe:active:scale-[0.98]",
         highlight && "border-maybe/60",
         plan.status === "cancelled" && "opacity-70",
       )}
     >
       <span
-        className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-2xl"
+        className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-2xl transition-transform duration-300 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-6"
         aria-hidden
       >
         {plan.emoji ?? "✨"}

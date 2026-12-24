@@ -26,7 +26,10 @@ export function PlanBlock({
     <section
       id={id}
       aria-labelledby={`${id}-label`}
-      className={cn("flex scroll-mt-24 flex-col gap-2", className)}
+      className={cn(
+        "flex scroll-mt-24 flex-col gap-2 motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in motion-safe:slide-in-from-bottom-2",
+        className,
+      )}
     >
       <div className="flex min-h-9 items-center justify-between gap-2 px-1">
         <h2
