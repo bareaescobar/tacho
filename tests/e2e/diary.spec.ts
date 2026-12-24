@@ -21,7 +21,14 @@ test("fotos, dar por terminado, valoración privada y diario", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
   // Subir una foto (se comprime en el navegador y va al bucket privado).
+  // El álbum se empieza desde «Añadir al plan».
   const album = page.getByRole("region", { name: "Fotos" });
+  await expect(album).toHaveCount(0);
+  await page.getByRole("link", { name: "Añadir al plan" }).click();
+  await page
+    .getByRole("dialog", { name: "Añadir al plan" })
+    .getByRole("link", { name: "Subir fotos" })
+    .click();
   await expect(album.getByText("Ninguna todavía")).toBeVisible();
   await album.getByLabel("Elegir fotos").setInputFiles({
     name: "foto.png",

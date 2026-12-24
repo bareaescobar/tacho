@@ -50,8 +50,7 @@ export function CreatePlanFlow({
     const base = draftWithCrew(crews, initialCrewId, initialMemberId, initialDate);
     // Sin tipo elegido, la fecha queda por decidir hasta que el usuario la toque.
     return initialDate ? base : { ...base, when: "undecided" };
-  }
-  );
+  });
   /** Tipo elegido a mano (si no, se deduce del título). */
   const [chosen, setChosen] = useState(false);
   const [step, setStep] = useState<"what" | "rest">("what");
@@ -88,7 +87,6 @@ export function CreatePlanFlow({
         noValidate
       >
         <HiddenFields draft={effective} mode="quick" />
-        {chosen ? <input type="hidden" name="templateChosen" value="1" /> : null}
         <input type="hidden" name="placeName" value={place.name} />
         <input type="hidden" name="placeAddress" value={place.address} />
 

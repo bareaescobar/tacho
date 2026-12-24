@@ -2,6 +2,7 @@ import "server-only";
 
 import type { ReactNode } from "react";
 
+import { AddToPlanMenu } from "@/components/plan/AddToPlanMenu";
 import { AddPeopleForm } from "@/components/plan/AddPeopleForm";
 import { AddPlaceForm } from "@/components/plan/AddPlaceForm";
 import { EditPlanForm } from "@/components/plan/EditPlanForm";
@@ -9,7 +10,10 @@ import { madridDateKey } from "@/lib/dates";
 import { planPermissions, whenFieldsFromPlan } from "@/lib/plans/manage";
 import { nameKey } from "@/lib/plans/names";
 import { acceptsResponses, type PlanStatus } from "@/lib/plans/status";
+import { MODULES } from "@/modules/registry";
 import { getSession } from "@/server/auth";
+import { getPlanModules } from "@/server/modules";
+import { getPlanPhotos } from "@/server/photos";
 import { getKnownPeople, getPastGuests, getPlanDetail } from "@/server/plans";
 import { sayLine } from "@/server/voice";
 
@@ -92,6 +96,32 @@ export async function addPeopleBody(id: string): Promise<EditBody | null> {
         planId={id}
         known={known.filter((k) => !inPlan.has(k.id))}
         pastGuests={past.filter((g) => !namesInPlan.has(nameKey(g.name)))}
+      />
+    ),
+  };
+}
+
+/** «Añadir al plan»: herramientas (organizador) y más cosas (todos). */
+export async function addToPlanBody(id: string): Promise<EditBody | null> {
+  const detail = await getPlanDetail(id);
+  if (!detail?.me || !acceptsResponses(detail.plan.status as PlanStatus)) return null;
+  const isOrganizer = detail.me.role !== "guest";
+  const [installed, photos, tacho] = await Promise.all([
+    getPlanModules(id),
+    getPlanPhotos(id),
+    sayLine("tipModules"),
+  ]);
+  return {
+    title: "Añadir al plan",
+    description: planLabel(detail.plan),
+    tacho,
+    body: (
+      <AddToPlanMenu
+        planId={id}
+        modules={MODULES}
+        installed={installed}
+        isOrganizer={isOrganizer}
+        hasPhotos={photos.length > 0}
       />
     ),
   };

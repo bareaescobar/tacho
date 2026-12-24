@@ -14,18 +14,23 @@ export async function PhotosSection({
   isOrganizer,
   canUpload,
   highlight = false,
+  hideWhenEmpty = false,
 }: {
   planId: string;
   myUserId: string | null;
   isOrganizer: boolean;
   canUpload: boolean;
   highlight?: boolean;
+  /** Sin fotos, no ocupa sitio (se añade desde «Añadir al plan»). */
+  hideWhenEmpty?: boolean;
 }) {
   const photos = await getPlanPhotos(planId);
+  if (hideWhenEmpty && photos.length === 0) return null;
   return (
     <section
+      id="fotos"
       aria-labelledby="photos-title"
-      className="flex flex-col gap-3 rounded-2xl border bg-card p-4 text-card-foreground"
+      className="flex scroll-mt-24 flex-col gap-3 rounded-2xl border bg-card p-4 text-card-foreground"
     >
       <header className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -62,7 +67,11 @@ export async function PhotosSection({
       )}
 
       {canUpload && myUserId ? (
-        <PhotoUploader planId={planId} userId={myUserId} variant={highlight ? "default" : "outline"} />
+        <PhotoUploader
+          planId={planId}
+          userId={myUserId}
+          variant={highlight ? "default" : "outline"}
+        />
       ) : null}
     </section>
   );

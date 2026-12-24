@@ -64,7 +64,11 @@ test("lugares, info clave y resumen del plan", async ({ page, context, browserNa
   );
 
   // Info clave con sugerencias de la plantilla y teléfono como enlace.
-  await page.getByRole("button", { name: "Añadir info" }).click();
+  await page.getByRole("link", { name: "Añadir al plan" }).click();
+  await page
+    .getByRole("dialog", { name: "Añadir al plan" })
+    .getByRole("link", { name: "Añadir dato clave" })
+    .click();
   await page.getByRole("button", { name: "Pista" }).click();
   await page.getByLabel("Dato").fill("3");
   await page.getByRole("button", { name: "Añadir", exact: true }).click();

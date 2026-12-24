@@ -112,7 +112,8 @@ export async function createPlan(
 
   // Módulos de la plantilla (PLAN.md §5), solo si el tipo se eligió a mano:
   // el deducido del título solo pone el emoji. Si falla, el plan sigue creado.
-  const modules = formData.get("templateChosen") === "1" ? templateModules(v.templateKey) : [];
+  // Herramientas de su tipo (elegido o adivinado por el título); luego se cambian en «Añadir al plan».
+  const modules = templateModules(v.templateKey);
   for (const key of modules) {
     const { error: modError } = await supabase.rpc("add_module", {
       p_plan_id: planId,

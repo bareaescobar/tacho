@@ -56,6 +56,7 @@ import { getMyReview } from "@/server/diary";
 import { getMyCrews } from "@/server/crews";
 import { getPlanDetail } from "@/server/plans";
 import { getPlanPolls } from "@/server/polls";
+import { getPlanPhotos } from "@/server/photos";
 import { getPlanModules } from "@/server/modules";
 import { BringListSection } from "@/modules/bring-list/PlanSection";
 import { ExpensesSection } from "@/modules/expenses/PlanSection";
@@ -72,7 +73,7 @@ export async function generateMetadata({ params }: PageProps<"/plan/[id]">): Pro
 
 export default async function PlanPage({ params, searchParams }: PageProps<"/plan/[id]">) {
   const { id } = await params;
-  const { nuevo, invitar, respondido, gasto } = await searchParams;
+  const { nuevo, invitar, respondido, gasto, anadir } = await searchParams;
   const detail = await getPlanDetail(id);
 
   if (!detail) {
@@ -122,13 +123,14 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   const done = status === "done";
   const started = hasStarted(plan.starts_at, status);
   const tipKey = planTipKey({ status, startsAt: plan.starts_at, hasPlace: !!official });
-  const [links, polls, modules, myReview, howWasIt, myCrews] = await Promise.all([
+  const [links, polls, modules, myReview, howWasIt, myCrews, photoList] = await Promise.all([
     isOrganizer ? getInviteLinks(plan.id) : null,
     getPlanPolls(plan.id),
     getPlanModules(plan.id),
     done && me ? getMyReview(plan.id) : null,
     done && me ? sayLine("howWasIt") : "",
     plan.crew_id ? getMyCrews() : [],
+    getPlanPhotos(plan.id),
   ]);
   const tipLine = tipKey ? await sayLine(tipKey) : null;
   const crew = myCrews.find((c) => c.id === plan.crew_id) ?? null;
@@ -139,8 +141,16 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
       isOrganizer={isOrganizer}
       canUpload={!!me && status !== "cancelled"}
       highlight={done}
+      hideWhenEmpty={!done && anadir !== "fotos"}
     />
   );
+  const canAdd = !!me && open;
+  const extrasEmpty =
+    !["bring_list", "raffle", "car_rides"].some((k) => modules.includes(k)) &&
+    !polls.some((p) => p.kind === "generic") &&
+    keyInfo.length === 0 &&
+    photoList.length === 0 &&
+    !anadir;
   const people = participants.map((p) => ({ id: p.id, name: p.name }));
   const peopleRsvp = participants.map((p) => ({
     id: p.id,
@@ -487,6 +497,12 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
           ) : null}
 
           <PlanBlock id="extras" icon={Sparkles} label="Extras">
+            {extrasEmpty ? (
+              <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+                Gastos, quién trae qué, sorteo, coches, votaciones, fotos… Añádelo cuando haga
+                falta.
+              </p>
+            ) : null}
             {modules.includes("bring_list") ? (
               <BringListSection
                 planId={plan.id}
@@ -520,15 +536,17 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
                 planLink={`${siteUrl}/plan/${plan.id}`}
               />
             ) : null}
-            <PollsSection {...pollProps} kinds={["generic"]} create={["other"]} heading={null} />
+            <PollsSection {...pollProps} kinds={["generic"]} create={[]} heading={null} />
             <KeyInfoSection
+              key={anadir === "dato" ? "dato" : "info"}
               planId={plan.id}
               items={keyInfo}
               canEdit={isOrganizer && open}
               suggestions={getTemplate(plan.template_key).keyInfo ?? []}
+              startOpen={anadir === "dato"}
             />
             {done ? null : photos}
-            {isOrganizer && open ? (
+            {canAdd ? (
               <Button asChild variant="outline" className="w-full border-dashed">
                 <Link href={`/plan/${plan.id}/modulos`}>
                   <Plus aria-hidden />

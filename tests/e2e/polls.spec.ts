@@ -84,7 +84,11 @@ test("votación de sitio y votación libre", async ({ page }) => {
   ).toBeVisible();
 
   // Votación libre: abrir, votar y borrar.
-  await page.getByRole("link", { name: "Otra votación" }).click();
+  await page.getByRole("link", { name: "Añadir al plan" }).click();
+  await page
+    .getByRole("dialog", { name: "Añadir al plan" })
+    .getByRole("link", { name: "Crear votación" })
+    .click();
   await page.getByLabel(/Pregunta/).fill("¿Pizza o sushi?");
   await page.getByLabel("Opción 1", { exact: true }).fill("Pizza");
   await page.getByLabel("Opción 2", { exact: true }).fill("Sushi");

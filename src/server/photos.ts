@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { PHOTO_BUCKET } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,7 +15,7 @@ export type PhotoView = {
 const SIGNED_TTL = 60 * 60; // 1 h
 
 /** Fotos del plan con URL firmada (bucket privado). */
-export async function getPlanPhotos(planId: string): Promise<PhotoView[]> {
+export const getPlanPhotos = cache(async (planId: string): Promise<PhotoView[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("plan_photos")
@@ -37,7 +39,7 @@ export async function getPlanPhotos(planId: string): Promise<PhotoView[]> {
     const url = urlOf.get(p.storage_path);
     return url ? [{ id: p.id, url, userId: p.user_id, createdAt: p.created_at }] : [];
   });
-}
+});
 
 /** Portada (primera foto) de varios planes. */
 export async function getCoverPhotos(planIds: string[]): Promise<Map<string, string>> {

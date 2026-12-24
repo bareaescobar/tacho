@@ -31,13 +31,16 @@ export function KeyInfoSection({
   items,
   canEdit,
   suggestions,
+  startOpen = false,
 }: {
   planId: string;
   items: KeyInfoView[];
   canEdit: boolean;
   suggestions: readonly KeyInfoSuggestion[];
+  /** Viene de «Añadir al plan → Dato clave»: el formulario ya abierto. */
+  startOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen && canEdit);
   const [label, setLabel] = useState("");
   const [icon, setIcon] = useState("");
   const [state, action] = useActionState<FormState, FormData>(addKeyInfo, { status: "idle" });
@@ -56,7 +59,7 @@ export function KeyInfoSection({
     }
   }, [state, toast]);
 
-  if (items.length === 0 && !canEdit) return null;
+  if (items.length === 0 && !(canEdit && open)) return null;
   const unused = suggestions.filter((s) => !items.some((i) => i.label === s.label));
 
   return (

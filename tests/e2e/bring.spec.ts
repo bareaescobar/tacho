@@ -50,9 +50,11 @@ test("añadir «Quién trae qué» desde el catálogo", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Quién trae qué" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Añadir al plan" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Añadir al plan" })).toBeVisible();
-  await page.getByRole("button", { name: "Añadir Quién trae qué" }).click();
-  await expect(page.getByRole("button", { name: "Quitar Quién trae qué" })).toBeVisible();
-  await page.getByRole("link", { name: "Volver al plan" }).click();
+  const sheet = page.getByRole("dialog", { name: "Añadir al plan" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: "Añadir Quién trae qué" }).click();
+  await expect(sheet.getByRole("button", { name: "Quitar Quién trae qué" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Quién trae qué" })).toBeVisible();
 });
