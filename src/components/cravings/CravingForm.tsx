@@ -2,22 +2,26 @@
 
 import { useActionState, useState } from "react";
 
+import { FriendChips } from "@/components/crews/FriendChips";
 import { Chip } from "@/components/plan/create/Chip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CRAVING_SUGGESTIONS } from "@/lib/cravings";
+import type { PickableFriend } from "@/lib/people/contacts";
 import { createCraving, type CravingFormState } from "@/server/craving-actions";
 
 type CrewOption = { id: string; name: string; emoji: string | null };
 
-/** Lanzar un "Me apetece…" a una cuadrilla. */
+/** Lanzar un "Me apetece…" a una cuadrilla, a gente suelta o a ambas. */
 export function CravingForm({
   crews,
+  friends = [],
   timeOptions,
   initialCrewId,
 }: {
   crews: CrewOption[];
+  friends?: PickableFriend[];
   timeOptions: string[];
   initialCrewId?: string;
 }) {
@@ -25,24 +29,44 @@ export function CravingForm({
     status: "idle",
   });
   const [crewId, setCrewId] = useState(
-    crews.find((c) => c.id === initialCrewId)?.id ?? crews[0]?.id ?? "",
+    crews.find((c) => c.id === initialCrewId)?.id ?? "",
   );
+  const [picked, setPicked] = useState<string[]>([]);
+  const chosen = friends.filter((f) => picked.includes(f.key));
   const [emoji, setEmoji] = useState<string>(CRAVING_SUGGESTIONS[0].emoji);
   const [what, setWhat] = useState<string>(CRAVING_SUGGESTIONS[0].what);
   const [time, setTime] = useState(timeOptions[0] ?? "");
 
   return (
     <form action={action} className="flex flex-col gap-5">
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-semibold">Para quién</legend>
-        <div className="flex flex-wrap gap-2">
-          {crews.map((c) => (
-            <Chip key={c.id} selected={crewId === c.id} onClick={() => setCrewId(c.id)}>
-              <span aria-hidden>{c.emoji || "🫂"}</span>
-              {c.name}
-            </Chip>
-          ))}
-        </div>
+        {crews.length ? (
+          <div className="flex flex-wrap gap-2">
+            {crews.map((c) => (
+              <Chip
+                key={c.id}
+                selected={crewId === c.id}
+                onClick={() => setCrewId(crewId === c.id ? "" : c.id)}
+              >
+                <span aria-hidden>{c.emoji || "🫂"}</span>
+                {c.name}
+              </Chip>
+            ))}
+          </div>
+        ) : null}
+        <FriendChips
+          friends={friends}
+          selected={picked}
+          label={crews.length ? "Y gente suelta" : "Tus amigos"}
+          onToggle={(f) =>
+            setPicked((p) => (p.includes(f.key) ? p.filter((k) => k !== f.key) : [...p, f.key]))
+          }
+        />
+        <p className="text-xs text-muted-foreground">
+          También puedes mandar el enlace por WhatsApp a quien quieras: con abrirlo, ya puede
+          apuntarse.
+        </p>
       </fieldset>
 
       <div className="flex flex-col gap-2">
@@ -93,14 +117,21 @@ export function CravingForm({
 
       <input type="hidden" name="emoji" value={emoji} />
       <input type="hidden" name="crew" value={crewId} />
+      {chosen.map((f) =>
+        f.userId ? (
+          <input key={f.key} type="hidden" name="user" value={f.userId} />
+        ) : f.contactId ? (
+          <input key={f.key} type="hidden" name="contact" value={f.contactId} />
+        ) : null,
+      )}
       <input type="hidden" name="time" value={time} />
       {state.status === "error" ? (
         <p role="alert" className="text-sm font-medium text-destructive">
           {state.message}
         </p>
       ) : null}
-      <Button type="submit" size="lg" disabled={pending || !crewId || !time}>
-        {pending ? "Lanzando…" : "Lanzar a la cuadrilla"}
+      <Button type="submit" size="lg" disabled={pending || !time}>
+        {pending ? "Lanzando…" : "Lanzar"}
       </Button>
     </form>
   );

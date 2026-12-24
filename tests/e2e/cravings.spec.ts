@@ -19,7 +19,7 @@ test("me apetece: lanzarlo a la cuadrilla, compartir y cancelar", async ({ page 
   await page.getByRole("button", { name: "un café", exact: true }).click();
   await expect(page.getByLabel("Me apetece…")).toHaveValue("un café");
   await page.getByLabel("Por dónde (opcional)").fill("Triana");
-  await page.getByRole("button", { name: "Lanzar a la cuadrilla" }).click();
+  await page.getByRole("button", { name: "Lanzar", exact: true }).click();
   await page.waitForURL(/\/me-apetece\/[0-9a-f-]{36}\?nuevo=1/, { timeout: 15_000 });
 
   const card = page.getByRole("article", {

@@ -26,11 +26,13 @@ export async function createCraving(
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_craving", {
-    p_crew_id: parsed.data.crewId,
+    // Los tipos generados no marcan los argumentos como opcionales: null es válido.
+    p_crew_id: parsed.data.crewId as string,
     p_emoji: parsed.data.emoji,
     p_what: parsed.data.what,
     p_where: parsed.data.where,
     p_starts_at: startsAt.toISOString(),
+    p_user_ids: formData.getAll("user").map(String).filter(isUuid).slice(0, 50),
   });
   if (error || !data) {
     console.error("[cravings] create_craving:", error);
@@ -45,8 +47,12 @@ export async function createCraving(
     };
   }
   revalidatePath("/");
-  redirect(`/me-apetece/${data}?nuevo=1`);
+  // Amigos sin cuenta: en la ficha salen para avisarles por WhatsApp.
+  const notify = formData.getAll("contact").map(String).filter(isUuid).slice(0, 30);
+  redirect(`/me-apetece/${data}?nuevo=1${notify.length ? `&avisar=${notify.join(",")}` : ""}`);
 }
+
+const isUuid = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
 
 export async function joinCraving(id: string): Promise<CravingResult> {
   const supabase = await createClient();

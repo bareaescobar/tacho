@@ -212,6 +212,40 @@ export type Database = {
           },
         ]
       }
+      craving_invites: {
+        Row: {
+          craving_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          craving_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          craving_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "craving_invites_craving_id_fkey"
+            columns: ["craving_id"]
+            isOneToOne: false
+            referencedRelation: "cravings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "craving_invites_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       craving_joins: {
         Row: {
           craving_id: string
@@ -251,7 +285,7 @@ export type Database = {
           cancelled_at: string | null
           created_at: string
           created_by: string
-          crew_id: string
+          crew_id: string | null
           emoji: string | null
           expires_at: string
           id: string
@@ -265,7 +299,7 @@ export type Database = {
           cancelled_at?: string | null
           created_at?: string
           created_by: string
-          crew_id: string
+          crew_id?: string | null
           emoji?: string | null
           expires_at: string
           id?: string
@@ -278,7 +312,7 @@ export type Database = {
           cancelled_at?: string | null
           created_at?: string
           created_by?: string
-          crew_id?: string
+          crew_id?: string | null
           emoji?: string | null
           expires_at?: string
           id?: string
@@ -307,6 +341,56 @@ export type Database = {
             columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crew_guests: {
+        Row: {
+          added_by: string | null
+          contact_id: string | null
+          created_at: string
+          crew_id: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          contact_id?: string | null
+          created_at?: string
+          crew_id: string
+          id?: string
+          name: string
+        }
+        Update: {
+          added_by?: string | null
+          contact_id?: string | null
+          created_at?: string
+          crew_id?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_guests_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_guests_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_guests_crew_id_fkey"
+            columns: ["crew_id"]
+            isOneToOne: false
+            referencedRelation: "crews"
             referencedColumns: ["id"]
           },
         ]
@@ -1420,6 +1504,14 @@ export type Database = {
         }
         Returns: string
       }
+      add_crew_people: {
+        Args: {
+          p_contact_ids: string[]
+          p_crew_id: string
+          p_user_ids?: string[]
+        }
+        Returns: number
+      }
       add_expense: {
         Args: {
           p_amount_cents: number
@@ -1480,6 +1572,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      can_see_craving: { Args: { p_craving_id: string }; Returns: boolean }
       claim_invite: {
         Args: { p_name?: string; p_participant_id?: string; p_token: string }
         Returns: string
@@ -1493,6 +1586,7 @@ export type Database = {
           p_crew_id: string
           p_emoji: string
           p_starts_at: string
+          p_user_ids?: string[]
           p_what: string
           p_where: string
         }
@@ -1581,6 +1675,16 @@ export type Database = {
       get_crew_invite_token: { Args: { p_crew_id: string }; Returns: string }
       get_invite: { Args: { p_token: string }; Returns: Json }
       get_invite_links: { Args: { p_plan_id: string }; Returns: Json }
+      get_my_crew_guests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          added_by_me: boolean
+          crew_id: string
+          id: string
+          name: string
+          phone: string
+        }[]
+      }
       get_my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1627,6 +1731,7 @@ export type Database = {
         Args: { p_direction: number; p_place_id: string }
         Returns: undefined
       }
+      open_craving: { Args: { p_craving_id: string }; Returns: boolean }
       option_plan_id: { Args: { p_option_id: string }; Returns: string }
       plan_end_at: {
         Args: { p_all_day: boolean; p_ends_at: string; p_starts_at: string }
@@ -1647,6 +1752,7 @@ export type Database = {
         Returns: string[]
       }
       random_token: { Args: Record<PropertyKey, never>; Returns: string }
+      remove_crew_guest: { Args: { p_guest_id: string }; Returns: undefined }
       remove_crew_member: {
         Args: { p_crew_id: string; p_user_id: string }
         Returns: undefined

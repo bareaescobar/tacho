@@ -37,7 +37,12 @@ export const cravingSchema = z.object({
     .transform((v) => (v ?? "").trim().replace(/\s+/g, " "))
     .pipe(z.string().max(60, "Máximo 60 caracteres.")),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Elige una hora."),
-  crewId: z.string().uuid("Elige una cuadrilla."),
+  /** Opcional: también se puede lanzar solo a gente suelta (o por enlace). */
+  crewId: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .pipe(z.uuid().nullable()),
 });
 export type CravingInput = z.input<typeof cravingSchema>;
 

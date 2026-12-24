@@ -5,8 +5,9 @@ import { getSession } from "@/server/auth";
 
 export type CravingView = {
   id: string;
-  crewId: string;
-  crewName: string;
+  crewId: string | null;
+  /** null si se lanzó a gente suelta. */
+  crewName: string | null;
   crewEmoji: string | null;
   emoji: string | null;
   what: string;
@@ -46,7 +47,7 @@ export async function getCravings(opts: { id?: string } = {}): Promise<CravingVi
     return {
       id: c.id,
       crewId: c.crew_id,
-      crewName: c.crew?.name ?? "Cuadrilla",
+      crewName: c.crew_id ? (c.crew?.name ?? "Cuadrilla") : null,
       crewEmoji: c.crew?.emoji ?? null,
       emoji: c.emoji,
       what: c.what,
@@ -61,4 +62,13 @@ export async function getCravings(opts: { id?: string } = {}): Promise<CravingVi
       mine: c.created_by === user.id,
     };
   });
+}
+
+/** Quien abre el enlace de un «Me apetece…» vivo pasa a verlo (y puede apuntarse). */
+export async function openCraving(id: string): Promise<void> {
+  const { user } = await getSession();
+  if (!user) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("open_craving", { p_craving_id: id });
+  if (error) console.error("[cravings] open_craving:", error);
 }

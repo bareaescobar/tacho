@@ -11,7 +11,7 @@ import { joinCraving, leaveCraving } from "@/server/craving-actions";
 export type CravingCardData = {
   id: string;
   text: string;
-  crewName: string;
+  crewName: string | null;
   crewEmoji: string | null;
   people: string[];
   planId: string | null;
@@ -21,7 +21,13 @@ export type CravingCardData = {
 };
 
 /** Tarjeta de "Me apetece…": quién se apunta y "Me apunto". */
-export function CravingCard({ craving, highlight }: { craving: CravingCardData; highlight?: boolean }) {
+export function CravingCard({
+  craving,
+  highlight,
+}: {
+  craving: CravingCardData;
+  highlight?: boolean;
+}) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const { planId } = craving;
@@ -43,7 +49,7 @@ export function CravingCard({ craving, highlight }: { craving: CravingCardData; 
       )}
     >
       <p className="text-xs font-semibold text-muted-foreground">
-        {craving.crewEmoji || "🫂"} {craving.crewName}
+        {craving.crewName ? `${craving.crewEmoji || "🫂"} ${craving.crewName}` : "👋 Para tu gente"}
       </p>
       <p className="text-base font-bold text-balance">{craving.text}</p>
       <p className="text-sm text-muted-foreground">

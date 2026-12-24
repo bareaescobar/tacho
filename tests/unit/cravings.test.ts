@@ -38,7 +38,9 @@ describe("me apetece", () => {
     expect(cravingExpiresAt(at).toISOString()).toBe("2026-12-08T14:00:00.000Z");
     expect(isCravingActive({ expiresAt: "2026-12-08T14:00:00Z" }, now)).toBe(true);
     expect(isCravingActive({ expiresAt: "2026-12-08T11:00:00Z" }, now)).toBe(false);
-    expect(isCravingActive({ expiresAt: "2026-12-08T14:00:00Z", cancelled: true }, now)).toBe(false);
+    expect(isCravingActive({ expiresAt: "2026-12-08T14:00:00Z", cancelled: true }, now)).toBe(
+      false,
+    );
   });
 
   it("pasa a plan con 2 personas", () => {
@@ -48,7 +50,10 @@ describe("me apetece", () => {
 
   it("textos", () => {
     expect(
-      cravingText({ emoji: "🍺", what: "una caña", where: "el centro", startsAt: "2026-12-08T13:00:00Z" }, now),
+      cravingText(
+        { emoji: "🍺", what: "una caña", where: "el centro", startsAt: "2026-12-08T13:00:00Z" },
+        now,
+      ),
     ).toBe("🍺 Me apetece una caña hoy sobre las 14:00 por el centro");
     expect(cravingText({ what: "un café", startsAt: "2026-12-09T08:00:00Z" }, now)).toBe(
       "✨ Me apetece un café mañana sobre las 09:00",
@@ -64,6 +69,15 @@ describe("me apetece", () => {
     });
     expect(ok.success && ok.data.what).toBe("una caña");
     expect(cravingSchema.safeParse({ what: "x", time: "14:00", crewId: "x" }).success).toBe(false);
+  });
+
+  it("la cuadrilla es opcional (gente suelta o solo enlace)", () => {
+    const r = cravingSchema.safeParse({ what: "Una caña", time: "14:00", crewId: "" });
+    expect(r.success && r.data.crewId).toBe(null);
+    expect(cravingSchema.safeParse({ what: "Una caña", time: "14:00" }).success).toBe(true);
+    expect(
+      cravingSchema.safeParse({ what: "Una caña", time: "14:00", crewId: "nope" }).success,
+    ).toBe(false);
   });
 });
 
