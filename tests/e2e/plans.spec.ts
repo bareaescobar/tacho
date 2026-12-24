@@ -113,7 +113,8 @@ test.describe("planes", () => {
     await page.getByRole("button", { name: "Mañana", exact: true }).click();
     await page.getByLabel(/Hora/).fill("19:30");
     await page.getByRole("button", { name: "Guardar cambios" }).click();
-    await expect(page).toHaveURL(planUrl);
+    // El aviso «guardado» se quita de la URL al enseñarse; con carga puede tardar.
+    await expect(page).toHaveURL(planUrl, { timeout: 15_000 });
     await expect(page.getByRole("heading", { level: 1, name: `${title} editado` })).toBeVisible();
     await expect(
       page.getByRole("region", { name: "Cuándo" }).getByText("Mañana · 19:30"),

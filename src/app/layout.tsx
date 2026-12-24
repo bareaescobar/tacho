@@ -6,6 +6,7 @@ import type { Metadata, Viewport } from "next";
 
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AppToaster } from "@/components/feedback/AppToaster";
+import { SwAutoUpdate } from "@/components/pwa/SwAutoUpdate";
 import { VoiceProvider } from "@/components/tacho/VoiceProvider";
 import { APP_DESCRIPTION, APP_NAME, BRAND_COLORS } from "@/config/app";
 import { getSaleroLevel } from "@/server/voice";
@@ -44,6 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <VoiceProvider level={salero}>
               {children}
               <AppToaster />
+              {process.env.NODE_ENV === "production" ? <SwAutoUpdate /> : null}
             </VoiceProvider>
           </ThemeProvider>
         </SerwistProvider>
