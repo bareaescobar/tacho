@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { applyCrew, removeCrew } from "@/lib/crews";
+import { normalizePhone } from "@/lib/profile/phone";
 import {
   hasGuest,
   nameKey,
@@ -20,7 +21,14 @@ import type { KnownPerson } from "@/server/plans";
 
 import { ContactsButton } from "./ContactsButton";
 
-export type CrewOption = { id: string; name: string; emoji: string | null; memberIds: string[] };
+export type CrewOption = {
+  id: string;
+  name: string;
+  emoji: string | null;
+  memberIds: string[];
+  /** Gente sin cuenta de la cuadrilla (con teléfono si la añadí yo). */
+  guests?: Guest[];
+};
 
 /** "Quién": cuadrillas, personas con las que ya has quedado y "Añadir por nombre". */
 export function PeoplePicker({
@@ -42,6 +50,8 @@ export function PeoplePicker({
   onChange: (next: { members: string[]; guests: Guest[]; crewId: string | null }) => void;
 }) {
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState(false);
   const suggestions = pastGuestSuggestions(
     pastGuests,
     known.map((k) => k.name),
@@ -65,25 +75,45 @@ export function PeoplePicker({
     });
   }
 
+  function withoutCrewGuests(list: Guest[], crew: CrewOption | undefined): Guest[] {
+    if (!crew?.guests?.length) return list;
+    return list.filter((g) => !hasGuest(crew.guests ?? [], g.name));
+  }
+
   function toggleCrew(crew: CrewOption) {
     if (crewId === crew.id) {
-      onChange({ members: removeCrew(members, crew.memberIds), guests, crewId: null });
+      onChange({
+        members: removeCrew(members, crew.memberIds),
+        guests: withoutCrewGuests(guests, crew),
+        crewId: null,
+      });
       return;
     }
     const previous = crews.find((c) => c.id === crewId);
     const base = previous ? removeCrew(members, previous.memberIds) : members;
-    onChange({ members: applyCrew(base, crew.memberIds), guests, crewId: crew.id });
+    onChange({
+      members: applyCrew(base, crew.memberIds),
+      guests: uniqueGuests([...withoutCrewGuests(guests, previous), ...(crew.guests ?? [])]),
+      crewId: crew.id,
+    });
   }
 
   function addGuest() {
     const trimmed = name.trim().replace(/\s+/g, " ").slice(0, 40);
     if (!trimmed) return;
+    const normalized = normalizePhone(phone);
+    if (phone.trim() && !normalized) {
+      setPhoneError(true);
+      return;
+    }
     onChange({
       members,
       crewId,
-      guests: uniqueGuests([...guests, { name: trimmed, phone: null }]),
+      guests: uniqueGuests([...guests, { name: trimmed, phone: normalized }]),
     });
     setName("");
+    setPhone("");
+    setPhoneError(false);
   }
 
   return (
@@ -187,14 +217,35 @@ export function PeoplePicker({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="guest-name">Añadir por nombre</Label>
+        <Input
+          id="guest-name"
+          value={name}
+          maxLength={40}
+          autoComplete="off"
+          placeholder="Ana, Luis…"
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              addGuest();
+            }
+          }}
+        />
         <div className="flex gap-2">
           <Input
-            id="guest-name"
-            value={name}
-            maxLength={40}
+            id="guest-phone"
+            type="tel"
+            inputMode="tel"
+            value={phone}
             autoComplete="off"
-            placeholder="Ana, Luis…"
-            onChange={(e) => setName(e.target.value)}
+            placeholder="Teléfono (opcional)"
+            aria-label="Teléfono (opcional)"
+            aria-invalid={phoneError || undefined}
+            aria-describedby={phoneError ? "guest-phone-error" : undefined}
+            onChange={(e) => {
+              setPhone(e.target.value);
+              setPhoneError(false);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
@@ -208,12 +259,18 @@ export function PeoplePicker({
             size="icon-lg"
             onClick={addGuest}
             aria-label="Añadir"
+            disabled={!name.trim()}
           >
             <Plus aria-hidden />
           </Button>
         </div>
+        {phoneError ? (
+          <p id="guest-phone-error" role="alert" className="text-xs font-medium text-destructive">
+            Ese teléfono no parece válido. Prueba con 9 cifras o con el prefijo (+34…).
+          </p>
+        ) : null}
         <p className="text-xs text-muted-foreground">
-          Les mandarás el enlace por WhatsApp para que respondan.
+          Con teléfono, les mandas el enlace directo por WhatsApp y se guardan en tus amigos.
         </p>
       </div>
 

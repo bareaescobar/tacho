@@ -16,6 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { voice } from "@/content/voice/es";
 import { pickLine } from "@/lib/voice/pick";
 import { isAllowedInTestMode, parseWhatsAppLink, type WaTarget } from "@/lib/whatsapp/test-mode";
@@ -57,18 +58,19 @@ export function WaTestGuard({
   children: ReactNode;
 }) {
   const level = useSaleroLevel();
-  const [blocked, setBlocked] = useState<(WaTarget & { line: string }) | null>(null);
+  const [blocked, setBlocked] = useState<(WaTarget & { line: string; href: string }) | null>(null);
 
   useEffect(() => {
     if (!settings.on) return;
     function onClick(event: MouseEvent) {
       const anchor = (event.target as Element | null)?.closest?.("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) return;
+      if (anchor.hasAttribute("data-wa-test-pass")) return;
       const target = parseWhatsAppLink(anchor.href);
       if (!target || isAllowedInTestMode(target, settings.phones)) return;
       event.preventDefault();
       event.stopPropagation();
-      setBlocked({ ...target, line: pickLine(voice.waTestBlocked, level) });
+      setBlocked({ ...target, href: anchor.href, line: pickLine(voice.waTestBlocked, level) });
     }
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -99,9 +101,28 @@ export function WaTestGuard({
             >
               {blocked?.text || "(sin texto)"}
             </p>
+            {blocked && !blocked.phone ? (
+              <p className="text-xs text-muted-foreground">
+                Este enlace abre WhatsApp para que elijas tú el chat o el grupo. Tacho no envía nada
+                por su cuenta: el mensaje lo mandas tú desde tu WhatsApp.
+              </p>
+            ) : null}
           </div>
           <AlertDialogFooter>
             <CopyButton text={blocked?.text ?? ""} label="Copiar mensaje" variant="outline" />
+            {blocked && !blocked.phone ? (
+              <Button asChild variant="outline">
+                <a
+                  href={blocked.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-wa-test-pass=""
+                  onClick={() => setBlocked(null)}
+                >
+                  Abrir y elijo yo el chat
+                </a>
+              </Button>
+            ) : null}
             <AlertDialogCancel>Cerrar</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
