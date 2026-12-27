@@ -47,7 +47,7 @@ export function directPushMessage(event: DirectPushEvent): PushMessage {
       return {
         title: `🎁 ¡Ya está el sorteo de «${str(p.title, "Amigo invisible")}»!`,
         body: "Entra a ver a quién te toca. Es secreto: solo lo ves tú.",
-        url: `/amigo-invisible/${str(p.santa_id)}`,
+        url: `/plan/${str(p.santa_id)}#amigo-invisible`,
         tag: `santa:${str(p.santa_id)}`,
       };
   }

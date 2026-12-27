@@ -1388,6 +1388,164 @@ export type Database = {
           },
         ]
       }
+      secret_santa: {
+        Row: {
+          budget_cents: number | null
+          created_at: string
+          drawn_at: string | null
+          plan_id: string
+          reveal_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          budget_cents?: number | null
+          created_at?: string
+          drawn_at?: string | null
+          plan_id: string
+          reveal_at?: string | null
+        }
+        Update: {
+          budget_cents?: number | null
+          created_at?: string
+          drawn_at?: string | null
+          plan_id?: string
+          reveal_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "secret_santa_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: true
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      secret_santa_assignments: {
+        Row: {
+          giver_participant_id: string
+          giver_user_id: string
+          plan_id: string
+          receiver_participant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          giver_participant_id: string
+          giver_user_id: string
+          plan_id: string
+          receiver_participant_id: string
+        }
+        Update: {
+          giver_participant_id?: string
+          giver_user_id?: string
+          plan_id?: string
+          receiver_participant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "secret_santa_assignments_giver_participant_id_fkey"
+            columns: ["giver_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "secret_santa_assignments_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "secret_santa_assignments_receiver_participant_id_fkey"
+            columns: ["receiver_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      secret_santa_exclusions: {
+        Row: {
+          a_participant_id: string
+          b_participant_id: string
+          plan_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          a_participant_id: string
+          b_participant_id: string
+          plan_id: string
+        }
+        Update: {
+          a_participant_id?: string
+          b_participant_id?: string
+          plan_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "secret_santa_exclusions_a_participant_id_fkey"
+            columns: ["a_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "secret_santa_exclusions_b_participant_id_fkey"
+            columns: ["b_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "secret_santa_exclusions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      secret_santa_wishes: {
+        Row: {
+          participant_id: string
+          plan_id: string
+          updated_at: string
+          user_id: string
+          wishlist: string
+        }
+        ComputedFields: never
+        Insert: {
+          participant_id: string
+          plan_id: string
+          updated_at?: string
+          user_id: string
+          wishlist: string
+        }
+        Update: {
+          participant_id?: string
+          plan_id?: string
+          updated_at?: string
+          user_id?: string
+          wishlist?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "secret_santa_wishes_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: true
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "secret_santa_wishes_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       settlements: {
         Row: {
           amount_cents: number
@@ -1486,6 +1644,7 @@ export type Database = {
       _push_secret_ok: { Args: { p_secret: string }; Returns: boolean }
       _refresh_plan_status: { Args: { p_plan_id: string }; Returns: undefined }
       _require_account: { Args: Record<PropertyKey, never>; Returns: string }
+      _secret_santa_pool: { Args: { p_plan_id: string }; Returns: string[] }
       _set_official_place: {
         Args: { p_actor: string; p_place_id: string }
         Returns: undefined
@@ -1647,6 +1806,7 @@ export type Database = {
         }
         Returns: string
       }
+      draw_secret_santa: { Args: { p_plan_id: string }; Returns: undefined }
       edit_memory: {
         Args: {
           p_attended: string[]
@@ -1705,6 +1865,14 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      get_my_secret_santa: {
+        Args: { p_plan_id: string }
+        Returns: {
+          receiver_name: string
+          receiver_participant_id: string
+          wishlist: string
+        }[]
       }
       get_past_guests: { Args: { p_limit?: number }; Returns: Json }
       get_wa_test: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -1782,6 +1950,10 @@ export type Database = {
         }
         Returns: string
       }
+      save_my_wishlist: {
+        Args: { p_plan_id: string; p_wishlist: string }
+        Returns: undefined
+      }
       save_plan_review: {
         Args: {
           p_note: string
@@ -1831,6 +2003,14 @@ export type Database = {
         Args: { p_crew_id: string; p_plan_id: string }
         Returns: undefined
       }
+      set_secret_santa: {
+        Args: { p_budget_cents: number; p_plan_id: string; p_reveal_at: string }
+        Returns: undefined
+      }
+      set_secret_santa_exclusions: {
+        Args: { p_pairs: Json; p_plan_id: string }
+        Returns: undefined
+      }
       set_stop_time: {
         Args: { p_place_id: string; p_visit_at: string }
         Returns: undefined
@@ -1848,6 +2028,7 @@ export type Database = {
         Args: { p_item_id: string; p_take: boolean }
         Returns: undefined
       }
+      undo_secret_santa: { Args: { p_plan_id: string }; Returns: undefined }
       update_crew: {
         Args: { p_crew_id: string; p_emoji: string; p_name: string }
         Returns: undefined

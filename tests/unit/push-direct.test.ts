@@ -26,7 +26,7 @@ describe("avisos directos", () => {
       payload: { santa_id: "s1", title: "Reyes" },
     });
     expect(m.title).toContain("Reyes");
-    expect(m.url).toBe("/amigo-invisible/s1");
+    expect(m.url).toBe("/plan/s1#amigo-invisible");
   });
   it("sin duplicados y respeta quien no quiere invitaciones", () => {
     const prefs = [{ user_id: "u2", invites: false, drops: true, changes: true, reminders: true }];

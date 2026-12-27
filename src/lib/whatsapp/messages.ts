@@ -135,7 +135,10 @@ export function buildWhatsAppMessage(
       break;
     case "missing": {
       const n = missing?.count ?? 1;
-      lines.push(heading(plan, n === 1 ? "¡Falta uno! · " : `¡Faltan ${n}! · `), whenLine(plan, now));
+      lines.push(
+        heading(plan, n === 1 ? "¡Falta uno! · " : `¡Faltan ${n}! · `),
+        whenLine(plan, now),
+      );
       if (plan.place) lines.push(placeLine(plan.place));
       if (missing) lines.push(`👥 Vamos ${missing.playing}/${missing.max}`);
       if (link) lines.push(`👉 ¿Te vienes? Apúntate aquí: ${link}`);
@@ -164,8 +167,24 @@ export function cravingMessage(text: string, link: string): string {
 }
 
 /** Invitación a una cuadrilla (PLAN.md §6.13). */
-export function crewInviteMessage(crew: { name: string; emoji?: string | null }, link: string): string {
+export function crewInviteMessage(
+  crew: { name: string; emoji?: string | null },
+  link: string,
+): string {
   return `${crew.emoji ?? "👥"} ¡Únete a «${crew.name}» en Tacho! Así quedamos sin perdernos nada.\n👉 ${link}`;
+}
+
+/** Amigo invisible: que todos entren y escriban su lista de deseos (PLAN.md §6.11). */
+export function secretSantaMessage(
+  title: string,
+  link: string,
+  extra: { budget?: string | null; date?: string | null } = {},
+): string {
+  const lines = [`🎁 ¡Amigo invisible «${title}»!`];
+  if (extra.budget) lines.push(`💶 Presupuesto: ${extra.budget}`);
+  if (extra.date) lines.push(`📅 Entrega: ${extra.date}`);
+  lines.push(`Entra, apúntate y escribe tu lista de deseos 👉 ${link}`);
+  return lines.join("\n");
 }
 
 /** `https://wa.me/?text=` (elegir chat) o `https://wa.me/<tel>?text=` (una persona). */

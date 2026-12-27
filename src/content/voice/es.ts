@@ -388,6 +388,14 @@ export const voice = {
     ],
   },
   // ---- H6 · Avisos ----
+  santaRevealed: {
+    arte: [
+      "Shhh… esto queda entre tú y yo, {compa}. 🤫",
+      "¡Ole! Ni una palabra a nadie, que se chafa la sorpresa.",
+      "Calladito, que las paredes oyen. 🤐",
+    ],
+    normal: ["Es secreto: no se lo cuentes a nadie."],
+  },
   searchEmpty: {
     arte: [
       "Ni rastro, {compa}. ¿Lo buscamos con otras palabras?",

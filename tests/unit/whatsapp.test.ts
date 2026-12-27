@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildWhatsAppMessage,
+  secretSantaMessage,
   extractWhatsAppGroupUrl,
   isWhatsAppGroupUrl,
   suggestGroupName,
@@ -132,5 +133,14 @@ describe("invitación a cuadrilla", () => {
     expect(crewInviteMessage({ name: "Los del pádel", emoji: "🎾" }, "https://t.app/c/abc")).toBe(
       "🎾 ¡Únete a «Los del pádel» en Tacho! Así quedamos sin perdernos nada.\n👉 https://t.app/c/abc",
     );
+  });
+});
+
+describe("mensaje del amigo invisible", () => {
+  it("incluye presupuesto y fecha solo si los hay", () => {
+    expect(secretSantaMessage("Reyes", "https://x/p/1", { budget: "20,00 €", date: "6 ene" })).toBe(
+      "🎁 ¡Amigo invisible «Reyes»!\n💶 Presupuesto: 20,00 €\n📅 Entrega: 6 ene\nEntra, apúntate y escribe tu lista de deseos 👉 https://x/p/1",
+    );
+    expect(secretSantaMessage("Reyes", "L").split("\n")).toHaveLength(2);
   });
 });
