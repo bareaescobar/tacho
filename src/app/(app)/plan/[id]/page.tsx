@@ -4,6 +4,7 @@ import {
   MapPin,
   Pencil,
   Plus,
+  Repeat,
   Sparkles,
   UserPlus,
   Users,
@@ -557,6 +558,14 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
           </PlanBlock>
 
           {isOrganizer && started && open ? <FinishPlanButton planId={plan.id} /> : null}
+          {me && user && !user.isAnonymous ? (
+            <Button asChild variant={done ? "default" : "outline"} className="w-full">
+              <Link href={`/nuevo?repetir=${plan.id}`}>
+                <Repeat aria-hidden />
+                {done ? "Repetir este plan" : "Repetir plan"}
+              </Link>
+            </Button>
+          ) : null}
           <div className="flex flex-col gap-2">
             <PlanHistory events={events} />
             <CopyButton

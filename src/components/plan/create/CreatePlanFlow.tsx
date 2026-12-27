@@ -35,6 +35,7 @@ export function CreatePlanFlow({
   initialDate,
   pastGuests = [],
   initialMemberId,
+  repeat,
   tacho,
 }: {
   known: KnownPerson[];
@@ -44,17 +45,20 @@ export function CreatePlanFlow({
   initialDate?: string;
   pastGuests?: Guest[];
   initialMemberId?: string;
+  /** «Repetir plan»: borrador y sitio copiados de uno anterior, sin fecha. */
+  repeat?: { draft: PlanDraft; place: { name: string; address: string } };
   tacho: { what: string; rest: string };
 }) {
   const [draft, setDraft] = useState<PlanDraft>(() => {
+    if (repeat) return repeat.draft;
     const base = draftWithCrew(crews, initialCrewId, initialMemberId, initialDate);
     // Sin tipo elegido, la fecha queda por decidir hasta que el usuario la toque.
     return initialDate ? base : { ...base, when: "undecided" };
   });
   /** Tipo elegido a mano (si no, se deduce del título). */
-  const [chosen, setChosen] = useState(false);
+  const [chosen, setChosen] = useState(!!repeat);
   const [step, setStep] = useState<"what" | "rest">("what");
-  const [place, setPlace] = useState({ name: "", address: "" });
+  const [place, setPlace] = useState(repeat?.place ?? { name: "", address: "" });
   const [state, action] = useActionState<CreatePlanState, FormData>(createPlan, { status: "idle" });
   const set = (patch: Partial<PlanDraft>) => setDraft((d) => ({ ...d, ...patch }));
 
