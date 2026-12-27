@@ -11,6 +11,7 @@ import { formatEuros, type SplitMode, type Transfer } from "@/lib/expenses";
 import { cn } from "@/lib/utils";
 
 import { useTachoToast } from "@/components/feedback/useTachoToast";
+import { useUndoableDelete } from "@/components/feedback/useUndoableDelete";
 import type { VoiceKey } from "@/content/voice/es";
 
 import { addExpense, deleteExpense, settleDebt, undoSettlement } from "./actions";
@@ -62,6 +63,7 @@ export function ExpensesCard({
   const [formOpen, setFormOpen] = useState(!!initialDescription);
 
   const toast = useTachoToast();
+  const undo = useUndoableDelete(setError);
   const run = (key: string, fn: () => Promise<{ ok: boolean; message?: string }>, done: VoiceKey) =>
     startTransition(async () => {
       setBusy(key);
@@ -162,40 +164,44 @@ export function ExpensesCard({
             Ver gastos ({expenses.length})
           </summary>
           <ul className="flex flex-col divide-y border-t" aria-label="Gastos apuntados">
-            {expenses.map((e) => {
-              const canDelete = canEdit && (isOrganizer || e.createdBy === myUserId);
-              return (
-                <li key={e.id} className="flex items-center gap-2 p-2.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">
-                      {e.description}{" "}
-                      <span className="font-normal tabular-nums">
-                        · {formatEuros(e.amountCents)}
-                      </span>
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Pagó {name(e.paidBy)} · entre {e.splits.length}
-                    </p>
-                  </div>
-                  {canDelete ? (
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="ghost"
-                      disabled={pending}
-                      aria-label={`Quitar gasto ${e.description}`}
-                      onClick={() => run(e.id, () => deleteExpense(planId, e.id), "removedToast")}
-                    >
-                      {busy === e.id ? (
-                        <Loader2 className="animate-spin" aria-hidden />
-                      ) : (
-                        <X aria-hidden />
-                      )}
-                    </Button>
-                  ) : null}
-                </li>
-              );
-            })}
+            {expenses
+              .filter((e) => !undo.hidden.has(e.id))
+              .map((e) => {
+                const canDelete = canEdit && (isOrganizer || e.createdBy === myUserId);
+                return (
+                  <li key={e.id} className="flex items-center gap-2 p-2.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">
+                        {e.description}{" "}
+                        <span className="font-normal tabular-nums">
+                          · {formatEuros(e.amountCents)}
+                        </span>
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Pagó {name(e.paidBy)} · entre {e.splits.length}
+                      </p>
+                    </div>
+                    {canDelete ? (
+                      <Button
+                        type="button"
+                        size="icon-sm"
+                        variant="ghost"
+                        disabled={pending}
+                        aria-label={`Quitar gasto ${e.description}`}
+                        onClick={() =>
+                          undo.remove(e.id, e.description, () => deleteExpense(planId, e.id))
+                        }
+                      >
+                        {busy === e.id ? (
+                          <Loader2 className="animate-spin" aria-hidden />
+                        ) : (
+                          <X aria-hidden />
+                        )}
+                      </Button>
+                    ) : null}
+                  </li>
+                );
+              })}
             {settlements.map((s) => (
               <li
                 key={s.id}
@@ -245,10 +251,34 @@ export function ExpensesCard({
             pending={pending}
           />
         ) : (
-          <Button type="button" variant="outline" onClick={() => setFormOpen(true)}>
-            <Plus aria-hidden />
-            Añadir gasto
-          </Button>
+          <>
+            {myParticipantId ? (
+              <QuickExpense
+                pending={pending}
+                onSubmit={(amount, description) =>
+                  new Promise<boolean>((resolve) =>
+                    startTransition(async () => {
+                      const attending = people.filter((p) => p.attending).map((p) => p.id);
+                      const r = await addExpense(planId, {
+                        description: description || "Gasto",
+                        amount,
+                        paidBy: myParticipantId,
+                        mode: "equal",
+                        among: attending.length ? attending : people.map((p) => p.id),
+                      });
+                      setError(r.ok ? null : r.message);
+                      if (r.ok) toast("expenseSavedToast");
+                      resolve(r.ok);
+                    }),
+                  )
+                }
+              />
+            ) : null}
+            <Button type="button" variant="outline" onClick={() => setFormOpen(true)}>
+              <Plus aria-hidden />
+              Añadir gasto con más detalle
+            </Button>
+          </>
         )
       ) : null}
 
@@ -266,6 +296,62 @@ export function ExpensesCard({
         </p>
       ) : null}
     </section>
+  );
+}
+
+/** «Pagué X»: lo pago yo y se reparte a partes iguales entre los que van. */
+function QuickExpense({
+  pending,
+  onSubmit,
+}: {
+  pending: boolean;
+  onSubmit: (amount: string, description: string) => Promise<boolean>;
+}) {
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState("");
+  return (
+    <form
+      aria-label="Gasto rápido"
+      className="flex flex-wrap items-end gap-2 rounded-xl bg-secondary/50 p-2.5"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await onSubmit(amount, description)) {
+          setAmount("");
+          setDescription("");
+        }
+      }}
+    >
+      <div className="flex w-28 flex-col gap-1">
+        <Label htmlFor="quick-amount" className="text-xs">
+          Pagué (€)
+        </Label>
+        <Input
+          id="quick-amount"
+          inputMode="decimal"
+          placeholder="12,50"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+      </div>
+      <div className="flex min-w-32 flex-1 flex-col gap-1">
+        <Label htmlFor="quick-description" className="text-xs">
+          En qué (opcional)
+        </Label>
+        <Input
+          id="quick-description"
+          placeholder="Cañas, gasolina…"
+          maxLength={80}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
+      </div>
+      <Button type="submit" disabled={pending || !amount.trim()}>
+        Apuntar
+      </Button>
+      <p className="w-full text-xs text-muted-foreground">
+        Se reparte a partes iguales entre los que van.
+      </p>
+    </form>
   );
 }
 
