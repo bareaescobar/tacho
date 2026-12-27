@@ -33,6 +33,8 @@ export type PushPrefs = {
   changes: boolean;
   reminders: boolean;
   after_plan?: boolean;
+  /** Cuándo recordar: el día antes, 2 h antes o los dos (por defecto). */
+  reminder_when?: "both" | "day_before" | "two_hours";
 };
 
 export type PushContext = {
@@ -228,5 +230,12 @@ export function planPushes(
 
   const prefKey = PREF_FOR[event.type];
   const prefs = new Map(ctx.prefs.map((p) => [p.user_id, p]));
-  return out.filter((d) => prefs.get(d.userId)?.[prefKey] ?? true);
+  return out.filter((d) => {
+    const p = prefs.get(d.userId);
+    if (!(p?.[prefKey] ?? true)) return false;
+    const when = p?.reminder_when ?? "both";
+    if (event.type === "reminder_24h") return when !== "two_hours";
+    if (event.type === "reminder_2h") return when !== "day_before";
+    return true;
+  });
 }

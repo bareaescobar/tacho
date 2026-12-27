@@ -51,6 +51,7 @@ const prefsSchema = z.object({
   changes: z.boolean(),
   reminders: z.boolean(),
   after_plan: z.boolean(),
+  reminder_when: z.enum(["both", "day_before", "two_hours"]),
 });
 export type NotificationPrefs = z.infer<typeof prefsSchema>;
 
@@ -64,6 +65,7 @@ export async function saveNotificationPrefs(prefs: NotificationPrefs): Promise<P
     p_changes: parsed.data.changes,
     p_reminders: parsed.data.reminders,
     p_after_plan: parsed.data.after_plan,
+    p_reminder_when: parsed.data.reminder_when,
   });
   if (error) {
     console.error("[push] set_notification_prefs:", error);

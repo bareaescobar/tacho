@@ -4,6 +4,7 @@ import { Bell, BellOff, Loader2, Share, SquarePlus } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/segmented";
 import { base64UrlToBytes, pushSupport, type PushSupport } from "@/lib/push/device";
 import {
   deletePushSubscription,
@@ -12,11 +13,19 @@ import {
   type NotificationPrefs,
 } from "@/server/push-actions";
 
-const PREF_LABELS: { key: keyof NotificationPrefs; label: string; hint: string }[] = [
+type PrefKey = Exclude<keyof NotificationPrefs, "reminder_when">;
+
+const REMINDER_WHEN = [
+  { value: "day_before", label: "El día antes" },
+  { value: "two_hours", label: "2 h antes" },
+  { value: "both", label: "Los dos" },
+] as const;
+
+const PREF_LABELS: { key: PrefKey; label: string; hint: string }[] = [
   { key: "invites", label: "Invitaciones", hint: "Cuando te añaden a un plan" },
   { key: "drops", label: "Caídas", hint: "Si alguien se cae de un plan al que vas" },
   { key: "changes", label: "Cambios", hint: "Cambio de sitio u hora y fecha fijada" },
-  { key: "reminders", label: "Recordatorios", hint: "El día antes y 2 h antes" },
+  { key: "reminders", label: "Recordatorios", hint: "Antes de cada plan al que vas" },
   { key: "after_plan", label: "Después del plan", hint: "«¿Qué tal fue?» y las fotos" },
 ];
 
@@ -114,8 +123,7 @@ export function NotificationsCard({ prefs: initialPrefs }: { prefs: Notification
     });
   }
 
-  function toggle(key: keyof NotificationPrefs) {
-    const next = { ...prefs, [key]: !prefs[key] };
+  function save(next: NotificationPrefs) {
     setPrefs(next);
     startTransition(async () => {
       const result = await saveNotificationPrefs(next);
@@ -193,7 +201,7 @@ export function NotificationsCard({ prefs: initialPrefs }: { prefs: Notification
               type="checkbox"
               role="switch"
               checked={prefs[p.key]}
-              onChange={() => toggle(p.key)}
+              onChange={() => save({ ...prefs, [p.key]: !prefs[p.key] })}
               className="size-5 shrink-0 accent-primary"
             />
             <span className="flex flex-col">
@@ -202,6 +210,19 @@ export function NotificationsCard({ prefs: initialPrefs }: { prefs: Notification
             </span>
           </label>
         ))}
+        {prefs.reminders ? (
+          <div className="flex flex-col gap-1.5 pl-9">
+            <span className="text-xs font-medium text-muted-foreground" aria-hidden>
+              ¿Cuándo te recuerdo?
+            </span>
+            <Segmented
+              label="¿Cuándo te recuerdo?"
+              value={prefs.reminder_when}
+              options={REMINDER_WHEN}
+              onChange={(v) => save({ ...prefs, reminder_when: v })}
+            />
+          </div>
+        ) : null}
       </fieldset>
 
       {error ? (

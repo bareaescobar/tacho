@@ -99,7 +99,16 @@ describe("plan terminado", () => {
     expect(out[0].message.title).toBe("¿Qué tal fue Pádel? 📸");
     const off = {
       ...done,
-      prefs: [{ user_id: "ana", invites: true, drops: true, changes: true, reminders: true, after_plan: false }],
+      prefs: [
+        {
+          user_id: "ana",
+          invites: true,
+          drops: true,
+          changes: true,
+          reminders: true,
+          after_plan: false,
+        },
+      ],
     };
     expect(users(planPushes(ev("plan_done", null), off, now))).toEqual(["org"]);
     // Un plan terminado no manda otros avisos.
@@ -141,5 +150,56 @@ describe("dispositivo", () => {
   });
   it("convierte la clave VAPID", () => {
     expect([...base64UrlToBytes("AQID_-8")]).toEqual([1, 2, 3, 255, 239]);
+  });
+});
+
+describe("recordatorios a tu gusto", () => {
+  const ctx = {
+    plan: {
+      id: "p1",
+      title: "Cañas",
+      emoji: "🍺",
+      status: "confirmed",
+      starts_at: "2026-12-28T19:00:00Z",
+      all_day: false,
+      place: null,
+    },
+    participants: [
+      { user_id: "a", name: "A", rsvp: "going" as const, role: "organizer" },
+      { user_id: "b", name: "B", rsvp: "going" as const, role: "member" },
+      { user_id: "c", name: "C", rsvp: "going" as const, role: "member" },
+    ],
+    prefs: [
+      {
+        user_id: "a",
+        invites: true,
+        drops: true,
+        changes: true,
+        reminders: true,
+        reminder_when: "day_before" as const,
+      },
+      {
+        user_id: "b",
+        invites: true,
+        drops: true,
+        changes: true,
+        reminders: true,
+        reminder_when: "two_hours" as const,
+      },
+    ],
+  };
+  const who = (type: "reminder_24h" | "reminder_2h") =>
+    planPushes(
+      { type, plan_id: "p1", actor_id: null, payload: {} },
+      ctx,
+      new Date("2026-12-27T19:00:00Z"),
+    )
+      .map((d) => d.userId)
+      .sort();
+  it("el día antes: los de «día antes» y «los dos»", () => {
+    expect(who("reminder_24h")).toEqual(["a", "c"]);
+  });
+  it("2 h antes: los de «2 h antes» y «los dos»", () => {
+    expect(who("reminder_2h")).toEqual(["b", "c"]);
   });
 });

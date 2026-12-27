@@ -570,6 +570,7 @@ export type Database = {
           changes: boolean
           drops: boolean
           invites: boolean
+          reminder_when: string
           reminders: boolean
           updated_at: string
           user_id: string
@@ -580,6 +581,7 @@ export type Database = {
           changes?: boolean
           drops?: boolean
           invites?: boolean
+          reminder_when?: string
           reminders?: boolean
           updated_at?: string
           user_id: string
@@ -589,6 +591,7 @@ export type Database = {
           changes?: boolean
           drops?: boolean
           invites?: boolean
+          reminder_when?: string
           reminders?: boolean
           updated_at?: string
           user_id?: string
@@ -1968,6 +1971,7 @@ export type Database = {
           p_changes: boolean
           p_drops: boolean
           p_invites: boolean
+          p_reminder_when?: string
           p_reminders: boolean
         }
         Returns: undefined
