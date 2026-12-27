@@ -246,3 +246,29 @@ export async function getKnownPeople(limit = 24): Promise<KnownPerson[]> {
   }
   return [...seen.values()];
 }
+
+/** Todos mis planes (también pasados y cancelados) con su sitio, para el buscador. */
+export async function getSearchablePlans(): Promise<(PlanSummary & { place: string | null })[]> {
+  const { user } = await getSession();
+  if (!user) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("plan_participants")
+    .select(
+      "rsvp, plan:plans!inner(*, places:plan_places(name, is_official), parts:plan_participants(rsvp))",
+    )
+    .eq("user_id", user.id)
+    .limit(500);
+  if (error) {
+    console.error("[plans] Buscador:", error);
+    return [];
+  }
+  return (data ?? [])
+    .filter((r) => r.plan)
+    .map(({ rsvp, plan: { places, parts, ...plan } }) => ({
+      plan,
+      myRsvp: rsvp as Rsvp,
+      participants: parts.map((p) => ({ rsvp: p.rsvp as Rsvp })),
+      place: places.find((p) => p.is_official)?.name ?? places[0]?.name ?? null,
+    }));
+}

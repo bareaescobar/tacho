@@ -1,9 +1,11 @@
 /* eslint-disable @next/next/no-img-element -- portadas con URL firmada que caduca. */
 import type { Metadata } from "next";
+import { Search } from "lucide-react";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/layout/PageHeader";
 import { TachoSays } from "@/components/tacho/TachoSays";
+import { Button } from "@/components/ui/button";
 import { formatPlanDate } from "@/lib/dates";
 import { groupByMonth, ratingFace, REVIEW_TAGS } from "@/lib/diary";
 import { aYearAgo } from "@/lib/people";
@@ -34,6 +36,14 @@ export default async function DiaryPage() {
         title="Diario"
         description="Tus planes pasados. Las valoraciones son privadas: solo las ves tú."
         tacho={await sayLine("tipDiary")}
+        action={
+          <Button asChild variant="outline" size="sm">
+            <Link href="/buscar">
+              <Search aria-hidden />
+              Buscar
+            </Link>
+          </Button>
+        }
       />
       <div className="flex flex-col gap-8">
         {memories.length > 0 ? (

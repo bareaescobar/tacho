@@ -1,4 +1,4 @@
-import { Plus, Sparkles } from "lucide-react";
+import { Plus, Search, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
@@ -49,6 +49,11 @@ export default async function PlansPage({ searchParams }: PageProps<"/">) {
         tacho={tipLine}
         action={
           <div className="flex gap-2">
+            <Button asChild variant="ghost" size="icon-sm" className="size-9">
+              <Link href="/buscar" aria-label="Buscar planes">
+                <Search aria-hidden />
+              </Link>
+            </Button>
             <Button asChild variant="outline" size="sm">
               <Link href="/me-apetece">
                 <Sparkles aria-hidden />

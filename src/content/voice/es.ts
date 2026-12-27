@@ -388,6 +388,14 @@ export const voice = {
     ],
   },
   // ---- H6 · Avisos ----
+  searchEmpty: {
+    arte: [
+      "Ni rastro, {compa}. ¿Lo buscamos con otras palabras?",
+      "He mirado debajo de las piedras y nada. Prueba con otra cosa.",
+      "Ojú, eso no me suena de ningún plan. ¿Otra palabra?",
+    ],
+    normal: ["No hay planes que coincidan. Prueba con otras palabras."],
+  },
   firstSteps: {
     arte: [
       "Tres cosillas y lo tienes dominao, {compa}:",
