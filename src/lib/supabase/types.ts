@@ -1747,6 +1747,10 @@ export type Database = {
         Args: { p_endpoints: string[]; p_secret: string }
         Returns: undefined
       }
+      push_users_context: {
+        Args: { p_secret: string; p_user_ids: string[] }
+        Returns: Json
+      }
       raffle_order: {
         Args: { p_ids: string[]; p_seed: string }
         Returns: string[]
