@@ -47,7 +47,9 @@ describe("resumen", () => {
     ]);
     expect(s).toEqual({ total: 3, taken: 2, unassigned: 1, done: 1 });
     expect(summaryText(s)).toBe("2 de 3 con dueño · falta 1");
-    expect(summaryText({ total: 2, taken: 2, unassigned: 0, done: 0 })).toBe("Todo tiene dueño (2)");
+    expect(summaryText({ total: 2, taken: 2, unassigned: 0, done: 0 })).toBe(
+      "Todo tiene dueño (2)",
+    );
     expect(summaryText({ total: 0, taken: 0, unassigned: 0, done: 0 })).toBe("Lista vacía");
   });
 });

@@ -62,6 +62,7 @@ import { getPlanModules } from "@/server/modules";
 import { BringListSection } from "@/modules/bring-list/PlanSection";
 import { ExpensesSection } from "@/modules/expenses/PlanSection";
 import { RaffleSection } from "@/modules/raffle/PlanSection";
+import { GiftPotSection } from "@/modules/gift-pot/PlanSection";
 import { SecretSantaSection } from "@/modules/secret-santa/PlanSection";
 import { CarRidesSection } from "@/modules/car-rides/PlanSection";
 import { getSiteUrl } from "@/server/site";
@@ -148,7 +149,9 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   );
   const canAdd = !!me && open;
   const extrasEmpty =
-    !["bring_list", "raffle", "car_rides", "secret_santa"].some((k) => modules.includes(k)) &&
+    !["bring_list", "raffle", "car_rides", "secret_santa", "gift_pot"].some((k) =>
+      modules.includes(k),
+    ) &&
     !polls.some((p) => p.kind === "generic") &&
     keyInfo.length === 0 &&
     photoList.length === 0 &&
@@ -531,6 +534,21 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
                 isOrganizer={isOrganizer}
                 canEdit={!!me && status !== "cancelled"}
                 planLink={shareLink ?? `${siteUrl}/plan/${plan.id}`}
+              />
+            ) : null}
+            {modules.includes("gift_pot") ? (
+              <GiftPotSection
+                planId={plan.id}
+                title={plan.title}
+                people={participants.map((p) => ({
+                  id: p.id,
+                  name: p.name,
+                  userId: p.userId,
+                  rsvp: p.rsvp,
+                  isMe: p.isMe,
+                }))}
+                canEdit={!!me && status !== "cancelled"}
+                planLink={`${siteUrl}/plan/${plan.id}`}
               />
             ) : null}
             {modules.includes("raffle") ? (

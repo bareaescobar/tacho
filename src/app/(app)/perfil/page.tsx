@@ -14,6 +14,8 @@ import { APP_CREDITS } from "@/config/app";
 import { requireOnboardedProfile } from "@/server/auth";
 import { signOut } from "@/server/auth-actions";
 import { getWaTest } from "@/server/contacts";
+import { WishlistForm } from "@/components/profile/WishlistForm";
+import { getMyWishlist } from "@/modules/gift-pot/data";
 import { getNotificationPrefs } from "@/server/push";
 import { sayLine } from "@/server/voice";
 
@@ -22,13 +24,14 @@ export const metadata: Metadata = { title: "Perfil" };
 export default async function ProfilePage({ searchParams }: PageProps<"/perfil">) {
   const { user, profile } = await requireOnboardedProfile();
   const params = await searchParams;
-  const [savedLine, guestLine, sentLine, errorLine, prefs, waTest] = await Promise.all([
+  const [savedLine, guestLine, sentLine, errorLine, prefs, waTest, wishlist] = await Promise.all([
     sayLine("profileSaved"),
     sayLine("guestUpgrade"),
     sayLine("magicLinkSent"),
     sayLine("loginError"),
     getNotificationPrefs(),
     getWaTest(),
+    getMyWishlist(),
   ]);
 
   return (
@@ -85,6 +88,20 @@ export default async function ProfilePage({ searchParams }: PageProps<"/perfil">
             <NotificationsCard prefs={prefs} />
           </CardContent>
         </Card>
+
+        {user.isAnonymous ? null : (
+          <Card>
+            <CardHeader>
+              <CardTitle>Para tu cumple</CardTitle>
+              <CardDescription>
+                Si tu gente monta un bote para tu regalo, verán esta lista. Tú no verás el bote. 🤫
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <WishlistForm initial={wishlist} />
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>

@@ -10,6 +10,7 @@ import { madridDateKey } from "@/lib/dates";
 import { planPermissions, whenFieldsFromPlan } from "@/lib/plans/manage";
 import { nameKey } from "@/lib/plans/names";
 import { acceptsResponses, type PlanStatus } from "@/lib/plans/status";
+import { isGiftPotHidden } from "@/modules/gift-pot/data";
 import { MODULES } from "@/modules/registry";
 import { getSession } from "@/server/auth";
 import { getPlanModules } from "@/server/modules";
@@ -106,10 +107,11 @@ export async function addToPlanBody(id: string): Promise<EditBody | null> {
   const detail = await getPlanDetail(id);
   if (!detail?.me || !acceptsResponses(detail.plan.status as PlanStatus)) return null;
   const isOrganizer = detail.me.role !== "guest";
-  const [installed, photos, tacho] = await Promise.all([
+  const [installed, photos, tacho, potHidden] = await Promise.all([
     getPlanModules(id),
     getPlanPhotos(id),
     sayLine("tipModules"),
+    isGiftPotHidden(id),
   ]);
   return {
     title: "Añadir al plan",
@@ -118,7 +120,7 @@ export async function addToPlanBody(id: string): Promise<EditBody | null> {
     body: (
       <AddToPlanMenu
         planId={id}
-        modules={MODULES}
+        modules={potHidden ? MODULES.filter((m) => m.key !== "gift_pot") : MODULES}
         installed={installed}
         isOrganizer={isOrganizer}
         hasPhotos={photos.length > 0}

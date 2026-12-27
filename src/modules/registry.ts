@@ -3,6 +3,7 @@ import { getTemplate, type ModuleKey, type TemplateKey } from "@/lib/plans/templ
 import { bringListManifest } from "./bring-list/manifest";
 import { carRidesManifest } from "./car-rides/manifest";
 import { expensesManifest } from "./expenses/manifest";
+import { giftPotManifest } from "./gift-pot/manifest";
 import { raffleManifest } from "./raffle/manifest";
 import { secretSantaManifest } from "./secret-santa/manifest";
 import type { ModuleManifest } from "./types";
@@ -17,6 +18,7 @@ export const MODULES: readonly ModuleManifest[] = [
   raffleManifest,
   carRidesManifest,
   secretSantaManifest,
+  giftPotManifest,
 ];
 
 const BY_KEY = new Map(MODULES.map((m) => [m.key, m]));

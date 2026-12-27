@@ -187,6 +187,24 @@ export function secretSantaMessage(
   return lines.join("\n");
 }
 
+/** Bote del regalo (H19). Para un chat SIN la persona del cumple. */
+export function giftPotMessage(r: {
+  title: string;
+  honoree?: string | null;
+  gift?: string | null;
+  perPerson?: string | null;
+  collector?: string | null;
+  link: string;
+}): string {
+  const lines = [`🤫 Bote para el regalo${r.honoree ? ` de ${r.honoree}` : ""} («${r.title}»)`];
+  if (r.gift) lines.push(`🎁 Regalo: ${r.gift}`);
+  if (r.perPerson) lines.push(`💶 Toca a ${r.perPerson} por cabeza`);
+  if (r.collector) lines.push(`🙋 Lo recoge: ${r.collector}`);
+  lines.push(`Marca que has puesto tu parte aquí 👉 ${r.link}`);
+  lines.push("¡Que no se entere nadie! 🙊");
+  return lines.join("\n");
+}
+
 /** Resumen del año para compartir (H21). */
 export function yearRecapMessage(r: {
   year: number;

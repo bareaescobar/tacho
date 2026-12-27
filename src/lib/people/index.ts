@@ -115,8 +115,6 @@ export function aYearAgo<T extends { startsAt: string | null }>(
 ): T[] {
   const target = subYears(inMadrid(now), 1);
   return plans.filter(
-    (p) =>
-      p.startsAt &&
-      Math.abs(differenceInCalendarDays(inMadrid(p.startsAt), target)) <= window,
+    (p) => p.startsAt && Math.abs(differenceInCalendarDays(inMadrid(p.startsAt), target)) <= window,
   );
 }

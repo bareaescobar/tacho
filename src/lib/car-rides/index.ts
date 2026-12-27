@@ -22,7 +22,9 @@ export const rideSchema = z.object({
     .string()
     .optional()
     .transform((v) => (v ?? "").trim())
-    .pipe(z.union([z.literal(""), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora no válida.")])),
+    .pipe(
+      z.union([z.literal(""), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora no válida.")]),
+    ),
 });
 
 export type Ride = { id: string; driverId: string; seats: number; passengerIds: string[] };
@@ -49,7 +51,10 @@ export function rideTotals(rides: readonly Ride[]): RideTotals {
 }
 
 /** Plan del coche en el que voy (como conductor o pasajero). */
-export function myRide(rides: readonly Ride[], me: string | null): { ride: Ride; driving: boolean } | null {
+export function myRide(
+  rides: readonly Ride[],
+  me: string | null,
+): { ride: Ride; driving: boolean } | null {
   if (!me) return null;
   for (const ride of rides) {
     if (ride.driverId === me) return { ride, driving: true };

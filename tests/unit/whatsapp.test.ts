@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildWhatsAppMessage,
   secretSantaMessage,
+  giftPotMessage,
   yearRecapMessage,
   extractWhatsAppGroupUrl,
   isWhatsAppGroupUrl,
@@ -152,5 +153,27 @@ describe("mensaje del resumen del año", () => {
       "🎉 Mi 2026 en Tacho: 12 planes\n📍 Sitio estrella: Bar Paco\n¡A por más el año que viene! 🍻",
     );
     expect(yearRecapMessage({ year: 2026, total: 1 })).toContain("1 plan\n");
+  });
+});
+
+describe("giftPotMessage", () => {
+  it("con todo", () => {
+    expect(
+      giftPotMessage({
+        title: "Cumple de Edu",
+        honoree: "Edu",
+        gift: "Unas zapatillas",
+        perPerson: "15,00 €",
+        collector: "Ana",
+        link: "https://x/plan/1",
+      }),
+    ).toBe(
+      "🤫 Bote para el regalo de Edu («Cumple de Edu»)\n🎁 Regalo: Unas zapatillas\n💶 Toca a 15,00 € por cabeza\n🙋 Lo recoge: Ana\nMarca que has puesto tu parte aquí 👉 https://x/plan/1\n¡Que no se entere nadie! 🙊",
+    );
+  });
+  it("mínimo", () => {
+    expect(giftPotMessage({ title: "Cumple", link: "L" })).toBe(
+      "🤫 Bote para el regalo («Cumple»)\nMarca que has puesto tu parte aquí 👉 L\n¡Que no se entere nadie! 🙊",
+    );
   });
 });

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { freeSeats, myRide, rideSchema, ridesLines, rideTotals, withoutRide, type Ride } from "@/lib/car-rides";
+import {
+  freeSeats,
+  myRide,
+  rideSchema,
+  ridesLines,
+  rideTotals,
+  withoutRide,
+  type Ride,
+} from "@/lib/car-rides";
 import { routeLink } from "@/lib/maps";
 
 const rides: Ride[] = [
@@ -35,7 +43,10 @@ describe("coches", () => {
     const names: Record<string, string> = { ana: "Ana", luis: "Luis", eva: "Eva", pepe: "Pepe" };
     expect(
       ridesLines([{ ...rides[0], from: "Triana", time: "18:00" }, rides[1]], (id) => names[id]),
-    ).toEqual(["🚗 Ana (desde Triana, 18:00): Luis, Eva · 1 libre", "🚗 Pepe: nadie aún · 2 libres"]);
+    ).toEqual([
+      "🚗 Ana (desde Triana, 18:00): Luis, Eva · 1 libre",
+      "🚗 Pepe: nadie aún · 2 libres",
+    ]);
   });
 
   it("valida", () => {

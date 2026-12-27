@@ -39,7 +39,10 @@ export type Capacity = {
   substitutes: string[];
 };
 
-export function capacity<T extends SeatPerson>(people: readonly T[], max: number | null): Capacity | null {
+export function capacity<T extends SeatPerson>(
+  people: readonly T[],
+  max: number | null,
+): Capacity | null {
   if (!max) return null;
   const playing = people.filter((p) => attending(p.rsvp) && !p.isSubstitute).length;
   const substitutes = people
@@ -75,7 +78,19 @@ export function capacityLabel(c: Capacity): string {
   return `${head} · ${missingLabel(c.missing)}`;
 }
 
-const NUMBERS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"];
+const NUMBERS = [
+  "cero",
+  "uno",
+  "dos",
+  "tres",
+  "cuatro",
+  "cinco",
+  "seis",
+  "siete",
+  "ocho",
+  "nueve",
+  "diez",
+];
 
 export function missingLabel(missing: number): string {
   const n = NUMBERS[missing] ?? String(missing);

@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import { aYearAgo, agoLabel, goalDue, goalLabel, isGoalDays, personStats, type SharedPlan } from "@/lib/people";
+import {
+  aYearAgo,
+  agoLabel,
+  goalDue,
+  goalLabel,
+  isGoalDays,
+  personStats,
+  type SharedPlan,
+} from "@/lib/people";
 import { fillLine } from "@/lib/voice/pick";
 
 const now = new Date("2026-12-08T12:00:00Z");
-const plan = (id: string, startsAt: string | null, extra: Partial<SharedPlan> = {}): SharedPlan => ({
+const plan = (
+  id: string,
+  startsAt: string | null,
+  extra: Partial<SharedPlan> = {},
+): SharedPlan => ({
   id,
   title: id,
   emoji: null,
@@ -39,7 +51,12 @@ describe("ficha de persona", () => {
   });
 
   it("sin planes", () => {
-    expect(personStats([], now)).toMatchObject({ total: 0, last: null, avgRating: null, types: [] });
+    expect(personStats([], now)).toMatchObject({
+      total: 0,
+      last: null,
+      avgRating: null,
+      types: [],
+    });
   });
 });
 
@@ -53,9 +70,9 @@ describe("frecuencia deseada", () => {
   });
   it("sin planes cuenta desde que pusiste el objetivo", () => {
     expect(goalDue(goal, { last: null, next: null }, now)).toEqual({ due: true, daysSince: null });
-    expect(goalDue({ ...goal, createdAt: "2026-12-01T10:00:00Z" }, { last: null, next: null }, now).due).toBe(
-      false,
-    );
+    expect(
+      goalDue({ ...goal, createdAt: "2026-12-01T10:00:00Z" }, { last: null, next: null }, now).due,
+    ).toBe(false);
   });
   it("textos", () => {
     expect(goalLabel(14)).toBe("cada 2 semanas");

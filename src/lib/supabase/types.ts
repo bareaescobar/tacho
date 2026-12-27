@@ -564,6 +564,83 @@ export type Database = {
           },
         ]
       }
+      gift_pot_payments: {
+        Row: {
+          paid_at: string
+          participant_id: string
+          plan_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          paid_at?: string
+          participant_id: string
+          plan_id: string
+        }
+        Update: {
+          paid_at?: string
+          participant_id?: string
+          plan_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_pot_payments_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: true
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_pots: {
+        Row: {
+          collector_participant_id: string | null
+          gift: string | null
+          honoree_participant_id: string | null
+          per_person_cents: number | null
+          plan_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          collector_participant_id?: string | null
+          gift?: string | null
+          honoree_participant_id?: string | null
+          per_person_cents?: number | null
+          plan_id: string
+          updated_at?: string
+        }
+        Update: {
+          collector_participant_id?: string | null
+          gift?: string | null
+          honoree_participant_id?: string | null
+          per_person_cents?: number | null
+          plan_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_pots_collector_participant_id_fkey"
+            columns: ["collector_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_pots_honoree_participant_id_fkey"
+            columns: ["honoree_participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_pots_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: true
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_prefs: {
         Row: {
           after_plan: boolean
@@ -1591,6 +1668,33 @@ export type Database = {
           },
         ]
       }
+      wishlists: {
+        Row: {
+          body: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlists_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1619,6 +1723,7 @@ export type Database = {
       }
       _assert_plan_open: { Args: { p_plan_id: string }; Returns: undefined }
       _fill_spots: { Args: { p_plan_id: string }; Returns: number }
+      _is_gift_honoree: { Args: { p_plan_id: string }; Returns: boolean }
       _knows_person: { Args: { p_user_id: string }; Returns: boolean }
       _match_contact: {
         Args: { p_name: string; p_owner: string; p_phone: string }
@@ -1861,6 +1966,7 @@ export type Database = {
       }
       get_past_guests: { Args: { p_limit?: number }; Returns: Json }
       get_wa_test: { Args: Record<PropertyKey, never>; Returns: Json }
+      gift_pot_hidden_for_me: { Args: { p_plan_id: string }; Returns: boolean }
       is_crew_admin: { Args: { p_crew_id: string }; Returns: boolean }
       is_crew_member: { Args: { p_crew_id: string }; Returns: boolean }
       is_plan_member: { Args: { p_plan_id: string }; Returns: boolean }
@@ -1957,12 +2063,27 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_wishlist: { Args: { p_body: string }; Returns: undefined }
       set_bring_item_done: {
         Args: { p_done: boolean; p_item_id: string }
         Returns: undefined
       }
       set_crew_planton: {
         Args: { p_crew_id: string; p_enabled: boolean }
+        Returns: undefined
+      }
+      set_gift_pot: {
+        Args: {
+          p_collector_participant_id: string
+          p_gift: string
+          p_honoree_participant_id: string
+          p_per_person_cents: number
+          p_plan_id: string
+        }
+        Returns: undefined
+      }
+      set_gift_pot_paid: {
+        Args: { p_paid: boolean; p_participant_id: string; p_plan_id: string }
         Returns: undefined
       }
       set_notification_prefs: {

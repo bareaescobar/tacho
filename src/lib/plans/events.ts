@@ -161,7 +161,10 @@ export function describeEvent(
     case "module_added":
       return {
         text:
-          typeof payload.module === "string" && payload.module in MODULE_LABEL
+          // El bote es secreto: el del cumple no debe enterarse.
+          typeof payload.module === "string" &&
+          payload.module !== "gift_pot" &&
+          payload.module in MODULE_LABEL
             ? `${who} ha añadido «${MODULE_LABEL[payload.module as ModuleKey]}»`
             : `${who} ha añadido algo nuevo al plan`,
         tone: "neutral",

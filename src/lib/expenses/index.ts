@@ -152,9 +152,7 @@ export const expenseSchema = z.object({
 export type ExpenseInput = z.input<typeof expenseSchema>;
 
 /** Valida el formulario y calcula el reparto. */
-export function buildExpense(
-  input: ExpenseInput,
-):
+export function buildExpense(input: ExpenseInput):
   | {
       ok: true;
       description: string;
