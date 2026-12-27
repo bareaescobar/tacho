@@ -36,10 +36,9 @@ Gmail permite unos 500 correos al día: de sobra para Tacho y sus amigos. La may
 Lo más bonito es que Tacho abra la app y ya tenga un plan contigo:
 1. Crea tú el plan desde la app. Una idea: «🎂 Celebrar que Tacho tiene app», con fecha, sitio y la cuadrilla.
 2. Entra en el plan → **Añadir al plan → Subir fotos** → sube una foto de los dos.
-3. **Invitar → Copiar enlace**. Ese enlace es el regalo: se lo mandas a Tacho (o se lo enseñas en un QR) cuando le des la app.
-4. Al abrirlo, Tacho entra al plan, responde y la app ya tiene vida.
-
-Mejora que haré yo (tarea E1): que al abrir **ese** enlace salga antes tu dedicatoria, porque ahora el enlace de invitación entra directo al plan y se salta la bienvenida.
+3. **Invitar → Copiar enlace** y pásamelo (o dime el título del plan). Lo pongo en `src/config/welcome.ts` (`giftInvitePath`).
+4. El enlace del regalo es **https://tacho-nine.vercel.app/regalo**: enseña tu dedicatoria con el botón «Abrir mi regalo» y lleva directo a ese plan. Se lo mandas a Tacho (o se lo enseñas en un QR).
+5. Al abrirlo, Tacho entra al plan, responde y la app ya tiene vida.
 
 ### 1.5 Prueba final con dos móviles (el día antes)
 - [ ] Instalar la app en tu móvil y en otro (Android e iPhone si puedes): *Compartir → Añadir a pantalla de inicio*.
@@ -58,8 +57,8 @@ Cada hito me lleva entre 1,5 y 4 horas con sus pruebas en los tres dispositivos 
 
 | Bloque | Qué | Tiempo aprox. | Cuándo |
 |---|---|---|---|
-| **A · Antes de entregar** | E1 dedicatoria en el enlace regalo · E2 guía de primeros pasos · E3 aviso «te han metido en una cuadrilla» · E4 repetir plan · E5 buscador de planes | 4–5 h | Hoy |
-| **B · De temporada** | H18 amigo invisible · H21 resumen del año (personal y de cuadrilla) | 5–6 h | Hoy / mañana |
+| ✅ **A · Antes de entregar** | E1 dedicatoria en el enlace regalo · E2 guía de primeros pasos · E3 aviso «te han metido en una cuadrilla» · E4 repetir plan · E5 buscador de planes | hecho | 27 dic |
+| ✅ **B · De temporada** | H18 amigo invisible · H21 resumen del año (personal y de cuadrilla) | hecho | 27 dic |
 | **C · Extras** | H19 bote para regalos y lista de deseos · H20 family points · I1 gasto rápido · I2 deshacer · I3 recordatorios a tu gusto | 6–8 h | Próximos días |
 | **D · Más módulos** | H22 playlist, porras, frase del plan, cápsula del tiempo, turnos de ronda | 4–5 h | Después de entregar |
 | **E · App nativa** | H23 Capacitor | — | Aparcado: necesita cuenta de desarrollador de Apple (99 €/año) |
