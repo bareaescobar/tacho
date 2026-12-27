@@ -141,6 +141,11 @@ export default async function ProfilePage({ searchParams }: PageProps<"/perfil">
         <Button asChild variant="outline" size="lg" className="w-full">
           <Link href="/resumen">🎉 Mi resumen del año</Link>
         </Button>
+        {user.isAnonymous ? null : (
+          <Button asChild variant="outline" size="lg" className="w-full">
+            <Link href="/puntos">⚖️ Family points</Link>
+          </Button>
+        )}
 
         <form action={signOut}>
           <Button type="submit" variant="outline" size="lg" className="w-full">

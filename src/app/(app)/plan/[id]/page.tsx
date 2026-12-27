@@ -62,7 +62,9 @@ import { getPlanModules } from "@/server/modules";
 import { BringListSection } from "@/modules/bring-list/PlanSection";
 import { ExpensesSection } from "@/modules/expenses/PlanSection";
 import { RaffleSection } from "@/modules/raffle/PlanSection";
+import { fpCost, fpHint } from "@/lib/family-points";
 import { GiftPotSection } from "@/modules/gift-pot/PlanSection";
+import { getFamilyPoints } from "@/server/family-points";
 import { SecretSantaSection } from "@/modules/secret-santa/PlanSection";
 import { CarRidesSection } from "@/modules/car-rides/PlanSection";
 import { getSiteUrl } from "@/server/site";
@@ -126,7 +128,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
   const done = status === "done";
   const started = hasStarted(plan.starts_at, status);
   const tipKey = planTipKey({ status, startsAt: plan.starts_at, hasPlace: !!official });
-  const [links, polls, modules, myReview, howWasIt, myCrews, photoList] = await Promise.all([
+  const [links, polls, modules, myReview, howWasIt, myCrews, photoList, fp] = await Promise.all([
     isOrganizer ? getInviteLinks(plan.id) : null,
     getPlanPolls(plan.id),
     getPlanModules(plan.id),
@@ -134,7 +136,10 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
     done && me ? sayLine("howWasIt") : "",
     plan.crew_id ? getMyCrews() : [],
     getPlanPhotos(plan.id),
+    me && open ? getFamilyPoints() : null,
   ]);
+  // Family points: solo si ya los usas (los tuyos, privados).
+  const fpLine = fp?.entries.length ? fpHint(fpCost(plan.template_key), fp.balance) : null;
   const tipLine = tipKey ? await sayLine(tipKey) : null;
   const crew = myCrews.find((c) => c.id === plan.crew_id) ?? null;
   const photos = (
@@ -338,6 +343,14 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
             lines={{ going, maybe, notGoing }}
             seatHint={seatHint}
           />
+          {fpLine ? (
+            <Link
+              href={`/puntos?plan=${plan.id}`}
+              className="mt-2 inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-sm font-medium hover:bg-secondary/60"
+            >
+              <span aria-hidden>⚖️</span> {fpLine}
+            </Link>
+          ) : null}
         </section>
       ) : null}
       {tipLine && !nuevo && !respondido ? <TachoTip>{tipLine}</TachoTip> : null}

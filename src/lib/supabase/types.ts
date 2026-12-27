@@ -564,6 +564,59 @@ export type Database = {
           },
         ]
       }
+      family_points_ledger: {
+        Row: {
+          created_at: string
+          delta: number
+          id: string
+          partner_user_id: string | null
+          plan_id: string | null
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          delta: number
+          id?: string
+          partner_user_id?: string | null
+          plan_id?: string | null
+          reason: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          delta?: number
+          id?: string
+          partner_user_id?: string | null
+          plan_id?: string | null
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_points_ledger_partner_user_id_fkey"
+            columns: ["partner_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_points_ledger_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_points_ledger_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gift_pot_payments: {
         Row: {
           paid_at: string

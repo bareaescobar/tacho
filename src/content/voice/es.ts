@@ -428,6 +428,14 @@ export const voice = {
     ],
     normal: ["No hay planes que coincidan. Prueba con otras palabras."],
   },
+  fpIntro: {
+    arte: [
+      "Tú te quedas con los niños, yo me voy al fútbol. Esto es pura diplomacia, {compa}.",
+      "Aquí se apuntan los favores, sin juicio y sin rencores. Pa negociar mejor que nadie.",
+      "Puntitos pa la paz familiar. Lo que se suma, luego se gasta en planes. ¡Ole!",
+    ],
+    normal: ["Apunta tareas y ratos de cuidado, y gasta los puntos en planes. Solo lo ves tú."],
+  },
   firstSteps: {
     arte: [
       "Tres cosillas y lo tienes dominao, {compa}:",
