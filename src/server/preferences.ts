@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { safeGiftPath, welcome } from "@/config/welcome";
 import {
   PREFERENCE_COOKIE_MAX_AGE,
   SALERO_COOKIE,
@@ -19,10 +20,11 @@ const cookieOptions = {
 } as const;
 
 /** Marca la bienvenida como vista y entra en la app. */
-export async function completeWelcome() {
+export async function completeWelcome(formData?: FormData) {
   const store = await cookies();
   store.set(WELCOMED_COOKIE, "1", cookieOptions);
-  redirect("/");
+  const gift = formData?.get("regalo") === "1";
+  redirect(gift ? safeGiftPath(welcome.giftInvitePath) : "/");
 }
 
 /** Guarda el nivel de salero ("arte" o "normal"). */

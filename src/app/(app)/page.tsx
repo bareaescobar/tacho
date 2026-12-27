@@ -1,9 +1,11 @@
 import { Plus, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 
 import { CravingCard } from "@/components/cravings/CravingCard";
+import { FirstStepsCard } from "@/components/onboarding/FirstStepsCard";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PlanCard } from "@/components/plan/PlanCard";
 import { CalendarView } from "@/components/plans/CalendarView";
@@ -16,6 +18,7 @@ import { groupPlans, toPlansView, type PlansView } from "@/lib/plans/groups";
 import { PLANS_VIEW_COOKIE } from "@/lib/preferences/cookies";
 import { toCravingCard } from "@/server/craving-view";
 import { getCravings } from "@/server/cravings";
+import { getFirstStepsData } from "@/server/first-steps";
 import { getHomePlans } from "@/server/plans";
 import { getSiteUrl } from "@/server/site";
 import { sayLine } from "@/server/voice";
@@ -75,43 +78,61 @@ export default async function PlansPage({ searchParams }: PageProps<"/">) {
 }
 
 async function PlansList() {
-  const [{ upcoming, pending }, emptyText, nudgeLine, cravings, siteUrl] = await Promise.all([
-    getHomePlans(),
-    sayLine("emptyHome"),
-    sayLine("pushNudge"),
-    getCravings(),
-    getSiteUrl(),
-  ]);
+  const [{ upcoming, pending }, emptyText, nudgeLine, cravings, siteUrl, steps, stepsLine] =
+    await Promise.all([
+      getHomePlans(),
+      sayLine("emptyHome"),
+      sayLine("pushNudge"),
+      getCravings(),
+      getSiteUrl(),
+      getFirstStepsData(),
+      sayLine("firstSteps"),
+    ]);
   const now = new Date();
   // Los «Me apetece» que ya son plan salen en la lista como plan.
   const liveCravings = cravings.filter((c) => !c.planId).map((c) => toCravingCard(c, siteUrl, now));
   const groups = groupPlans(upcoming, new Set(pending.map((p) => p.plan.id)), now);
 
+  const firstStepsCard = (fallback: ReactNode) =>
+    steps ? (
+      <FirstStepsCard
+        myPlanId={steps.myPlanId}
+        invited={steps.invited}
+        line={stepsLine}
+        fallback={fallback}
+      />
+    ) : (
+      fallback
+    );
+
   if (upcoming.length === 0 && liveCravings.length === 0) {
     return (
-      <Card className="bg-tiles py-10">
-        <CardContent>
-          <TachoSays
-            pose="duerme"
-            action={
-              <Button asChild size="lg">
-                <Link href="/nuevo">
-                  <Plus className="size-5" aria-hidden />
-                  Nuevo plan
-                </Link>
-              </Button>
-            }
-          >
-            {emptyText}
-          </TachoSays>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-6 md:max-w-3xl">
+        {firstStepsCard(null)}
+        <Card className="bg-tiles py-10">
+          <CardContent>
+            <TachoSays
+              pose="duerme"
+              action={
+                <Button asChild size="lg">
+                  <Link href="/nuevo">
+                    <Plus className="size-5" aria-hidden />
+                    Nuevo plan
+                  </Link>
+                </Button>
+              }
+            >
+              {emptyText}
+            </TachoSays>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-6 md:max-w-3xl">
-      {upcoming.length > 0 ? <PushNudge line={nudgeLine} /> : null}
+      {firstStepsCard(upcoming.length > 0 ? <PushNudge line={nudgeLine} /> : null)}
 
       {pending.length > 0 ? (
         <section aria-labelledby="te-toca" className="flex flex-col gap-3">

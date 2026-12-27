@@ -388,6 +388,14 @@ export const voice = {
     ],
   },
   // ---- H6 · Avisos ----
+  firstSteps: {
+    arte: [
+      "Tres cosillas y lo tienes dominao, {compa}:",
+      "Vamos a dejar esto niquelao en un periquete:",
+      "Tres pasitos y a disfrutar, {compa}:",
+    ],
+    normal: ["Tres pasos para empezar:", "Para sacarle partido a la app:"],
+  },
   pushNudge: {
     arte: [
       "¿Te aviso si alguien se cae del plan? Que luego no te pille de sorpresa.",
