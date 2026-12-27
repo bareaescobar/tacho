@@ -29,6 +29,8 @@ export type CrewView = {
   /** Gente sin cuenta de la cuadrilla. */
   guests: CrewGuest[];
   amAdmin: boolean;
+  /** «Premio Plantón» en el resumen del año. */
+  plantonAward: boolean;
 };
 
 /** Mis cuadrillas, con sus miembros. */
@@ -38,7 +40,7 @@ export const getMyCrews = cache(async (): Promise<CrewView[]> => {
   const supabase = await createClient();
   const { data: mine, error } = await supabase
     .from("crew_members")
-    .select("crew_id, crew:crews(id, name, emoji)")
+    .select("crew_id, crew:crews(id, name, emoji, planton_award)")
     .eq("user_id", user.id)
     .order("created_at", { ascending: true });
   if (error) {
@@ -83,6 +85,7 @@ export const getMyCrews = cache(async (): Promise<CrewView[]> => {
             addedByMe: !!g.added_by_me,
           })),
         amAdmin: list.some((m) => m.isMe && m.role === "admin"),
+        plantonAward: r.crew.planton_award,
       },
     ];
   });

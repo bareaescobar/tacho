@@ -146,3 +146,18 @@ export async function removeCrewGuest(crewId: string, guestId: string): Promise<
   revalidatePath(`/personas/cuadrilla/${crewId}`);
   return { ok: true };
 }
+
+/** «Premio Plantón» en el resumen del año de la cuadrilla (solo admin). */
+export async function setCrewPlanton(crewId: string, enabled: boolean): Promise<{ ok: boolean }> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_crew_planton", {
+    p_crew_id: crewId,
+    p_enabled: enabled,
+  });
+  if (error) {
+    console.error("[crews] Premio Plantón:", error);
+    return { ok: false };
+  }
+  revalidatePath("/resumen", "layout");
+  return { ok: true };
+}

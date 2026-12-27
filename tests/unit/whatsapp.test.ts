@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildWhatsAppMessage,
   secretSantaMessage,
+  yearRecapMessage,
   extractWhatsAppGroupUrl,
   isWhatsAppGroupUrl,
   suggestGroupName,
@@ -142,5 +143,14 @@ describe("mensaje del amigo invisible", () => {
       "🎁 ¡Amigo invisible «Reyes»!\n💶 Presupuesto: 20,00 €\n📅 Entrega: 6 ene\nEntra, apúntate y escribe tu lista de deseos 👉 https://x/p/1",
     );
     expect(secretSantaMessage("Reyes", "L").split("\n")).toHaveLength(2);
+  });
+});
+
+describe("mensaje del resumen del año", () => {
+  it("solo lo que hay", () => {
+    expect(yearRecapMessage({ year: 2026, total: 12, topPlace: "Bar Paco" })).toBe(
+      "🎉 Mi 2026 en Tacho: 12 planes\n📍 Sitio estrella: Bar Paco\n¡A por más el año que viene! 🍻",
+    );
+    expect(yearRecapMessage({ year: 2026, total: 1 })).toContain("1 plan\n");
   });
 });

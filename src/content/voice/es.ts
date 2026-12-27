@@ -388,6 +388,30 @@ export const voice = {
     ],
   },
   // ---- H6 · Avisos ----
+  recapIntro: {
+    arte: [
+      "¡Vaya añito te has pegao, {compa}! Mira, mira…",
+      "Ojú, la de planes que hemos liao. ¡Aquí va tu año!",
+      "Prepárate, que vienen curvas: ¡tu año en Tacho!",
+    ],
+    normal: ["Este es tu año en Tacho."],
+  },
+  recapEmpty: {
+    arte: [
+      "Este año ha estado tranquilito, {compa}. ¡El que viene lo petamos!",
+      "Pocos planes este año… ¡nada que no arregle una cervecita!",
+      "Año flojito, pero lo mejor está por venir. ¿Montamos algo?",
+    ],
+    normal: ["Este año no hay planes que contar todavía."],
+  },
+  recapPlanton: {
+    arte: [
+      "Y ojo, que te has caído {n} veces. Aquí no juzgamos… mucho. 😏",
+      "{n} plantones este año. ¡Que no se entere tu madre!",
+      "Te has bajado del barco {n} veces, {compa}. El año que viene, ¡ni una!",
+    ],
+    normal: ["Te has caído de {n} planes este año."],
+  },
   santaRevealed: {
     arte: [
       "Shhh… esto queda entre tú y yo, {compa}. 🤫",

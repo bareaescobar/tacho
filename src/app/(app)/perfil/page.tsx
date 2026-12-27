@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Heart, LogOut } from "lucide-react";
 
 import { GuestUpgrade } from "@/components/auth/GuestUpgrade";
@@ -119,6 +120,10 @@ export default async function ProfilePage({ searchParams }: PageProps<"/perfil">
             <WaTestCard defaults={waTest} myPhone={profile.phone} />
           </CardContent>
         </Card>
+
+        <Button asChild variant="outline" size="lg" className="w-full">
+          <Link href="/resumen">🎉 Mi resumen del año</Link>
+        </Button>
 
         <form action={signOut}>
           <Button type="submit" variant="outline" size="lg" className="w-full">

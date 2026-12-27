@@ -187,6 +187,22 @@ export function secretSantaMessage(
   return lines.join("\n");
 }
 
+/** Resumen del año para compartir (H21). */
+export function yearRecapMessage(r: {
+  year: number;
+  total: number;
+  topPlace?: string | null;
+  topPerson?: string | null;
+  topEmoji?: string | null;
+}): string {
+  const lines = [`🎉 Mi ${r.year} en Tacho: ${r.total === 1 ? "1 plan" : `${r.total} planes`}`];
+  if (r.topEmoji) lines.push(`Lo que más: ${r.topEmoji}`);
+  if (r.topPlace) lines.push(`📍 Sitio estrella: ${r.topPlace}`);
+  if (r.topPerson) lines.push(`👯 Con quien más: ${r.topPerson}`);
+  lines.push("¡A por más el año que viene! 🍻");
+  return lines.join("\n");
+}
+
 /** `https://wa.me/?text=` (elegir chat) o `https://wa.me/<tel>?text=` (una persona). */
 export function whatsappLink(text: string, phone?: string | null): string {
   const to = phone ? phoneForWhatsApp(phone) : "";

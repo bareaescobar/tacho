@@ -440,6 +440,7 @@ export type Database = {
           id: string
           invite_token: string
           name: string
+          planton_award: boolean
         }
         ComputedFields: never
         Insert: {
@@ -449,6 +450,7 @@ export type Database = {
           id?: string
           invite_token?: string
           name: string
+          planton_award?: boolean
         }
         Update: {
           created_at?: string
@@ -457,6 +459,7 @@ export type Database = {
           id?: string
           invite_token?: string
           name?: string
+          planton_award?: boolean
         }
         Relationships: [
           {
@@ -1450,13 +1453,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "secret_santa_assignments_plan_id_fkey"
-            columns: ["plan_id"]
-            isOneToOne: false
-            referencedRelation: "plans"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "secret_santa_assignments_receiver_participant_id_fkey"
             columns: ["receiver_participant_id"]
             isOneToOne: false
@@ -1497,13 +1493,6 @@ export type Database = {
             referencedRelation: "plan_participants"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "secret_santa_exclusions_plan_id_fkey"
-            columns: ["plan_id"]
-            isOneToOne: false
-            referencedRelation: "plans"
-            referencedColumns: ["id"]
-          },
         ]
       }
       secret_santa_wishes: {
@@ -1535,13 +1524,6 @@ export type Database = {
             columns: ["participant_id"]
             isOneToOne: true
             referencedRelation: "plan_participants"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "secret_santa_wishes_plan_id_fkey"
-            columns: ["plan_id"]
-            isOneToOne: false
-            referencedRelation: "plans"
             referencedColumns: ["id"]
           },
         ]
@@ -1974,6 +1956,10 @@ export type Database = {
       }
       set_bring_item_done: {
         Args: { p_done: boolean; p_item_id: string }
+        Returns: undefined
+      }
+      set_crew_planton: {
+        Args: { p_crew_id: string; p_enabled: boolean }
         Returns: undefined
       }
       set_notification_prefs: {

@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { CravingCard } from "@/components/cravings/CravingCard";
 import { FirstStepsCard } from "@/components/onboarding/FirstStepsCard";
+import { RecapTeaser } from "@/components/recap/RecapTeaser";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PlanCard } from "@/components/plan/PlanCard";
 import { CalendarView } from "@/components/plans/CalendarView";
@@ -114,6 +115,7 @@ async function PlansList() {
     return (
       <div className="flex flex-col gap-6 md:max-w-3xl">
         {firstStepsCard(null)}
+        {steps ? <RecapTeaser /> : null}
         <Card className="bg-tiles py-10">
           <CardContent>
             <TachoSays
@@ -138,6 +140,7 @@ async function PlansList() {
   return (
     <div className="flex flex-col gap-6 md:max-w-3xl">
       {firstStepsCard(upcoming.length > 0 ? <PushNudge line={nudgeLine} /> : null)}
+      {steps ? <RecapTeaser /> : null}
 
       {pending.length > 0 ? (
         <section aria-labelledby="te-toca" className="flex flex-col gap-3">
