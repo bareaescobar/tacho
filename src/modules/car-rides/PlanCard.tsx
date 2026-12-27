@@ -109,10 +109,15 @@ export function CarRidesCard({
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">
                       🚗 {driverName}
-                      {iDrive ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
+                      {iDrive ? (
+                        <span className="font-normal text-muted-foreground"> (tú)</span>
+                      ) : null}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {[ride.from ? `Desde ${ride.from}` : null, ride.time ? `Sale a las ${ride.time}` : null]
+                      {[
+                        ride.from ? `Desde ${ride.from}` : null,
+                        ride.time ? `Sale a las ${ride.time}` : null,
+                      ]
                         .filter(Boolean)
                         .join(" · ") || "Sin punto de salida"}
                       {" · "}
@@ -149,7 +154,11 @@ export function CarRidesCard({
                               disabled={pending}
                               onClick={() =>
                                 run(() =>
-                                  leaveRide(planId, ride.id, pid === myParticipantId ? undefined : pid),
+                                  leaveRide(
+                                    planId,
+                                    ride.id,
+                                    pid === myParticipantId ? undefined : pid,
+                                  ),
                                 )
                               }
                             >

@@ -105,7 +105,11 @@ export function ReviewCard({
             startTransition(async () => {
               if (rating === null) return;
               const r = await saveReview(planId, { rating, tags, note });
-              setStatus(r.ok ? { ok: true, message: "Guardado en tu diario" } : { ok: false, message: r.message });
+              setStatus(
+                r.ok
+                  ? { ok: true, message: "Guardado en tu diario" }
+                  : { ok: false, message: r.message },
+              );
             })
           }
         >

@@ -28,9 +28,7 @@ export function CravingForm({
   const [state, action, pending] = useActionState<CravingFormState, FormData>(createCraving, {
     status: "idle",
   });
-  const [crewId, setCrewId] = useState(
-    crews.find((c) => c.id === initialCrewId)?.id ?? "",
-  );
+  const [crewId, setCrewId] = useState(crews.find((c) => c.id === initialCrewId)?.id ?? "");
   const [picked, setPicked] = useState<string[]>([]);
   const chosen = friends.filter((f) => picked.includes(f.key));
   const [emoji, setEmoji] = useState<string>(CRAVING_SUGGESTIONS[0].emoji);

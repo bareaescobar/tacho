@@ -63,7 +63,11 @@ export async function addBringSuggestions(
   return { ok: true };
 }
 
-export async function takeBringItem(planId: string, itemId: string, take: boolean): Promise<BringResult> {
+export async function takeBringItem(
+  planId: string,
+  itemId: string,
+  take: boolean,
+): Promise<BringResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("take_bring_item", { p_item_id: itemId, p_take: take });
   if (error) return fail(error, "No hemos podido guardarlo.");
@@ -71,7 +75,11 @@ export async function takeBringItem(planId: string, itemId: string, take: boolea
   return { ok: true };
 }
 
-export async function setBringItemDone(planId: string, itemId: string, done: boolean): Promise<BringResult> {
+export async function setBringItemDone(
+  planId: string,
+  itemId: string,
+  done: boolean,
+): Promise<BringResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_bring_item_done", { p_item_id: itemId, p_done: done });
   if (error) return fail(error, "No hemos podido guardarlo.");

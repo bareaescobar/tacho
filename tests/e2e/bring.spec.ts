@@ -40,8 +40,19 @@ test("quién trae qué en una barbacoa", async ({ page }) => {
   await card.getByRole("button", { name: "Añadir", exact: true }).click();
   await expect(card.getByText("Altavoz")).toBeVisible();
   await expect(card.getByLabel("Añadir algo")).toHaveValue("");
+  // Quitar y deshacer: vuelve.
   await card.getByRole("button", { name: "Quitar Altavoz" }).click();
   await expect(card.getByText("Altavoz")).toHaveCount(0);
+  await page.getByRole("button", { name: "Deshacer" }).click();
+  await expect(card.getByText("Altavoz")).toBeVisible();
+  // Quitar de verdad: sigue quitado tras recargar.
+  await card.getByRole("button", { name: "Quitar Altavoz" }).click();
+  await expect(card.getByText("Altavoz")).toHaveCount(0);
+  await page.waitForTimeout(6000);
+  await page.reload();
+  await expect(
+    page.getByRole("region", { name: "Quién trae qué" }).getByText("Altavoz"),
+  ).toHaveCount(0);
 });
 
 test("añadir «Quién trae qué» desde el catálogo", async ({ page }) => {

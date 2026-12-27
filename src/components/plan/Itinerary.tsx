@@ -44,7 +44,10 @@ export function Itinerary({
   }
 
   return (
-    <section aria-labelledby="itinerario" className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+    <section
+      aria-labelledby="itinerario"
+      className="flex flex-col gap-3 rounded-2xl border bg-card p-4"
+    >
       <div className="flex items-center justify-between gap-2">
         <h2 id="itinerario" className="font-bold">
           Itinerario

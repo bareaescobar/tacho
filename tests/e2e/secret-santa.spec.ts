@@ -51,7 +51,9 @@ test("amigo invisible: lista de deseos, parejas, sorteo secreto", async ({ page,
 
   // Organizador: presupuesto, y una pareja prohibida que hace imposible el sorteo con 3.
   await page.goto(planUrl);
-  await expect(card.getByRole("list", { name: "Personas en el sorteo" }).getByRole("listitem")).toHaveCount(3);
+  await expect(
+    card.getByRole("list", { name: "Personas en el sorteo" }).getByRole("listitem"),
+  ).toHaveCount(3);
   await card.getByLabel("Presupuesto (€)").fill("20");
   await card.getByRole("button", { name: "Guardar presupuesto y fecha" }).click();
   await expect(card.getByText(/20,00\s€/)).toBeVisible();

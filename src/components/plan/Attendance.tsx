@@ -48,7 +48,10 @@ export function Attendance({ participants }: { participants: ParticipantView[] }
         <section
           key={key}
           aria-labelledby={`grupo-${key}`}
-          className={cn("flex flex-col gap-2", key === "going" || key === "partial" ? "" : "order-2")}
+          className={cn(
+            "flex flex-col gap-2",
+            key === "going" || key === "partial" ? "" : "order-2",
+          )}
         >
           <h3 id={`grupo-${key}`} className="flex items-center gap-2 text-sm font-semibold">
             <span className={cn("size-2.5 rounded-full", DOT[key])} aria-hidden />

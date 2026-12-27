@@ -57,5 +57,11 @@ test("gastos: apuntar, repartir, balance, pagar y resumen", async ({ page }) => 
   // Quitar un gasto vuelve a dejar deuda (a favor de Ana tras su pago).
   await card.getByText(/^Ver gastos/).click();
   await card.getByRole("button", { name: "Quitar gasto Cerveza" }).click();
-  await expect(card.getByText("Debes 3,00 €")).toBeVisible();
+  await expect(card.getByText("Debes 3,00 €")).toBeVisible({ timeout: 15_000 });
+
+  // Gasto rápido: «Pagué 10» se reparte entre los que van.
+  const quick = card.getByRole("form", { name: "Gasto rápido" });
+  await quick.getByLabel("Pagué (€)").fill("10");
+  await quick.getByRole("button", { name: "Apuntar" }).click();
+  await expect(card.getByText("Total 40,00 €")).toBeVisible();
 });

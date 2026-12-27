@@ -38,7 +38,9 @@ export function PhotoGallery({
   }, [current]);
 
   const go = (delta: number) =>
-    setIndex(() => (safeIndex === null ? null : (safeIndex + delta + photos.length) % photos.length));
+    setIndex(() =>
+      safeIndex === null ? null : (safeIndex + delta + photos.length) % photos.length,
+    );
 
   return (
     <>
@@ -58,7 +60,11 @@ export function PhotoGallery({
                 src={p.url}
                 alt=""
                 loading="lazy"
-                className={large ? "h-56 w-auto max-w-[80vw] object-cover" : "h-32 w-auto max-w-[60vw] object-cover"}
+                className={
+                  large
+                    ? "h-56 w-auto max-w-[80vw] object-cover"
+                    : "h-32 w-auto max-w-[60vw] object-cover"
+                }
               />
             </button>
           </li>
@@ -90,7 +96,11 @@ export function PhotoGallery({
                       })
                     }
                   >
-                    {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Trash2 aria-hidden />}
+                    {pending ? (
+                      <Loader2 className="animate-spin" aria-hidden />
+                    ) : (
+                      <Trash2 aria-hidden />
+                    )}
                     Quitar foto
                   </Button>
                 ) : null}

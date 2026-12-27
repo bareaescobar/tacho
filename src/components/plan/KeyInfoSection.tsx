@@ -1,10 +1,11 @@
 "use client";
 
 import { Loader2, Plus, X } from "lucide-react";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { useTachoToast } from "@/components/feedback/useTachoToast";
+import { useUndoableDelete } from "@/components/feedback/useUndoableDelete";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,10 +45,10 @@ export function KeyInfoSection({
   const [label, setLabel] = useState("");
   const [icon, setIcon] = useState("");
   const [state, action] = useActionState<FormState, FormData>(addKeyInfo, { status: "idle" });
-  const [pending, startTransition] = useTransition();
   const valueRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const toast = useTachoToast();
+  const undo = useUndoableDelete((m) => toast.error(m));
 
   useEffect(() => {
     if (state.status === "saved") {
@@ -78,49 +79,46 @@ export function KeyInfoSection({
 
       {items.length > 0 ? (
         <ul className="grid gap-2 sm:grid-cols-2">
-          {items.map((item) => {
-            const href = keyInfoHref(item.value);
-            return (
-              <li
-                key={item.id}
-                className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card px-3 py-2"
-              >
-                <KeyInfoIcon name={item.icon} className="size-5 shrink-0 text-azulejo" />
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-xs text-muted-foreground">{item.label}</span>
-                  {href ? (
-                    <a
-                      href={href}
-                      target={href.startsWith("http") ? "_blank" : undefined}
-                      rel="noopener noreferrer"
-                      className="truncate font-semibold text-primary underline-offset-4 hover:underline"
+          {items
+            .filter((item) => !undo.hidden.has(item.id))
+            .map((item) => {
+              const href = keyInfoHref(item.value);
+              return (
+                <li
+                  key={item.id}
+                  className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card px-3 py-2"
+                >
+                  <KeyInfoIcon name={item.icon} className="size-5 shrink-0 text-azulejo" />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-xs text-muted-foreground">{item.label}</span>
+                    {href ? (
+                      <a
+                        href={href}
+                        target={href.startsWith("http") ? "_blank" : undefined}
+                        rel="noopener noreferrer"
+                        className="truncate font-semibold text-primary underline-offset-4 hover:underline"
+                      >
+                        {item.value}
+                      </a>
+                    ) : (
+                      <span className="font-semibold break-words select-all">{item.value}</span>
+                    )}
+                  </div>
+                  {canEdit ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Quitar ${item.label}`}
+                      onClick={() =>
+                        undo.remove(item.id, item.label, () => deleteKeyInfo(planId, item.id))
+                      }
                     >
-                      {item.value}
-                    </a>
-                  ) : (
-                    <span className="font-semibold break-words select-all">{item.value}</span>
-                  )}
-                </div>
-                {canEdit ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    disabled={pending}
-                    aria-label={`Quitar ${item.label}`}
-                    onClick={() =>
-                      startTransition(async () => {
-                        const r = await deleteKeyInfo(planId, item.id);
-                        if (r.ok) toast("removedToast");
-                        else toast.error(r.message);
-                      })
-                    }
-                  >
-                    <X aria-hidden />
-                  </Button>
-                ) : null}
-              </li>
-            );
-          })}
+                      <X aria-hidden />
+                    </Button>
+                  ) : null}
+                </li>
+              );
+            })}
         </ul>
       ) : null}
 

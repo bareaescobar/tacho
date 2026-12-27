@@ -137,9 +137,9 @@ test("invitados recordados y editar el recuerdo de un plan terminado", async ({ 
   await page.getByRole("button", { name: "Añadir", exact: true }).click();
   await page.getByRole("button", { name: "Guardar recuerdo" }).click();
 
-  await expect(
-    page.getByRole("heading", { level: 1, name: `${title} (en la playa)` }),
-  ).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1, name: `${title} (en la playa)` })).toBeVisible(
+    { timeout: 15_000 },
+  );
   await expect(page.locator("[data-sonner-toast]")).toBeVisible();
   await expect(page.getByText("Chiringuito El Puerto").first()).toBeVisible();
   await expect(page.getByText("ha corregido el recuerdo").first()).toBeAttached();

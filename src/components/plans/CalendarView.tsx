@@ -147,7 +147,7 @@ export async function CalendarView({ mes, dia }: { mes: unknown; dia: unknown })
                         aria-current={d.isToday ? "date" : undefined}
                         data-day={d.key}
                         className={cn(
-                          "group relative flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl p-0.5 text-sm md:justify-start font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95 md:aspect-auto md:min-h-24 md:items-stretch md:p-1.5",
+                          "group relative flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl p-0.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95 md:aspect-auto md:min-h-24 md:items-stretch md:justify-start md:p-1.5",
                           d.inMonth ? "text-foreground" : "text-muted-foreground/50",
                           past && d.inMonth && !isSelected && "opacity-60",
                           isSelected

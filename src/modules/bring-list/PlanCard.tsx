@@ -3,6 +3,7 @@
 import { Euro, Check, Hand, Loader2, Plus, ShoppingBasket, Sparkles, X } from "lucide-react";
 import { useState, useTransition, type FormEvent } from "react";
 
+import { useUndoableDelete } from "@/components/feedback/useUndoableDelete";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,6 +45,7 @@ export function BringListCard({
   const [pending, startTransition] = useTransition();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const undo = useUndoableDelete(setError);
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
@@ -94,118 +96,126 @@ export function BringListCard({
 
       {items.length > 0 ? (
         <ul className="flex flex-col gap-2">
-          {items.map((item) => {
-            const mine = !!myParticipantId && item.assignedParticipantId === myParticipantId;
-            const owner = item.assignedParticipantId
-              ? (nameOf.get(item.assignedParticipantId) ?? "Alguien")
-              : null;
-            const canDelete =
-              open && (isOrganizer || (item.createdBy === myUserId && !item.assignedParticipantId));
-            const busy = busyId === item.id;
-            return (
-              <li
-                key={item.id}
-                className={cn(
-                  "flex flex-wrap items-center gap-2 rounded-xl border p-2.5",
-                  !owner && "border-maybe/60 bg-maybe/10",
-                )}
-              >
-                <span aria-hidden className="text-lg">
-                  {item.isDone ? "✅" : BRING_CATEGORY_EMOJI[item.category]}
-                </span>
-                <div className="flex min-w-[9rem] flex-1 basis-36 flex-col">
-                  <span
-                    className={cn(
-                      "font-semibold",
-                      item.isDone && "text-muted-foreground line-through",
-                    )}
-                  >
-                    {item.name}
-                    {item.quantity ? (
-                      <span className="font-normal text-muted-foreground"> · {item.quantity}</span>
-                    ) : null}
+          {items
+            .filter((item) => !undo.hidden.has(item.id))
+            .map((item) => {
+              const mine = !!myParticipantId && item.assignedParticipantId === myParticipantId;
+              const owner = item.assignedParticipantId
+                ? (nameOf.get(item.assignedParticipantId) ?? "Alguien")
+                : null;
+              const canDelete =
+                open &&
+                (isOrganizer || (item.createdBy === myUserId && !item.assignedParticipantId));
+              const busy = busyId === item.id;
+              return (
+                <li
+                  key={item.id}
+                  className={cn(
+                    "flex flex-wrap items-center gap-2 rounded-xl border p-2.5",
+                    !owner && "border-maybe/60 bg-maybe/10",
+                  )}
+                >
+                  <span aria-hidden className="text-lg">
+                    {item.isDone ? "✅" : BRING_CATEGORY_EMOJI[item.category]}
                   </span>
-                  <span className="text-xs text-muted-foreground">
-                    {mine ? "Lo llevas tú" : owner ? `Lo lleva ${owner}` : "Sin dueño"}
-                  </span>
-                </div>
-
-                <div className="ml-auto flex shrink-0 items-center gap-1">
-                  {busy ? (
-                    <Loader2
-                      className="size-4 animate-spin text-muted-foreground"
-                      aria-label="Guardando"
-                    />
-                  ) : null}
-
-                  {canEdit && !owner ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={pending}
-                      onClick={() => run(item.id, () => takeBringItem(planId, item.id, true))}
-                      aria-label={`Lo llevo yo: ${item.name}`}
+                  <div className="flex min-w-[9rem] flex-1 basis-36 flex-col">
+                    <span
+                      className={cn(
+                        "font-semibold",
+                        item.isDone && "text-muted-foreground line-through",
+                      )}
                     >
-                      <Hand aria-hidden />
-                      Lo llevo yo
-                    </Button>
-                  ) : null}
+                      {item.name}
+                      {item.quantity ? (
+                        <span className="font-normal text-muted-foreground">
+                          {" "}
+                          · {item.quantity}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {mine ? "Lo llevas tú" : owner ? `Lo lleva ${owner}` : "Sin dueño"}
+                    </span>
+                  </div>
 
-                  {canEdit && mine ? (
-                    <>
+                  <div className="ml-auto flex shrink-0 items-center gap-1">
+                    {busy ? (
+                      <Loader2
+                        className="size-4 animate-spin text-muted-foreground"
+                        aria-label="Guardando"
+                      />
+                    ) : null}
+
+                    {canEdit && !owner ? (
                       <Button
                         type="button"
                         size="sm"
-                        variant={item.isDone ? "default" : "outline"}
-                        aria-pressed={item.isDone}
                         disabled={pending}
-                        onClick={() =>
-                          run(item.id, () => setBringItemDone(planId, item.id, !item.isDone))
-                        }
-                        aria-label={`Ya lo tengo: ${item.name}`}
+                        onClick={() => run(item.id, () => takeBringItem(planId, item.id, true))}
+                        aria-label={`Lo llevo yo: ${item.name}`}
                       >
-                        <Check aria-hidden />
-                        Ya lo tengo
+                        <Hand aria-hidden />
+                        Lo llevo yo
                       </Button>
+                    ) : null}
+
+                    {canEdit && mine ? (
+                      <>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={item.isDone ? "default" : "outline"}
+                          aria-pressed={item.isDone}
+                          disabled={pending}
+                          onClick={() =>
+                            run(item.id, () => setBringItemDone(planId, item.id, !item.isDone))
+                          }
+                          aria-label={`Ya lo tengo: ${item.name}`}
+                        >
+                          <Check aria-hidden />
+                          Ya lo tengo
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          disabled={pending}
+                          onClick={() => run(item.id, () => takeBringItem(planId, item.id, false))}
+                          aria-label={`Soltar ${item.name}`}
+                        >
+                          Soltar
+                        </Button>
+                        {expensesEnabled ? (
+                          <Button asChild size="sm" variant="ghost">
+                            <a
+                              href={`/plan/${planId}?gasto=${encodeURIComponent(item.name)}#gastos`}
+                              aria-label={`Apuntar gasto: ${item.name}`}
+                            >
+                              <Euro aria-hidden />
+                            </a>
+                          </Button>
+                        ) : null}
+                      </>
+                    ) : null}
+
+                    {canDelete ? (
                       <Button
                         type="button"
-                        size="sm"
+                        size="icon-sm"
                         variant="ghost"
                         disabled={pending}
-                        onClick={() => run(item.id, () => takeBringItem(planId, item.id, false))}
-                        aria-label={`Soltar ${item.name}`}
+                        onClick={() =>
+                          undo.remove(item.id, item.name, () => deleteBringItem(planId, item.id))
+                        }
+                        aria-label={`Quitar ${item.name}`}
                       >
-                        Soltar
+                        <X aria-hidden />
                       </Button>
-                      {expensesEnabled ? (
-                        <Button asChild size="sm" variant="ghost">
-                          <a
-                            href={`/plan/${planId}?gasto=${encodeURIComponent(item.name)}#gastos`}
-                            aria-label={`Apuntar gasto: ${item.name}`}
-                          >
-                            <Euro aria-hidden />
-                          </a>
-                        </Button>
-                      ) : null}
-                    </>
-                  ) : null}
-
-                  {canDelete ? (
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="ghost"
-                      disabled={pending}
-                      onClick={() => run(item.id, () => deleteBringItem(planId, item.id))}
-                      aria-label={`Quitar ${item.name}`}
-                    >
-                      <X aria-hidden />
-                    </Button>
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
         </ul>
       ) : (
         <p className="text-sm text-muted-foreground">

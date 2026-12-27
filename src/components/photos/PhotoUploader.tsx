@@ -95,7 +95,9 @@ export function PhotoUploader({
         onClick={() => input.current?.click()}
       >
         {progress ? <Loader2 className="animate-spin" aria-hidden /> : <ImagePlus aria-hidden />}
-        {progress ? `Subiendo ${progress.done + 1 > progress.total ? progress.total : progress.done + 1} de ${progress.total}…` : "Subir fotos"}
+        {progress
+          ? `Subiendo ${progress.done + 1 > progress.total ? progress.total : progress.done + 1} de ${progress.total}…`
+          : "Subir fotos"}
       </Button>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
