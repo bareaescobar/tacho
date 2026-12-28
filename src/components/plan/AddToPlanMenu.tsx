@@ -53,12 +53,15 @@ export function AddToPlanMenu({
   installed,
   isOrganizer,
   hasPhotos,
+  afterPlan = false,
 }: {
   planId: string;
   modules: readonly ModuleManifest[];
   installed: readonly string[];
   isOrganizer: boolean;
   hasPhotos: boolean;
+  /** Plan ya hecho: sin votaciones ni datos clave. */
+  afterPlan?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-5">
@@ -86,7 +89,7 @@ export function AddToPlanMenu({
           Más cosas
         </h2>
         <ul className="flex flex-col gap-2">
-          {isOrganizer ? (
+          {isOrganizer && !afterPlan ? (
             <Row
               icon={ListChecks}
               name="Votación"
@@ -95,7 +98,7 @@ export function AddToPlanMenu({
               <Go href={`/plan/${planId}/votacion?tipo=otra`} label="Crear" name="votación" />
             </Row>
           ) : null}
-          {isOrganizer ? (
+          {isOrganizer && !afterPlan ? (
             <Row icon={Info} name="Dato clave" description="Pista, código de la puerta, reserva…">
               <Go href={`/plan/${planId}?anadir=dato#extras`} label="Añadir" name="dato clave" />
             </Row>

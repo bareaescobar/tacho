@@ -73,6 +73,39 @@ export type Database = {
           },
         ]
       }
+      capsule_messages: {
+        Row: {
+          body: string
+          participant_id: string
+          plan_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          participant_id: string
+          plan_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          participant_id?: string
+          plan_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capsule_messages_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: true
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       car_ride_passengers: {
         Row: {
           created_at: string
@@ -1084,6 +1117,49 @@ export type Database = {
           },
         ]
       }
+      plan_quotes: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          id: string
+          plan_id: string
+          quote: string
+          said_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          id?: string
+          plan_id: string
+          quote: string
+          said_by?: string | null
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          id?: string
+          plan_id?: string
+          quote?: string
+          said_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_quotes_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_quotes_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plan_reviews: {
         Row: {
           created_at: string
@@ -1116,6 +1192,43 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "plan_reviews_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_rounds: {
+        Row: {
+          created_at: string
+          id: string
+          paid_by: string
+          plan_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          paid_by: string
+          plan_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          paid_by?: string
+          plan_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_rounds_paid_by_fkey"
+            columns: ["paid_by"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_rounds_plan_id_fkey"
             columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "plans"
@@ -1198,6 +1311,49 @@ export type Database = {
             columns: ["crew_id"]
             isOneToOne: false
             referencedRelation: "crews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      playlist_songs: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          id: string
+          plan_id: string
+          title: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          id?: string
+          plan_id: string
+          title: string
+          url?: string | null
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          id?: string
+          plan_id?: string
+          title?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "playlist_songs_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "playlist_songs_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
             referencedColumns: ["id"]
           },
         ]
@@ -1346,6 +1502,89 @@ export type Database = {
             columns: ["winner_option_id"]
             isOneToOne: false
             referencedRelation: "poll_options"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      porra_guesses: {
+        Row: {
+          created_at: string
+          guess: string
+          participant_id: string
+          porra_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          guess: string
+          participant_id: string
+          porra_id: string
+        }
+        Update: {
+          created_at?: string
+          guess?: string
+          participant_id?: string
+          porra_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "porra_guesses_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "porra_guesses_porra_id_fkey"
+            columns: ["porra_id"]
+            isOneToOne: false
+            referencedRelation: "porras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      porras: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          plan_id: string
+          question: string
+          result: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          plan_id: string
+          question: string
+          result?: string | null
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          plan_id?: string
+          question?: string
+          result?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "porras_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "plan_participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "porras_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
             referencedColumns: ["id"]
           },
         ]
@@ -1721,6 +1960,33 @@ export type Database = {
           },
         ]
       }
+      time_capsules: {
+        Row: {
+          open_at: string
+          plan_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          open_at: string
+          plan_id: string
+          updated_at?: string
+        }
+        Update: {
+          open_at?: string
+          plan_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_capsules_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: true
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wishlists: {
         Row: {
           body: string
@@ -1780,6 +2046,10 @@ export type Database = {
       _knows_person: { Args: { p_user_id: string }; Returns: boolean }
       _match_contact: {
         Args: { p_name: string; p_owner: string; p_phone: string }
+        Returns: string
+      }
+      _module_actor: {
+        Args: { p_key: string; p_plan_id: string }
         Returns: string
       }
       _my_participant_id: { Args: { p_plan_id: string }; Returns: string }
@@ -1861,6 +2131,10 @@ export type Database = {
         Args: { p_paths: string[]; p_plan_id: string }
         Returns: number
       }
+      add_quote: {
+        Args: { p_plan_id: string; p_quote: string; p_said_by: string }
+        Returns: undefined
+      }
       add_settlement: {
         Args: {
           p_amount_cents: number
@@ -1868,6 +2142,10 @@ export type Database = {
           p_plan_id: string
           p_to: string
         }
+        Returns: undefined
+      }
+      add_song: {
+        Args: { p_plan_id: string; p_title: string; p_url: string }
         Returns: undefined
       }
       advance_plan_statuses: {
@@ -1881,6 +2159,10 @@ export type Database = {
       }
       close_poll: {
         Args: { p_option_id?: string; p_poll_id: string }
+        Returns: undefined
+      }
+      close_porra: {
+        Args: { p_porra_id: string; p_result: string }
         Returns: undefined
       }
       create_craving: {
@@ -1919,6 +2201,10 @@ export type Database = {
         }
         Returns: string
       }
+      create_porra: {
+        Args: { p_plan_id: string; p_question: string }
+        Returns: string
+      }
       delete_bring_item: { Args: { p_item_id: string }; Returns: undefined }
       delete_car_ride: { Args: { p_ride_id: string }; Returns: undefined }
       delete_contact: {
@@ -1931,10 +2217,12 @@ export type Database = {
       delete_plan: { Args: { p_plan_id: string }; Returns: undefined }
       delete_plan_photo: { Args: { p_photo_id: string }; Returns: string }
       delete_poll: { Args: { p_poll_id: string }; Returns: undefined }
+      delete_porra: { Args: { p_porra_id: string }; Returns: undefined }
       delete_push_subscription: {
         Args: { p_endpoint: string }
         Returns: undefined
       }
+      delete_quote: { Args: { p_quote_id: string }; Returns: undefined }
       delete_settlement: {
         Args: { p_settlement_id: string }
         Returns: undefined
@@ -1963,6 +2251,7 @@ export type Database = {
         Returns: undefined
       }
       finish_plan: { Args: { p_plan_id: string }; Returns: undefined }
+      get_capsule: { Args: { p_plan_id: string }; Returns: Json }
       get_contact_plans: { Args: { p_contact_id: string }; Returns: Json }
       get_crew_invite: {
         Args: { p_token: string }
@@ -2018,6 +2307,7 @@ export type Database = {
         }[]
       }
       get_past_guests: { Args: { p_limit?: number }; Returns: Json }
+      get_porras: { Args: { p_plan_id: string }; Returns: Json }
       get_wa_test: { Args: Record<PropertyKey, never>; Returns: Json }
       gift_pot_hidden_for_me: { Args: { p_plan_id: string }; Returns: boolean }
       is_crew_admin: { Args: { p_crew_id: string }; Returns: boolean }
@@ -2035,6 +2325,10 @@ export type Database = {
         Returns: undefined
       }
       leave_craving: { Args: { p_craving_id: string }; Returns: undefined }
+      log_round: {
+        Args: { p_participant_id: string; p_plan_id: string }
+        Returns: undefined
+      }
       merge_contacts: {
         Args: { p_from: string; p_into?: string; p_into_user?: string }
         Returns: string
@@ -2081,9 +2375,14 @@ export type Database = {
         Args: { p_participant_id: string }
         Returns: undefined
       }
+      remove_song: { Args: { p_song_id: string }; Returns: undefined }
       respond_to_plan: {
         Args: { p_note?: string; p_plan_id: string; p_rsvp: string }
         Returns: string
+      }
+      save_capsule_message: {
+        Args: { p_body: string; p_plan_id: string }
+        Returns: undefined
       }
       save_contact: {
         Args: {
@@ -2107,6 +2406,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_porra_guess: {
+        Args: { p_guess: string; p_porra_id: string }
+        Returns: undefined
+      }
       save_push_subscription: {
         Args: {
           p_auth: string
@@ -2119,6 +2422,10 @@ export type Database = {
       save_wishlist: { Args: { p_body: string }; Returns: undefined }
       set_bring_item_done: {
         Args: { p_done: boolean; p_item_id: string }
+        Returns: undefined
+      }
+      set_capsule_open_at: {
+        Args: { p_open_at: string; p_plan_id: string }
         Returns: undefined
       }
       set_crew_planton: {
@@ -2192,6 +2499,7 @@ export type Database = {
         Args: { p_item_id: string; p_take: boolean }
         Returns: undefined
       }
+      undo_round: { Args: { p_plan_id: string }; Returns: undefined }
       undo_secret_santa: { Args: { p_plan_id: string }; Returns: undefined }
       update_crew: {
         Args: { p_crew_id: string; p_emoji: string; p_name: string }

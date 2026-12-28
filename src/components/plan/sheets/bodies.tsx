@@ -11,7 +11,7 @@ import { planPermissions, whenFieldsFromPlan } from "@/lib/plans/manage";
 import { nameKey } from "@/lib/plans/names";
 import { acceptsResponses, type PlanStatus } from "@/lib/plans/status";
 import { isGiftPotHidden } from "@/modules/gift-pot/data";
-import { MODULES } from "@/modules/registry";
+import { AFTER_PLAN_MODULES, MODULES } from "@/modules/registry";
 import { getSession } from "@/server/auth";
 import { getPlanModules } from "@/server/modules";
 import { getPlanPhotos } from "@/server/photos";
@@ -105,8 +105,12 @@ export async function addPeopleBody(id: string): Promise<EditBody | null> {
 /** «Añadir al plan»: herramientas (organizador) y más cosas (todos). */
 export async function addToPlanBody(id: string): Promise<EditBody | null> {
   const detail = await getPlanDetail(id);
-  if (!detail?.me || !acceptsResponses(detail.plan.status as PlanStatus)) return null;
+  if (!detail?.me) return null;
   const isOrganizer = detail.me.role !== "guest";
+  const open = acceptsResponses(detail.plan.status as PlanStatus);
+  // Con el plan hecho solo quedan las herramientas de después (frases, cápsula).
+  const after = detail.plan.status === "done" && isOrganizer;
+  if (!open && !after) return null;
   const [installed, photos, tacho, potHidden] = await Promise.all([
     getPlanModules(id),
     getPlanPhotos(id),
@@ -120,7 +124,11 @@ export async function addToPlanBody(id: string): Promise<EditBody | null> {
     body: (
       <AddToPlanMenu
         planId={id}
-        modules={potHidden ? MODULES.filter((m) => m.key !== "gift_pot") : MODULES}
+        modules={MODULES.filter(
+          (m) =>
+            !(potHidden && m.key === "gift_pot") && (open || AFTER_PLAN_MODULES.includes(m.key)),
+        )}
+        afterPlan={!open}
         installed={installed}
         isOrganizer={isOrganizer}
         hasPhotos={photos.length > 0}

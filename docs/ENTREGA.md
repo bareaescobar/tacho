@@ -60,7 +60,7 @@ Cada hito me lleva entre 1,5 y 4 horas con sus pruebas en los tres dispositivos 
 | ✅ **A · Antes de entregar** | E1 dedicatoria en el enlace regalo · E2 guía de primeros pasos · E3 aviso «te han metido en una cuadrilla» · E4 repetir plan · E5 buscador de planes | hecho | 27 dic |
 | ✅ **B · De temporada** | H18 amigo invisible · H21 resumen del año (personal y de cuadrilla) | hecho | 27 dic |
 | ✅ **C · Extras** | H19 bote para regalos y lista de deseos · H20 family points · I1 gasto rápido · I2 deshacer · I3 recordatorios a tu gusto | hecho | 27 dic |
-| **D · Más módulos** | H22 playlist, porras, frase del plan, cápsula del tiempo, turnos de ronda | 4–5 h | Después de entregar |
+| ✅ **D · Más módulos** | H22 playlist, porras, frase del plan, cápsula del tiempo, turnos de ronda | hecho | 28 dic |
 | **E · App nativa** | H23 Capacitor | — | Aparcado: necesita cuenta de desarrollador de Apple (99 €/año) |
 
 En total, unos **3 días de trabajo**. Con los bloques A y B la app está lista para regalar; el resto puede llegar después como «actualizaciones sorpresa», que se instalan solas.

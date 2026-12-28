@@ -64,6 +64,11 @@ import { ExpensesSection } from "@/modules/expenses/PlanSection";
 import { RaffleSection } from "@/modules/raffle/PlanSection";
 import { fpCost, fpHint } from "@/lib/family-points";
 import { GiftPotSection } from "@/modules/gift-pot/PlanSection";
+import { PlaylistSection } from "@/modules/playlist/PlanSection";
+import { PorrasSection } from "@/modules/porras/PlanSection";
+import { QuotesSection } from "@/modules/quotes/PlanSection";
+import { RoundsSection } from "@/modules/rounds/PlanSection";
+import { TimeCapsuleSection } from "@/modules/time-capsule/PlanSection";
 import { getFamilyPoints } from "@/server/family-points";
 import { SecretSantaSection } from "@/modules/secret-santa/PlanSection";
 import { CarRidesSection } from "@/modules/car-rides/PlanSection";
@@ -152,11 +157,33 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
       hideWhenEmpty={!done && anadir !== "fotos"}
     />
   );
-  const canAdd = !!me && open;
+  // Con el plan hecho, quien organiza aún puede añadir frases o la cápsula del tiempo.
+  const modulePeople = participants.map((p) => ({
+    id: p.id,
+    name: p.name,
+    rsvp: p.rsvp,
+    isMe: p.isMe,
+  }));
+  const moduleProps = {
+    planId: plan.id,
+    people: modulePeople,
+    canEdit: !!me && status !== "cancelled",
+    isOrganizer,
+  };
+  const canAdd = !!me && (open || (done && isOrganizer));
   const extrasEmpty =
-    !["bring_list", "raffle", "car_rides", "secret_santa", "gift_pot"].some((k) =>
-      modules.includes(k),
-    ) &&
+    ![
+      "bring_list",
+      "raffle",
+      "car_rides",
+      "secret_santa",
+      "gift_pot",
+      "playlist",
+      "porras",
+      "quotes",
+      "time_capsule",
+      "rounds",
+    ].some((k) => modules.includes(k)) &&
     !polls.some((p) => p.kind === "generic") &&
     keyInfo.length === 0 &&
     photoList.length === 0 &&
@@ -564,6 +591,13 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/pla
                 planLink={`${siteUrl}/plan/${plan.id}`}
               />
             ) : null}
+            {modules.includes("playlist") ? <PlaylistSection {...moduleProps} /> : null}
+            {modules.includes("rounds") ? (
+              <RoundsSection planId={plan.id} people={modulePeople} canEdit={moduleProps.canEdit} />
+            ) : null}
+            {modules.includes("porras") ? <PorrasSection {...moduleProps} /> : null}
+            {modules.includes("quotes") ? <QuotesSection {...moduleProps} /> : null}
+            {modules.includes("time_capsule") ? <TimeCapsuleSection {...moduleProps} /> : null}
             {modules.includes("raffle") ? (
               <RaffleSection
                 planId={plan.id}

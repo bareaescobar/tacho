@@ -4,8 +4,13 @@ import { bringListManifest } from "./bring-list/manifest";
 import { carRidesManifest } from "./car-rides/manifest";
 import { expensesManifest } from "./expenses/manifest";
 import { giftPotManifest } from "./gift-pot/manifest";
+import { playlistManifest } from "./playlist/manifest";
+import { porrasManifest } from "./porras/manifest";
+import { quotesManifest } from "./quotes/manifest";
 import { raffleManifest } from "./raffle/manifest";
+import { roundsManifest } from "./rounds/manifest";
 import { secretSantaManifest } from "./secret-santa/manifest";
+import { timeCapsuleManifest } from "./time-capsule/manifest";
 import type { ModuleManifest } from "./types";
 
 /**
@@ -19,7 +24,15 @@ export const MODULES: readonly ModuleManifest[] = [
   carRidesManifest,
   secretSantaManifest,
   giftPotManifest,
+  playlistManifest,
+  porrasManifest,
+  roundsManifest,
+  quotesManifest,
+  timeCapsuleManifest,
 ];
+
+/** Herramientas que también se pueden añadir con el plan ya hecho. */
+export const AFTER_PLAN_MODULES: readonly string[] = ["quotes", "time_capsule"];
 
 const BY_KEY = new Map(MODULES.map((m) => [m.key, m]));
 
