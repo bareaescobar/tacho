@@ -22,7 +22,7 @@ export const welcome: WelcomeConfig = {
   to: "Tacho",
   message:
     "Para que no se nos escape ni un plan más. Que vengan muchas cañas, muchas risas y muchos días como el mejor de tu vida.",
-  giftInvitePath: null,
+  giftInvitePath: "/p/y8mhdlRBNDEH8mcM",
 };
 
 /** Solo rutas de invitación propias: nunca una redirección a otra web. */

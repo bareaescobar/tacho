@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { nameKey } from "@/lib/plans/names";
 
 /** Cuadrillas (PLAN.md §6.13). */
 
@@ -30,4 +31,17 @@ export function applyCrew(
 export function removeCrew(members: readonly string[], crewMemberIds: readonly string[]): string[] {
   const out = new Set(crewMemberIds);
   return members.filter((id) => !out.has(id));
+}
+
+/**
+ * ¿Esta persona ya está invitada? Compara sin tildes ni mayúsculas con la gente
+ * con cuenta ya elegida y con los invitados por nombre.
+ */
+export function alreadyInvited(
+  name: string,
+  invited: { memberNames: readonly string[]; guestNames: readonly string[] },
+): boolean {
+  const key = nameKey(name);
+  if (!key) return false;
+  return [...invited.memberNames, ...invited.guestNames].some((n) => nameKey(n) === key);
 }

@@ -48,6 +48,16 @@ test("amigos con teléfono, cuadrilla con ellos y «Me apetece…» a gente suel
   await page.getByLabel("Qué").fill(`Partido ${id}`);
   await page.getByRole("button", { name: "Siguiente" }).click();
   await expect(page.getByRole("list", { name: "Invitados añadidos" })).toContainText(friend);
+  // Ya viene con la cuadrilla: no se puede invitar otra vez.
+  await page.getByLabel("Añadir por nombre").fill(friend.toUpperCase());
+  await page.getByRole("button", { name: "Añadir", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "ya está invitado" })).toContainText(
+    `viene con ${crew}`,
+  );
+  await expect(
+    page.getByRole("list", { name: "Invitados añadidos" }).getByRole("listitem"),
+  ).toHaveCount(1);
+  await expect(page.getByRole("button", { name: `Quitar a ${friend}` })).toHaveCount(0);
 
   // 3) «Me apetece…» solo para ella (sin cuadrilla): ofrece avisarla por WhatsApp.
   await page.goto("/me-apetece");

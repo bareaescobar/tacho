@@ -7,7 +7,7 @@ import { UserAvatar } from "@/components/profile/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { applyCrew, removeCrew } from "@/lib/crews";
+import { alreadyInvited, applyCrew, removeCrew } from "@/lib/crews";
 import { normalizePhone } from "@/lib/profile/phone";
 import {
   hasGuest,
@@ -52,6 +52,16 @@ export function PeoplePicker({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [phoneError, setPhoneError] = useState(false);
+  const [duplicate, setDuplicate] = useState<string | null>(null);
+  // Quien ya viene con la cuadrilla elegida: se marca y no se puede invitar otra vez.
+  const crew = crews.find((c) => c.id === crewId);
+  const crewMembers = new Set(crew?.memberIds ?? []);
+  const inCrewGuest = (n: string) => hasGuest(crew?.guests ?? [], n);
+  const invited = {
+    memberNames: known.filter((k) => members.includes(k.id)).map((k) => k.name),
+    guestNames: guests.map((g) => g.name),
+  };
+  const crewBadge = crew ? `${crew.emoji || "🫂"} ${crew.name}` : "";
   const suggestions = pastGuestSuggestions(
     pastGuests,
     known.map((k) => k.name),
@@ -101,6 +111,17 @@ export function PeoplePicker({
   function addGuest() {
     const trimmed = name.trim().replace(/\s+/g, " ").slice(0, 40);
     if (!trimmed) return;
+    if (alreadyInvited(trimmed, invited)) {
+      const viaCrew =
+        crew &&
+        alreadyInvited(trimmed, {
+          memberNames: known.filter((k) => crewMembers.has(k.id)).map((k) => k.name),
+          guestNames: (crew.guests ?? []).map((g) => g.name),
+        });
+      setDuplicate(`${trimmed} ya está invitado${viaCrew ? ` (viene con ${crew.name})` : ""}.`);
+      return;
+    }
+    setDuplicate(null);
     const normalized = normalizePhone(phone);
     if (phone.trim() && !normalized) {
       setPhoneError(true);
@@ -152,22 +173,27 @@ export function PeoplePicker({
           <p className="text-sm font-semibold">Con quien ya has quedado</p>
           <ul className="flex flex-wrap gap-2">
             {known.map((p) => {
-              const selected = members.includes(p.id);
+              const fromCrew = crewMembers.has(p.id);
+              const selected = fromCrew || members.includes(p.id);
               return (
                 <li key={p.id}>
                   <button
                     type="button"
                     aria-pressed={selected}
+                    disabled={fromCrew}
+                    title={fromCrew ? `Ya viene con ${crew?.name}` : undefined}
                     onClick={() => toggleMember(p.id)}
                     className={cn(
-                      "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border py-1 pr-4 pl-1 text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                      "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border py-1 pr-4 pl-1 text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default",
                       selected
                         ? "border-primary bg-primary text-primary-foreground"
                         : "bg-card hover:bg-secondary",
+                      fromCrew && "opacity-80",
                     )}
                   >
                     <UserAvatar name={p.name} src={p.avatarUrl} size="sm" />
                     {p.name}
+                    {fromCrew ? <CrewTag label={crewBadge} /> : null}
                   </button>
                 </li>
               );
@@ -181,22 +207,27 @@ export function PeoplePicker({
           <p className="text-sm font-semibold">Tus amigos</p>
           <ul className="flex flex-wrap gap-2">
             {suggestions.map((g) => {
-              const selected = hasGuest(guests, g.name);
+              const fromCrew = inCrewGuest(g.name);
+              const selected = fromCrew || hasGuest(guests, g.name);
               return (
                 <li key={g.name}>
                   <button
                     type="button"
                     aria-pressed={selected}
+                    disabled={fromCrew}
+                    title={fromCrew ? `Ya viene con ${crew?.name}` : undefined}
                     onClick={() => togglePastGuest(g)}
                     className={cn(
-                      "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1 text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                      "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1 text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default",
                       selected
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-dashed bg-card hover:bg-secondary",
+                      fromCrew && "opacity-80",
                     )}
                   >
                     {g.phone ? <Phone className="size-3.5" aria-label="con teléfono" /> : null}
                     {g.name}
+                    {fromCrew ? <CrewTag label={crewBadge} /> : null}
                   </button>
                 </li>
               );
@@ -211,7 +242,14 @@ export function PeoplePicker({
 
       <ContactsButton
         onPick={(picked) =>
-          onChange({ members, crewId, guests: uniqueGuests([...guests, ...picked]) })
+          onChange({
+            members,
+            crewId,
+            guests: uniqueGuests([
+              ...guests,
+              ...picked.filter((g) => !alreadyInvited(g.name, invited)),
+            ]),
+          })
         }
       />
 
@@ -223,7 +261,10 @@ export function PeoplePicker({
           maxLength={40}
           autoComplete="off"
           placeholder="Ana, Luis…"
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => {
+            setName(e.target.value);
+            setDuplicate(null);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
@@ -264,6 +305,11 @@ export function PeoplePicker({
             <Plus aria-hidden />
           </Button>
         </div>
+        {duplicate ? (
+          <p role="status" className="text-xs font-medium text-muted-foreground">
+            {duplicate}
+          </p>
+        ) : null}
         {phoneError ? (
           <p id="guest-phone-error" role="alert" className="text-xs font-medium text-destructive">
             Ese teléfono no parece válido. Prueba con 9 cifras o con el prefijo (+34…).
@@ -281,21 +327,37 @@ export function PeoplePicker({
               <span className="inline-flex min-h-9 items-center gap-1 rounded-full bg-secondary py-1 pr-1 pl-3 text-sm font-medium text-secondary-foreground">
                 {g.phone ? <Phone className="size-3.5" aria-label="con teléfono" /> : null}
                 {g.name}
-                <button
-                  type="button"
-                  className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-background"
-                  aria-label={`Quitar a ${g.name}`}
-                  onClick={() =>
-                    onChange({ members, crewId, guests: guests.filter((x) => x.name !== g.name) })
-                  }
-                >
-                  <X className="size-4" aria-hidden />
-                </button>
+                {inCrewGuest(g.name) ? (
+                  <span className="pr-2">
+                    <CrewTag label={crewBadge} />
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className="flex size-7 cursor-pointer items-center justify-center rounded-full hover:bg-background"
+                    aria-label={`Quitar a ${g.name}`}
+                    onClick={() =>
+                      onChange({ members, crewId, guests: guests.filter((x) => x.name !== g.name) })
+                    }
+                  >
+                    <X className="size-4" aria-hidden />
+                  </button>
+                )}
               </span>
             </li>
           ))}
         </ul>
       ) : null}
     </div>
+  );
+}
+
+/** Etiqueta «viene con la cuadrilla». */
+function CrewTag({ label }: { label: string }) {
+  return (
+    <span className="rounded-full bg-background/25 px-1.5 text-[11px] font-medium">
+      <span className="sr-only">, ya viene con </span>
+      {label}
+    </span>
   );
 }
