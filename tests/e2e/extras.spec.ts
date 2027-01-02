@@ -45,3 +45,20 @@ test("resumen del año", async ({ page }) => {
   await expect(page).toHaveURL(/\/resumen\/\d{4}$/);
   await expect(page.getByRole("heading", { level: 1, name: /^Tu \d{4} en Tacho$/ })).toBeVisible();
 });
+
+test("privacidad: pública, sin iniciar sesión", async ({ browser }) => {
+  const ctx = await browser.newContext({
+    baseURL: test.info().project.use.baseURL,
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await ctx.newPage();
+  await page.goto("/privacidad");
+  await expect(page).toHaveURL(/\/privacidad$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Privacidad en Tacho" })).toBeVisible();
+  await page.goto("/entrar");
+  await expect(page.getByRole("link", { name: "Privacidad" })).toHaveAttribute(
+    "href",
+    "/privacidad",
+  );
+  await ctx.close();
+});

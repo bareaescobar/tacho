@@ -157,6 +157,10 @@ export default async function ProfilePage({ searchParams }: PageProps<"/perfil">
         <p className="flex items-center justify-center gap-1.5 py-6 text-sm text-muted-foreground">
           Hecho con cariño por {APP_CREDITS.madeBy}
           <Heart className="size-4 fill-primary text-primary" aria-label="cariño" />
+          <span aria-hidden>·</span>
+          <Link href="/privacidad" className="underline underline-offset-2">
+            Privacidad
+          </Link>
         </p>
       </div>
     </>

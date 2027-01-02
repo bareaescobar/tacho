@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { LoginForm } from "@/components/auth/LoginForm";
@@ -48,7 +49,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/entrar">) 
           <LoginForm next={next} sentLine={sent} />
         </div>
         <p className="text-xs text-balance text-muted-foreground">
-          Sin contraseñas: te mandamos un enlace y listo.
+          Sin contraseñas: te mandamos un enlace y listo. ·{" "}
+          <Link href="/privacidad" className="underline underline-offset-2">
+            Privacidad
+          </Link>
         </p>
       </div>
     </main>
